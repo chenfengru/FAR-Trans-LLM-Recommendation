@@ -1,0 +1,43 @@
+# Python and editor caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local data, temporary output and model artifacts
+/data/*
+/results/local/
+/final/predictions/local/
+tmp/
+temp/
+*.zip
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Native AI session exports
+*_session.json
+*_session.jsonl
+*_session_export.json
+*_session_export.jsonl
+/session/**/*.json
+/session/**/*.jsonl
