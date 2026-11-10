@@ -7,7 +7,7 @@
 **Date:** 10 November 2026
 
 **Author:** Xia Yuqi
-**Related proposal:** [Chen Fengru's individual proposal](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/feature/chenfengru-research-proposal/individual/chenfengru/research-notes.md)
+**Related proposal:** [Chen Fengru's individual proposal](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/main/individual/chenfengru/research-notes.md)
 
 These notes state my current position and suggestions for discussion. They do not claim that our team has already agreed on the research question or divided the work. The provisional data count below came from an OpenCode-assisted audit; the official course evaluation protocol is still pending.
 
