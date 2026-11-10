@@ -2,6 +2,7 @@
 
 Two-person HSE LLM4Rec course project. The planned comparison holds the eligible users, ordered candidate lists, pre-cutoff features and labels fixed. It compares a deterministic history-and-popularity ranker with a frozen zero-shot LLM reranker. Both emit Top-10 asset lists for purchase nDCG@10. The conventional ranker is the fallback. The instructor's split, eligibility and future-purchase window are pending.
 
+- [Team working plan and agreed direction (10 November 2026)](docs/team-plan.md)
 - [Research plan and four-session roadmap](docs/research-plan.md)
 - [Reproducible dataset audit](docs/dataset-audit.md)
 - [Team decision log template](docs/team-decisions.md)
