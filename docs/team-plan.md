@@ -2,7 +2,7 @@
 
 **Updated:** 10 November 2026  
 **Contributors:** Chen Fengru and Xia Yuqi  
-**Status:** Shared research direction supported by both contributors in GitHub discussion; technical choices and work ownership remain provisional until the official protocol and any further teammate feedback.  
+**Status:** Shared research direction **and initial work ownership confirmed by both contributors** in GitHub discussion on 10 November 2026. Evaluation rules, model choice, numerical settings and optional extensions remain provisional.  
 **Purpose:** A concise team-facing synthesis. It does **not** replace either student's independently authored Session 1 report or native AI session export.
 
 ## 1. Project priorities
@@ -58,9 +58,9 @@ Xia's OpenCode-assisted figure of **2,019** sparse investors with a later purcha
 
 **Out of scope for the initial experiment:** LLM-generated transaction summary versus structured history (Xia's previous idea), matched wrong-user history swap (Chen's previous idea), and training/fine-tuning a large LLM. These could become future work, not simultaneous interventions.
 
-## 5. Tentative responsibility split
+## 5. Agreed initial responsibility split
 
-| Work | Proposed lead | Review / decision |
+| Work | Confirmed lead | Review / decision |
 | --- | --- | --- |
 | Initial candidate-generation design and deterministic ranking baseline | **Chen Fengru** | Xia reviews information parity and reproducibility |
 | Sparse-user definition, candidate-coverage audit and point-in-time metadata checks | **Xia Yuqi** | Chen reviews leakage and eligibility assumptions |
@@ -68,7 +68,7 @@ Xia's OpenCode-assisted figure of **2,019** sparse investors with a later purcha
 | LLM selection, prompt, parser, fallback policy and final integration | **Both** | Agree and freeze before experiments |
 | Session 1 individual reports and native AI logs | **Each contributor independently** | Not replaced by shared code or documents |
 
-This reflects Xia's proposed allocation in [PR #2 feedback](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/2#issuecomment-6762613691) and Chen's response in [PR #3](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/3). **Final ownership is awaiting Xia's explicit acknowledgment of Chen's reply.**
+The division was proposed in [Xia's PR #2 feedback](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/2#issuecomment-6762613691), accepted in [Chen's PR #3 comment](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/3#issuecomment-6762902291), and **explicitly confirmed by Xia** in [her reply on PR #3](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/3#issuecomment-6763012932). Shared code will still be peer-reviewed; task ownership can be adjusted by a new recorded agreement.
 
 ## 6. Four-session deliverables and exit conditions
 
@@ -85,7 +85,7 @@ If the LLM is worse than the baseline on permitted validation data, the conventi
 
 1. **Instructor:** official train/validation/test split, prediction cutoff(s), future-purchase window, eligible investors/assets, repeated buys, zero-positive user conventions, permitted candidate sets, nDCG@10 implementation, Top-10 format and whether a reduced LLM research cohort is allowed.
 2. **Feasibility:** actual candidate coverage under an approved evaluation protocol, available model and inference budget, point-in-time metadata gaps, and baseline strength.
-3. **Team:** explicit confirmation of task ownership, selected model, and whether to add an established secondary baseline.
+3. **Team:** agree on the specific frozen LLM/model version, prompt, parsing/fallback policy, and whether to add an established secondary baseline. **Initial task ownership is already confirmed.**
 4. **Individual verification:** each contributor must personally verify dataset evidence and paper claims, and independently write their required Session 1 Discussion / Individual Position and AI Usage Disclosure.
 
 ## 8. Discussion and version history
@@ -94,7 +94,7 @@ This plan summarizes **actual GitHub feedback**, not an imagined meeting:
 
 - [PR #1 — initial proposal and Xia's response](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/1)
 - [PR #2 — Chen's individual position and Xia's detailed response](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/2)
-- [PR #3 — Xia's individual position and Chen's review](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/3)
+- [PR #3 — Xia's individual position, Chen's review and Xia's explicit ownership confirmation](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/3#issuecomment-6763012932)
 - [Team decision log](team-decisions.md) tracks what is agreed and what is still conditional.
 
 The shared plan may be revised after teammate feedback or instructor clarification. Changes should be documented rather than silently rewritten as if they had always been agreed.
