@@ -1,6 +1,6 @@
 # Homework 2 — scaffold only
 
-This PR adds **directory responsibilities and the instructor Starter**, not a working student model or measured results. Plan changes are in a **separate** draft PR: [Homework 2 implementation plan](../docs/hw2-implementation-plan.md).
+This PR adds **directory responsibilities and the instructor Starter**, not a working student model or measured results. Plan changes are in a **separate** draft PR: [Homework 2 implementation plan, draft PR #6](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/6).
 
 ## Directories
 
