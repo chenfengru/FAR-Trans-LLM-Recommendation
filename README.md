@@ -6,7 +6,7 @@ Two-person HSE LLM4Rec course project. The planned comparison holds the eligible
 - [Research plan and four-session roadmap](docs/research-plan.md)
 - [Reproducible dataset audit](docs/dataset-audit.md)
 - [Team decision log template](docs/team-decisions.md)
-- [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](FAR-Trans%20Project.pdf)
+- [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](session/project_FKN.md)
 
 ## Setup
 
