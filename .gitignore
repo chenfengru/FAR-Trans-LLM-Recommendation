@@ -41,3 +41,14 @@ temp/
 *_session_export.jsonl
 /session/**/*.json
 /session/**/*.jsonl
+
+# Homework 2 local execution, per-user exports and model artifacts
+/.local/
+/outputs/
+**/outputs/
+/hw2/runtime/
+**/contexts*.jsonl
+**/prompts*.jsonl
+**/responses*.jsonl
+*.gguf
+*.log
