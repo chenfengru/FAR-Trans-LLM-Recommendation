@@ -1,0 +1,83 @@
+{
+  "protocol_hash": "7d4a2c42b747dbb058afcfdc62d8339f19242a4c2c72c433f4926684df93ad3f",
+  "command": [
+    "C:\\Users\\\u590f\u5b87\u742a\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "individual/xiayuqi/hw2/evaluate_runs.py"
+  ],
+  "validation": "passed: full hashes, 100 ordered users, fixed ordered candidates, unique eligible Top-10, empty users, scores, event counts",
+  "rows": [
+    {
+      "method": "Popularity",
+      "status": "measured",
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.028590012799467643,
+      "ndcg_at_10_nonempty": 0.25990920726788763,
+      "failed_cases": 0,
+      "fallback_cases": 0,
+      "repaired_cases": 0,
+      "runtime": {
+        "seconds": 7.495417999999972,
+        "scope": "whole run"
+      }
+    },
+    {
+      "method": "CBF",
+      "status": "measured",
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.020100011736078574,
+      "ndcg_at_10_nonempty": 0.18272737941889614,
+      "failed_cases": 0,
+      "fallback_cases": 0,
+      "repaired_cases": 0,
+      "runtime": {
+        "seconds": 7.495417999999972,
+        "scope": "whole run"
+      }
+    },
+    {
+      "method": "Latest buy",
+      "status": "measured",
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.027722649787649066,
+      "ndcg_at_10_nonempty": 0.2520240889786279,
+      "failed_cases": 0,
+      "fallback_cases": 0,
+      "repaired_cases": 0,
+      "runtime": {
+        "seconds": 7.495417999999972,
+        "scope": "whole run"
+      }
+    },
+    {
+      "method": "Latest buy or sell",
+      "status": "measured",
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.027107048693904026,
+      "ndcg_at_10_nonempty": 0.2464277153991275,
+      "failed_cases": 0,
+      "fallback_cases": 0,
+      "repaired_cases": 0,
+      "runtime": {
+        "seconds": 7.495417999999972,
+        "scope": "whole run"
+      }
+    },
+    {
+      "method": "Deterministic control",
+      "status": "not run"
+    },
+    {
+      "method": "LLM",
+      "status": "not run"
+    }
+  ],
+  "evaluation_elapsed_seconds": 6.719600200000059
+}

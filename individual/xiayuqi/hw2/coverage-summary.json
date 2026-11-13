@@ -1,0 +1,46 @@
+{
+  "protocol_hash": "7d4a2c42b747dbb058afcfdc62d8339f19242a4c2c72c433f4926684df93ad3f",
+  "started_utc": "2026-11-13T20:31:18.359851+00:00",
+  "python_version": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "command": [
+    "C:\\Users\\\u590f\u5b87\u742a\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "individual/xiayuqi/hw2/audit_coverage.py"
+  ],
+  "users": 100,
+  "nonempty_truth_users": 11,
+  "empty_truth_users": 89,
+  "eligible_assets": 767,
+  "candidate_count_per_user": 50,
+  "eligible_user_asset_positive_pairs": 18,
+  "covered_positive_pairs": 6,
+  "micro_candidate_recall": 0.3333333333333333,
+  "macro_candidate_recall_nonempty": 0.42424242424242425,
+  "nonempty_users_with_any_covered_positive": 6,
+  "nonempty_users_with_all_positives_covered": 4,
+  "oracle_ndcg_at_10_all": 0.04915749606264272,
+  "oracle_ndcg_at_10_nonempty": 0.4468863278422065,
+  "macro_oracle_recall_at_10_nonempty": 0.42424242424242425,
+  "oracle_total_hits_at_10": 6,
+  "cbf_ndcg_at_10_all_recomputed": 0.020100011736078574,
+  "cbf_ndcg_at_10_nonempty_recomputed": 0.18272737941889614,
+  "verification": {
+    "source_hashes_match": true,
+    "protocol_hash_matches": true,
+    "history_only_cohort_and_contexts_match_saved": true,
+    "real_data_future_rows_physically_absent_gives_identical_inputs_and_candidates": true,
+    "all_candidate_and_history_metadata_strictly_before_cutoff": true,
+    "all_100_cbf_predictions_truth_counts_and_ndcg_match_saved": true,
+    "constructed_oracle_attains_formula_for_all_users": true,
+    "latest_eligible_asset_snapshot": "2021-05-26",
+    "latest_selected_user_snapshot": "2021-05-28",
+    "eligible_assets_without_category_token": 0
+  },
+  "definitions": {
+    "truth": "Distinct eligible Buy assets in [2021-06-01, 2021-07-01), after exact-row dedup and initial-position exclusion",
+    "micro_recall": "sum_u |C_u intersect T_u| / sum_u |T_u|; user-asset pairs, not globally distinct assets",
+    "macro_recall": "Mean |C_u intersect T_u| / |T_u| over the 11 nonempty-truth users only",
+    "oracle_ndcg": "D(min(10, |C_u intersect T_u|)) / D(min(10, |T_u|)); D(m)=sum_{r=1}^m 1/log2(r+1); empty truth=0",
+    "oracle": "Evaluation-only attainable upper bound for ten unique candidates; no missed positive is inserted into C_u"
+  },
+  "elapsed_seconds": 12.75881359999994
+}
