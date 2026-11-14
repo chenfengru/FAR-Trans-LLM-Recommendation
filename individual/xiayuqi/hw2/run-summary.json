@@ -1,0 +1,94 @@
+{
+  "instructor_revision": "51337032503c56e3a28ef646a24aa016782e1bd3",
+  "base_origin_main": "cd448a07bc0b436f37db5af3b462e62651e627a5",
+  "starter_pr7_revision": "77cc771fcfd143f2fad981286cfb870a4b015c0d",
+  "python_version": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "timing_scope": "Wall-clock subprocess time including interpreter startup; not per-method timing",
+  "verification_scope": "AI-executed checks; not Xia Yuqi's personal verification",
+  "tests": {
+    "command": [
+      "C:\\Users\\\u590f\u5b87\u742a\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "third_party/teacher_far_trans",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "started_utc": "2026-11-13T20:18:22.223870+00:00",
+    "elapsed_seconds": 5.513909099999637,
+    "returncode": 0,
+    "stdout_log": "local/tests.stdout.log",
+    "stderr_log": "local/tests.stderr.log"
+  },
+  "baseline": {
+    "command": [
+      "C:\\Users\\\u590f\u5b87\u742a\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "third_party/teacher_far_trans/starter.py",
+      "run",
+      "--data-dir",
+      "data",
+      "--output-dir",
+      "individual/xiayuqi/hw2/local/baseline"
+    ],
+    "started_utc": "2026-11-13T20:18:45.996322+00:00",
+    "elapsed_seconds": 7.495417999999972,
+    "returncode": 0,
+    "stdout_log": "local/baseline.stdout.log",
+    "stderr_log": "local/baseline.stderr.log",
+    "output_directory": "individual/xiayuqi/hw2/local/baseline",
+    "protocol_hash": "7d4a2c42b747dbb058afcfdc62d8339f19242a4c2c72c433f4926684df93ad3f",
+    "methods": {
+      "cbf": {
+        "users": 100,
+        "nonempty_truth_users": 11,
+        "empty_truth_users": 89,
+        "ndcg_at_10": 0.020100011736078574,
+        "ndcg_at_10_nonempty": 0.18272737941889614
+      },
+      "latest_buy": {
+        "users": 100,
+        "nonempty_truth_users": 11,
+        "empty_truth_users": 89,
+        "ndcg_at_10": 0.027722649787649066,
+        "ndcg_at_10_nonempty": 0.2520240889786279
+      },
+      "latest_buy_or_sell": {
+        "users": 100,
+        "nonempty_truth_users": 11,
+        "empty_truth_users": 89,
+        "ndcg_at_10": 0.027107048693904026,
+        "ndcg_at_10_nonempty": 0.2464277153991275
+      },
+      "popularity": {
+        "users": 100,
+        "nonempty_truth_users": 11,
+        "empty_truth_users": 89,
+        "ndcg_at_10": 0.028590012799467643,
+        "ndcg_at_10_nonempty": 0.25990920726788763
+      }
+    },
+    "custom_failures": [],
+    "excluded_rows": {
+      "reconstructed_initial_position_rows": 38019
+    },
+    "source_sha256": {
+      "transactions.csv": "49e88efa8845bb8d486622eac8f12c701f83dc4602e9d240cc5af14a8290264b",
+      "asset_information.csv": "0eaceaa9611d97b87d1d43b57fbce94aedc523f43097280275d86bcd1cf80965",
+      "customer_information.csv": "24ac856b665cf8ff46d86aee8ae7acf2a93636975be68b8fa63efa59e6adcc23",
+      "close_prices.csv": "246a680d0b48c3c61267e80c602bb4214626540d520eea5b21a75135d769ef3c"
+    },
+    "settings": {
+      "cutoff": "2021-06-01",
+      "end_exclusive": "2021-07-01",
+      "cohort_selection": "warm",
+      "exclude_seen": false,
+      "candidate_count": 50,
+      "k": 10,
+      "empty_truth_policy": "zero in primary mean; nonempty mean also reported"
+    }
+  }
+}
