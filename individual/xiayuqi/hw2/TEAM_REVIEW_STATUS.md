@@ -11,7 +11,7 @@ branches or inferring experiment completion from an engineering review.
 | --- | --- | --- |
 | [#9](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/9) | Open draft, own branch; initial head `71c4a59` before this publication | Historical feature proposal, prompt contract, local reproducibility evidence; now also CPU feasibility records. Four policies explicitly confirmed by Chen in discussion. |
 | [#10](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/10) | Open draft, head `80f81170376fb7e588baa2cac569b005a465eff7`, base main | Chen's deterministic control, fixed-seed pipeline, reported completed 100-user Mac run and documented pre/post-push integrity review. |
-| [#11](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/11) | Open draft, head `9b44c078ce60a524440ed9d66753e6eb30625ba6`, base PR #10's branch | Reviewed 21-file MLX persistent-worker engineering; persistent canary and full-cohort inference remain outstanding. |
+| [#11](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/11) | Open draft, head `9b44c078ce60a524440ed9d66753e6eb30625ba6`, base PR #10's branch | Reviewed 21-file MLX engineering. Final refresh found the persistent canary reported/reviewed successful; Phase 2B inference authorized, but no full-cohort completion/evaluation result posted. |
 | #6, #7, #8 | Merged into main | Homework 2 plan, pinned Starter/scaffold, and Yuqi's four-baseline/evaluation contribution respectively. No need to re-import them. |
 
 Fetched `origin/main` is `d319bb8ce09720b80dd93a33627267a62ac6f4f2`.
@@ -78,8 +78,9 @@ publication-only task.
   separate Phase 1B three-user test is reported as 3/3 valid EOS outputs. That does
   not validate the new persistent worker. Phase 2A reports 73 local synthetic
   tests; its review independently reran 72, with the final Starter-dependent
-  integration case supported by Mac logs. No persistent-worker generation or
-  full 100-user inference is claimed by that PR.
+  integration case supported by Mac logs. At the initial review snapshot its
+  persistent worker had not been exercised; the later comment below supersedes
+  that blocker. No completed full 100-user inference result is posted yet.
 - **Latest instructor baseline update:** upstream `dryjins/RecSys-LLMs` main is
   still `f6850861ea20a51e1fb018ee4e5f840c2ac759e0`, the already-inspected optional
   Encoder/Ranker update. The vendored classical Starter remains pinned to
@@ -89,11 +90,10 @@ publication-only task.
 ## Still actionable before main comparison
 
 1. Complete/configure the shared API above and align the seed-0 frozen inputs.
-2. Review Chen's next persistent-worker **three-user canary** evidence: one model
-   load, fresh KV per user, valid IDs/EOS, durable journaling, failures/fallbacks,
-   actual latency/memory. PR #11 notes its runner currently has `--check-only`
-   and `--execute-full-cohort`, not a supported `--canary`; do not accidentally
-   launch all 100 users when a bounded harness is needed.
+2. Track Chen's now-authorized Phase 2B full inference and review its sealed
+   output/provenance when available. **Do not repeat the completed persistent
+   canary.** Its separate harness is not in PR #11; no additional source push,
+   merge or evaluation was authorized by that execution-only comment.
 3. After the relevant review/authorization, obtain the frozen full-cohort saved
    predictions and matching evaluation inputs through controlled private transfer;
    no real user IDs, labels or responses in Git. Independently validate six-method
@@ -113,9 +113,10 @@ Yuqi's confirmation/revision. This agent has not posted consent on her behalf.
 
 Still to confirm: that updated ownership split; the reusable module's location
 and stable cross-platform API; the review/transfer handoff for independent
-evaluation; and acceptance of PR #11's already-frozen Phase 1B configuration for
-the main comparison after the persistent-worker canary review. Do not restart
-model/prompt selection as if Chen had not already frozen a configuration.
+evaluation and its later authorization. The latest canary decision already
+authorizes Phase 2B with PR #11's frozen configuration; do not restart
+model/prompt selection or treat that execution-only authorization as permission
+for independent evaluation, code pushes or merging.
 The confirmed four feature policies do not imply those choices were finalized.
 Chen's Windows CUDA wording should not be interpreted as observed hardware:
 Yuqi's measured environment is CPU-only. Saved-output evaluation does not need
@@ -144,6 +145,25 @@ This publication runs only non-inference checks. No PR is merged, no teammate
 branch is modified, and no private artifacts, caches, environments, backups or
 credentials are committed. New PR publication and its verified commit/CI status
 are reported separately after the actions complete.
+
+### Final-refresh update: completed canary and bounded Phase 2B authorization
+
+After the code publication, [a newer PR #11 comment](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/11#issuecomment-6882101844)
+was found (18:18:48 UTC). It reviews an uploaded sanitized canary report and
+separate harness source, and records 3/3 genuine valid EOS outputs, one model
+load, three fresh 28-layer KV caches, successful journal/envelope checks, and
+zero reported invalid outputs/fallbacks/retries. Reported 73 regression tests
+passed. These are supplied local execution records, not private-data inspection
+or another inference run by this agent/reviewer.
+
+The comment records exact patch/harness hash checks and authorizes exactly the
+unchanged frozen 100-user Phase 2B inference, preceded by `--check-only`, in a
+fresh ignored directory. It explicitly excludes evaluation, commit, push and
+merge, and requires stopping for review on crash/timeout rather than automatic
+replay. The canary harness is untracked on Chen's machine, outside PR #11;
+production head stays `9b44c07`. No completed 100-user result was posted at the
+final refresh. This resolves the earlier canary blocker without resolving the
+shared API, private evaluation handoff or personal verification tasks.
 
 ### Verification executed for this publication
 
