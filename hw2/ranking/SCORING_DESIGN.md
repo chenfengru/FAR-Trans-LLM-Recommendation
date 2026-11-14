@@ -7,7 +7,7 @@ read transactions/truth, invoke a model or change the candidate pool.
 Mathematical score: `S(u,i) = min(b_ui,3)/3 + a_ui + p_i` (all weights = 1).
 
 - `b_ui`: exact integer historical Buy count (the `min(3)` cap applies only in scoring)
-- `a_ui`, `p_i`: Yuqi's agreed pre-cutoff six-decimal-quantized values, used as-is
+- `a_ui`, `p_i`: Yuqi's proposed pre-cutoff six-decimal-quantized values, used as-is
 - Sort by descending exact integer score `3_000_000 * S`.
 - For exact ties, prefer the earlier **original CBF candidate position**.
 - Return ten distinct IDs, with no future labels used in ranking.

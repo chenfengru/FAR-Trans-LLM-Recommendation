@@ -22,9 +22,6 @@ if str(ROOT) not in sys.path:
 
 from hw2.ranking.scoring import rank_top10, score_candidate_rows  # noqa: E402
 
-_CACHED = None
-_CACHE_KEY = None
-
 
 def _read_and_hash(path: Path, digest: str) -> dict:
     content = path.read_bytes()
@@ -35,7 +32,6 @@ def _read_and_hash(path: Path, digest: str) -> dict:
 
 
 def _load_contract() -> tuple[dict, dict]:
-    global _CACHED, _CACHE_KEY
     keys = ("FAR_TRANS_FEATURE_MANIFEST", "FAR_TRANS_BASELINE_PROTOCOL",
             "FAR_TRANS_MANIFEST_SHA256")
     settings = tuple(os.environ.get(key) for key in keys)
@@ -43,8 +39,6 @@ def _load_contract() -> tuple[dict, dict]:
         raise ValueError(f"Set all three required environment variables: {', '.join(keys)}")
     if not re.fullmatch(r"[0-9a-f]{64}", settings[2]):
         raise ValueError("FAR_TRANS_MANIFEST_SHA256 must be 64 lowercase hex digits")
-    if _CACHED is not None and settings == _CACHE_KEY:
-        return _CACHED
     manifest_path, protocol_path, expected = settings
     protocol = json.loads(Path(protocol_path).read_text(encoding="utf-8"))
     body = {k: v for k, v in protocol.items() if k != "protocol_hash"}
@@ -52,14 +46,19 @@ def _load_contract() -> tuple[dict, dict]:
     if protocol.get("protocol_hash") != protocol_digest:
         raise ValueError("Baseline protocol_hash is not internally valid")
     document = _read_and_hash(Path(manifest_path), expected)
-    if document.get("schema_version") != 1:
+    if type(document.get("schema_version")) is not int or document["schema_version"] != 1:
         raise ValueError("Unsupported manifest schema version")
     if (document.get("protocol_hash") != protocol_digest
             or document.get("cutoff_exclusive") != protocol["cutoff"]):
         raise ValueError("Manifest and local baseline protocol disagree")
     users = protocol["users"]
+    if (type(users) is not list or not users
+            or any(type(uid) is not str or not uid or uid != uid.strip() for uid in users)
+            or len(set(users)) != len(users)):
+        raise ValueError("Baseline users must be unique nonempty unpadded strings")
     entries = document.get("users")
     if (type(entries) is not list or len(entries) != len(users)
+            or any(type(e) is not dict for e in entries)
             or [e.get("user_id") for e in entries] != users):
         raise ValueError("Manifest must contain exactly the ordered baseline cohort")
     by_user = {}
@@ -70,9 +69,7 @@ def _load_contract() -> tuple[dict, dict]:
         if any(isin not in protocol["eligible_assets"] for isin in ids):
             raise ValueError("Manifest includes ineligible candidate")
         by_user[entry["user_id"]] = (ids, rows)
-    _CACHED = (protocol, by_user)
-    _CACHE_KEY = settings
-    return _CACHED
+    return protocol, by_user
 
 
 def rerank(context: dict, candidate_ids: list[str]) -> list[str]:

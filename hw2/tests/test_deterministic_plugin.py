@@ -33,8 +33,6 @@ class PluginContractTests(unittest.TestCase):
                              users=[dict(user_id="U1", candidate_ids=self.candidates,
                                          feature_rows=self.rows)])
         self.save_manifest()
-        plugin._CACHED = None
-        plugin._CACHE_KEY = None
 
     def save_manifest(self):
         self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
@@ -87,6 +85,33 @@ class PluginContractTests(unittest.TestCase):
         with patch.dict(os.environ, self.env):
             with self.assertRaises(ValueError):
                 plugin.rerank({"user_id": "U1", "cutoff": "2021-07-01"}, self.candidates)
+
+    def test_recheck_manifest_after_successful_load(self):
+        with patch.dict(os.environ, self.env):
+            plugin.rerank({"user_id": "U1", "cutoff": "2021-06-01"}, self.candidates)
+            self.manifest_path.write_text(self.manifest_path.read_text() + " ")
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                plugin.rerank({"user_id": "U1", "cutoff": "2021-06-01"}, self.candidates)
+
+    def test_recheck_protocol_after_successful_load(self):
+        with patch.dict(os.environ, self.env):
+            plugin.rerank({"user_id": "U1", "cutoff": "2021-06-01"}, self.candidates)
+            self.protocol["cutoff"] = "2022-01-01"
+            self.protocol_path.write_text(json.dumps(self.protocol))
+            with self.assertRaisesRegex(ValueError, "internally valid"):
+                plugin.rerank({"user_id": "U1", "cutoff": "2021-06-01"}, self.candidates)
+
+    def test_reject_boolean_schema_version(self):
+        self.manifest["schema_version"] = True
+        self.save_manifest()
+        with patch.dict(os.environ, self.env), self.assertRaises(ValueError):
+            plugin._load_contract()
+
+    def test_reject_nonobject_user_entry(self):
+        self.manifest["users"] = [None]
+        self.save_manifest()
+        with patch.dict(os.environ, self.env), self.assertRaises(ValueError):
+            plugin._load_contract()
 
 
 if __name__ == "__main__":

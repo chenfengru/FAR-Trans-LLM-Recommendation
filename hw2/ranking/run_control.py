@@ -36,13 +36,29 @@ def main() -> None:
     document = json.loads(manifest.read_text(encoding="utf-8"))
     if document.get("protocol_hash") != protocol["protocol_hash"]:
         parser.error("Manifest protocol hash differs from your local baseline")
-    destination.mkdir(parents=True, exist_ok=False)
     env = os.environ.copy()
     env.update({
         "FAR_TRANS_FEATURE_MANIFEST": str(manifest),
         "FAR_TRANS_BASELINE_PROTOCOL": str(baseline / "protocol.json"),
         "FAR_TRANS_MANIFEST_SHA256": expected,
     })
+    # Validate before starting Starter or creating a success-looking output directory.
+    sys.path.insert(0, str(ROOT))
+    from unittest.mock import patch
+    from hw2.ranking.deterministic_plugin import _load_contract
+    with patch.dict(os.environ, env):
+        _load_contract()
+    if (len(protocol["users"]) != 100 or protocol["cutoff"] != "2021-06-01"
+            or protocol["end_exclusive"] != "2021-07-01"
+            or protocol["candidate_count"] != 50 or protocol["exclude_seen"]
+            or protocol["cohort_selection"] != "warm" or protocol["k"] != 10):
+        parser.error("Require the fixed 100-user Homework 2 teaching protocol")
+    for name, digest in protocol["source_sha256"].items():
+        if hashlib.sha256((ROOT / "data" / name).read_bytes()).hexdigest() != digest:
+            parser.error(f"Local source CSV differs from baseline: {name}")
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        parser.error("Launch a fresh process with PYTHONHASHSEED=0")
+    destination.mkdir(parents=True, exist_ok=False)
     cmd = [sys.executable, str(STARTER), "run", "--data-dir", str(ROOT / "data"),
            "--output-dir", str(destination), "--plugin", str(PLUGIN),
            "--on-invalid", "error"]
@@ -73,7 +89,15 @@ def main() -> None:
         "".join(json.dumps(e, separators=(",", ":")) + "\n" for e in events), encoding="utf-8")
     (destination / "evaluation-run.json").write_text(
         json.dumps({"protocol_hash": protocol["protocol_hash"],
-                    "whole_run_elapsed_seconds": elapsed}, indent=2) + "\n", encoding="utf-8")
+                    "whole_run_elapsed_seconds": elapsed,
+                    "manifest_sha256": expected, "command": cmd,
+                    "python_version": sys.version,
+                    "pythonhashseed": os.environ["PYTHONHASHSEED"],
+                    "baseline": str(baseline),
+                    "starter_sha256": hashlib.sha256(STARTER.read_bytes()).hexdigest(),
+                    "plugin_sha256": hashlib.sha256(PLUGIN.read_bytes()).hexdigest(),
+                    "scoring_sha256": hashlib.sha256((PLUGIN.parent / "scoring.py").read_bytes()).hexdigest(),
+                    "manifest_status": document.get("status", "unspecified")}, indent=2) + "\n", encoding="utf-8")
     print(f"Control run successful: {len(events)} users, {elapsed:.3f}s whole-run elapsed")
     print(f"Run artifacts: {destination}")
     print(f"Manifest SHA-256: {expected}")
