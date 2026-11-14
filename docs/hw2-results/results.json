@@ -1,0 +1,233 @@
+{
+  "status": "official evaluation and independent analysis complete",
+  "methods": {
+    "popularity": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.028590012799467636,
+      "ndcg_at_10_nonempty": 0.25990920726788763
+    },
+    "cbf": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.02010001173607857,
+      "ndcg_at_10_nonempty": 0.18272737941889608
+    },
+    "latest_buy": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.027722649787649066,
+      "ndcg_at_10_nonempty": 0.2520240889786279
+    },
+    "latest_buy_or_sell": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.02710704869390403,
+      "ndcg_at_10_nonempty": 0.24642771539912756
+    },
+    "control": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.026481063267163697,
+      "ndcg_at_10_nonempty": 0.24073693879239724
+    },
+    "qwen_fallback": {
+      "users": 100,
+      "nonempty_truth_users": 11,
+      "empty_truth_users": 89,
+      "ndcg_at_10": 0.01577773673413476,
+      "ndcg_at_10_nonempty": 0.14343397031031602
+    }
+  },
+  "primary_paired_all100": {
+    "users": 100,
+    "mean_paired_difference": -0.010703326533028934,
+    "wins": 1,
+    "ties": 97,
+    "losses": 2,
+    "bootstrap_95": {
+      "label": "PRIMARY: ordinary all-100 user paired bootstrap, includes empty-truth users",
+      "population_users": 100,
+      "replicates": 10000,
+      "seed": 1702,
+      "resampled_unit": "complete user pair with replacement",
+      "draws_per_replicate": 100,
+      "interval_type": "paired percentile bootstrap, linear quantiles",
+      "lower_95": -0.028927892607143724,
+      "upper_95": 0.001211942005371281,
+      "bootstrap_means_sha256": "dd3b1904c569285db867694ad6d99cf74a5b0bd144ef77b969390a1a31ed5eed"
+    }
+  },
+  "secondary_paired_nonempty11": {
+    "users": 11,
+    "mean_paired_difference": -0.09730296848208121,
+    "wins": 1,
+    "ties": 8,
+    "losses": 2,
+    "bootstrap_95": {
+      "label": "SECONDARY: conditional paired bootstrap of 11 nonempty-truth users",
+      "population_users": 11,
+      "replicates": 10000,
+      "seed": 1702,
+      "resampled_unit": "complete user pair with replacement",
+      "draws_per_replicate": 11,
+      "interval_type": "paired percentile bootstrap, linear quantiles",
+      "lower_95": -0.2455693097158501,
+      "upper_95": 0.011017654594284372,
+      "bootstrap_means_sha256": "dbf0a5efb37c257a5ba4ebe9263e99510cae449edd5fe46b7c18ac33f4af1f43"
+    }
+  },
+  "valid_output_subset_diagnostic": {
+    "users": 77,
+    "mean_paired_difference": -0.013900424068868746,
+    "wins": 1,
+    "ties": 74,
+    "losses": 2,
+    "nonempty_truth_users": 9,
+    "qwen_mean": 0.0024794917685575933,
+    "control_mean": 0.01637991583742634,
+    "qwen_nonempty_mean": 0.02121342957543719,
+    "control_nonempty_mean": 0.14013927994242537,
+    "interpretation": "post-inference validity subset; descriptive only, not the primary population"
+  },
+  "fallback_subset_diagnostic": {
+    "users": 23,
+    "mean_paired_difference": 0.0,
+    "wins": 0,
+    "ties": 23,
+    "losses": 0,
+    "nonempty_truth_users": 2,
+    "qwen_mean": 0.060297948140632246,
+    "control_mean": 0.060297948140632246,
+    "qwen_nonempty_mean": 0.6934264036172708,
+    "control_nonempty_mean": 0.6934264036172708,
+    "interpretation": "post-inference validity subset; descriptive only, not the primary population"
+  },
+  "valid_llm_output_count": 77,
+  "valid_llm_output_rate": 0.77,
+  "deterministic_fallback_count": 23,
+  "deterministic_fallback_rate": 0.23,
+  "starter_level_invalid_response_count": 0,
+  "users": 100,
+  "nonempty_truth_users": 11,
+  "empty_truth_users": 89,
+  "independently_recomputed_method_user_scores": 600,
+  "independent_per_user_max_abs_error": 1.1102230246251565e-16,
+  "runtime": {
+    "shared_official_evaluation_seconds": 2.7136872080154717,
+    "original_control_whole_run_seconds": 3.999945000046864,
+    "qwen_whole_inference_seconds": 623.5467037500348,
+    "independent_analysis_seconds": 1.059251416940242,
+    "isolated_per_method_classical_runtime": "not measured"
+  },
+  "new_inference_calls": 0,
+  "response_changes": 0,
+  "no_tuning": true,
+  "no_users_removed": true,
+  "verification_attribution": "AI-executed; individual student verification not claimed",
+  "inference": {
+    "status": "completed and independently verified",
+    "users": 100,
+    "sealed_outcomes": 100,
+    "starter_response_rows": 100,
+    "adapter_event_rows": 100,
+    "reserved_attempts": 100,
+    "runner_invocations": 1,
+    "automatic_resumes": 0,
+    "llm_valid_outputs": 77,
+    "invalid_or_truncated_outputs": 23,
+    "raw_strict_schema_valid": 77,
+    "truncated_outputs": 0,
+    "fallback_count": 23,
+    "fallback_reasons": {
+      "invalid_ranking: Require exactly ten distinct string IDs from the frozen pool": 23
+    },
+    "structural_failure_categories_nonexclusive": {
+      "out_of_pool_ids": 22,
+      "duplicate_ids": 1
+    },
+    "repairs": 0,
+    "retries": 0,
+    "model_load_count": 1,
+    "model_load_count_evidence": "one successful worker-session record; one runner invocation; no restart; committed worker loads once per session",
+    "model_load_seconds": 1.1402918749954551,
+    "model_active_bytes_after_load": 4287507464,
+    "termination_counts": {
+      "stop": 100
+    },
+    "input_token_statistics": {
+      "count": 100,
+      "total": 155203,
+      "min": 1379,
+      "mean": 1552.03,
+      "median": 1593.0,
+      "p95": 1605.3999999999999,
+      "max": 1849
+    },
+    "generated_token_statistics_including_eos": {
+      "count": 100,
+      "total": 13048,
+      "min": 122,
+      "mean": 130.48,
+      "median": 131.0,
+      "p95": 131.0,
+      "max": 134
+    },
+    "total_non_eos_generated_tokens": 12948,
+    "user_wall_seconds": {
+      "count": 100,
+      "total": 619.217466087779,
+      "min": 5.650587624870241,
+      "mean": 6.19217466087779,
+      "median": 6.260521958465688,
+      "p95": 6.6670946521451695,
+      "max": 7.015698875067756
+    },
+    "user_prompt_seconds": {
+      "count": 100,
+      "total": 383.5687821614556,
+      "min": 3.4199547078460455,
+      "mean": 3.835687821614556,
+      "median": 3.900630770949647,
+      "p95": 4.293056587467436,
+      "max": 4.6481579169631
+    },
+    "user_generation_seconds": {
+      "count": 100,
+      "total": 234.28522683423944,
+      "min": 2.1782317908946425,
+      "mean": 2.3428522683423942,
+      "median": 2.3484609379665926,
+      "p95": 2.398920966836158,
+      "max": 2.462111041881144
+    },
+    "user_first_response_seconds": {
+      "count": 100,
+      "total": 383.92038767109625,
+      "min": 3.420228707836941,
+      "mean": 3.8392038767109624,
+      "median": 3.9012980830157176,
+      "p95": 4.293356485688127,
+      "max": 4.648458374897018
+    },
+    "whole_runner_process_seconds": 623.5467037500348,
+    "peak_mlx_bytes": 5302683544,
+    "worker_rss_high_water_bytes": 2650750976,
+    "free_disk_bytes": 13659549696,
+    "journal_event_count": 201,
+    "all_user_order_identity_stream_and_hash_checks_passed": true,
+    "frozen_protocol_deviations": [],
+    "no_future_labels_loaded": true,
+    "no_quality_metrics_calculated": true
+  },
+  "fixed_candidate_oracle": {
+    "all100": 0.04915749606264272,
+    "nonempty11": 0.4468863278422065,
+    "evaluation_only": true
+  }
+}
