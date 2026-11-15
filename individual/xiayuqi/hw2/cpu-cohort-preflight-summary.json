@@ -1,0 +1,94 @@
+{
+  "status": "inference_blocked_by_resource_gates",
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "tokenizer_only": true,
+  "model_loaded": false,
+  "real_user_generations": 0,
+  "ndcg_calculated": false,
+  "feature_policy_status": "proposed_pending_team_agreement",
+  "protocol_hash": "7d4a2c42b747dbb058afcfdc62d8339f19242a4c2c72c433f4926684df93ad3f",
+  "manifest_sha256": "57f5bb35982add551980a11031578c4011eeebf4a03f2417ec5a1327ff02d89c",
+  "users_tokenized": 100,
+  "user_order_unchanged": true,
+  "candidate_order_unchanged": true,
+  "first_user_frozen_index": 0,
+  "prompt_tokens": {
+    "min": 1342,
+    "median": 1556.0,
+    "p95_nearest_rank": 1566,
+    "max": 1812,
+    "first_user": 1398
+  },
+  "ten_id_output_capacity": {
+    "output_budget": 256,
+    "compact_prefix_example_min_tokens": 120,
+    "compact_prefix_example_max_tokens": 122,
+    "fenced_prefix_example_min_tokens": 145,
+    "fenced_prefix_example_max_tokens": 147,
+    "longest_id_stress_max_tokens": 122,
+    "any_compact_ten_ascii_bytes_max": 151,
+    "any_compact_ten_with_eos_token_bound_max": 152,
+    "byte_level_decoder_verified": true,
+    "caveat": "Capacity for ten IDs is not a guarantee of instruction compliance or arbitrarily verbose output"
+  },
+  "memory_gate": {
+    "measured_worker_peak_working_set_GiB": 4.3776397705078125,
+    "measured_peak_committed_GiB": 4.851280212402344,
+    "measured_reference_total_tokens": 1170,
+    "fp32_kv_bytes_per_token": 229376,
+    "extra_budgeted_tokens": 898,
+    "extra_kv_GiB": 0.19183349609375,
+    "system_reserve_GiB": 2,
+    "required_available_GiB": 7.25,
+    "system_total_GiB": 13.855525970458984,
+    "available_before_tokenizer_GiB": 4.573097229003906,
+    "available_after_tokenizer_samples_GiB": [
+      4.257900238037109,
+      4.2646636962890625,
+      4.269268035888672,
+      4.269264221191406,
+      4.267913818359375
+    ],
+    "available_min_GiB": 4.257900238037109,
+    "shortfall_GiB": 2.9920997619628906,
+    "method": "ceil to 0.25 GiB of max prior RSS/commit + additional FP32 KV allowance + 2 GiB reserve; floor 7 GiB"
+  },
+  "gates": {
+    "cohort_order_and_50_candidate_rows": true,
+    "all_prompt_plus_256_within_4096": true,
+    "256_fits_any_compact_ten_ascii_ids_plus_eos": true,
+    "256_fits_all_measured_fenced_examples_plus_eos": true,
+    "available_ram_minimum": false,
+    "disk_free_at_least_10_GiB": true,
+    "no_leftover_task_processes": true
+  },
+  "failed_gates": [
+    "available_ram_minimum"
+  ],
+  "disk_free_GiB": 109.16236114501953,
+  "old_task_processes": 0,
+  "task_processes_terminated": 0,
+  "unrelated_applications_untouched": true,
+  "parser_policy": {
+    "instructor_fence_extraction_accepted": true,
+    "record_raw_format_and_parse_repaired": true,
+    "must_validate_all_ten_unique_candidate_ids": true,
+    "first_ten_truncation_allowed": false
+  },
+  "runtime_gates_for_any_later_single_request": {
+    "verified_worker_tree_before_generation": true,
+    "rss_cap_GiB": 5.5,
+    "system_available_floor_GiB": 2,
+    "generation_timeout_seconds": 180,
+    "batch_size": 1,
+    "max_new_tokens": 256,
+    "total_token_cap": 4096
+  },
+  "timings": {
+    "tokenizer_load_seconds": 0.416547900007572,
+    "preflight_seconds": 17.558569100001478
+  },
+  "relevant_prior_artifacts_unchanged": true
+}

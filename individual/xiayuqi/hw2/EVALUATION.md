@@ -1,21 +1,29 @@
 # Saved-run evaluation contract
 
+The current explicit-path evaluator and normalized event/timing v2 contracts are
+documented in [EVALUATOR_V2.md](EVALUATOR_V2.md). The concise private handoff list
+is [CHEN_EVALUATION_HANDOFF.md](CHEN_EVALUATION_HANDOFF.md). Historical results
+below remain the previously executed measurements; this development step ran
+synthetic tests only and did not update those scores.
+
 ## Run now
 
 From this worktree's repository root:
 
 ```powershell
 python -m unittest discover -s individual/xiayuqi/hw2 -p "test_*.py" -v
-python individual/xiayuqi/hw2/evaluate_runs.py
+$env:PYTHONHASHSEED = "0"
+python individual/xiayuqi/hw2/evaluate_runs.py --data-dir <matching-data> --baseline-run <baseline-run> --output-dir individual/xiayuqi/hw2/local/<fresh-evaluation>
 ```
 
-The evaluator reads the existing baseline at `individual/xiayuqi/hw2/local/baseline/`.
-It writes aggregate-only `evaluation-summary.json` and `EVALUATION_RESULTS.md`
-beneath this individual folder. It does not rerun recommendation generation or
-modify source runs. The evaluator's elapsed time is distinct from recommendation
-runtime. The default baseline timing source is the actual previous execution
-record, `run-summary.json`; it is checked against the protocol and output path.
-If that record is absent, runtime is reported as not measured.
+The historical local baseline was `individual/xiayuqi/hw2/local/baseline/`.
+Data and baseline paths are now explicit. It writes shareable `summary.json` and
+`SUMMARY.md` plus private `paired-per-user.jsonl` and `execution-private.json` in
+a fresh ignored output directory. Existing measured results are not overwritten.
+It does not run recommendation generation or modify source runs. Evaluation-only
+time is separate from inference/scoring source timers. `--baseline-timing` is
+optional and never silently defaults to the old Windows `run-summary.json`;
+supplied legacy records are protocol/path checked and remain phase-unclassified.
 
 ### Executed verification
 
@@ -37,7 +45,8 @@ rerun does not replace or relabel the earlier experiment timing records.
 ## Later separate runs
 
 ```powershell
-python individual/xiayuqi/hw2/evaluate_runs.py --control-run individual/xiayuqi/hw2/local/control --llm-run individual/xiayuqi/hw2/local/llm
+$env:PYTHONHASHSEED = "0"
+python individual/xiayuqi/hw2/evaluate_runs.py --data-dir <matching-data> --baseline-run <baseline-run> --control-run <control-run> --llm-run <LLM-Starter-run> --feature-manifest <same-frozen-manifest> --feature-manifest-sha256 <recorded-real-hash> --output-dir individual/xiayuqi/hw2/local/<fresh-evaluation>
 ```
 
 Omit either optional flag while that method has not run; its row stays **not run**.
@@ -54,7 +63,12 @@ Two additional student-authored log files belong inside that run's ignored local
 directory. These logs must describe actual execution; do not generate them as a
 claim that inference happened when it did not.
 
-### `evaluation-run.json`
+### Legacy `evaluation-run.json` / event schema 1
+
+The following retained schema is supported for old direct validation and control
+runs. It is insufficient for the new CLI's richer LLM raw-validity accounting.
+Use documented event schema 2 and optional phase-timing schema 2 in
+`EVALUATOR_V2.md` for a six-method handoff; no native journal fields are guessed.
 
 ```json
 {
