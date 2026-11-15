@@ -1,5 +1,6 @@
 """Configurable/cross-platform input freezes; synthetic data only, no models/metrics."""
 import contextlib
+import argparse
 import copy
 import csv
 import io
@@ -14,6 +15,7 @@ from unittest.mock import patch
 
 import feature_manifest as legacy
 import feature_interface_v2 as api
+import freeze_seed0_features as freeze
 from freeze_seed0_features import compare_documents
 
 
@@ -74,6 +76,37 @@ class ConfigurableInterfaceTests(unittest.TestCase):
         built = self.build(self.root / "consume", baseline=self.root / "freeze/frozen-baseline")
         self.assertEqual(result["manifest_sha256"], built["manifest_sha256"])
         self.assertEqual(result["protocol_hash"], built["protocol_hash"])
+
+    def test_digest_existing_validates_second_input_before_any_writes_and_preserves_sources(self):
+        output = self.root / "existing-freeze"
+        result = self.build(output / "run-a", freeze=True)
+        manifest = output / "run-a/manifest.json"
+        summary_path = self.root / "aggregate.json"
+        summary = {"old_manifest_sha256": result["manifest_sha256"], "new_manifest_sha256": "0" * 64,
+                   "historical_result": {"preserve": True}}
+        summary_path.write_bytes(legacy.canonical_bytes(summary))
+        original_summary = summary_path.read_bytes()
+        args = argparse.Namespace(baseline_dir=output / "run-a/frozen-baseline", old_manifest=manifest,
+            output_dir=output, digest_audit_dir=self.root / "new-audit", summary_path=summary_path)
+        protected = {path: path.read_bytes() for path in (manifest, args.baseline_dir / "protocol.json",
+                                                         args.baseline_dir / "contexts.jsonl")}
+        with self.assertRaisesRegex(ValueError, "byte hash"):
+            freeze.digest_existing(args)
+        self.assertFalse(args.digest_audit_dir.exists())
+        self.assertEqual(summary_path.read_bytes(), original_summary)
+        summary["new_manifest_sha256"] = result["manifest_sha256"]
+        summary_path.write_bytes(legacy.canonical_bytes(summary))
+        with contextlib.redirect_stdout(io.StringIO()):
+            freeze.digest_existing(args)
+        updated = json.loads(summary_path.read_bytes())
+        self.assertEqual({key: updated[key] for key in summary}, summary)
+        self.assertEqual(updated["shared_comparison_v1"]["seed0_windows_v2"]["feature_rows"], 5000)
+        self.assertTrue((args.digest_audit_dir / "seed0-v2/per-user-digest-audit.json").is_file())
+        self.assertEqual({path: path.read_bytes() for path in protected}, protected)
+        saved_summary = summary_path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "exists"):
+            freeze.digest_existing(args)
+        self.assertEqual(summary_path.read_bytes(), saved_summary)
 
     def test_build_rejects_old_drift_and_never_overwrites(self):
         path = self.baseline / "contexts.jsonl"

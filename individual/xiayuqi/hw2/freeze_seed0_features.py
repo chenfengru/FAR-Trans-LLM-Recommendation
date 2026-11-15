@@ -14,7 +14,9 @@ from pathlib import Path
 
 import feature_manifest as legacy
 from audit_coverage import require
-from feature_interface_v2 import export_comparison_digests, payload_hashes, sha
+from feature_interface_v2 import (_prepare_comparison_export, _write_comparison_export,
+                                  build_private_paths, digest_private_paths, payload_hashes,
+                                  preflight_private_paths, sha)
 
 HERE = Path(__file__).resolve().parent
 PR10_COMMIT = "80f81170376fb7e588baa2cac569b005a465eff7"
@@ -31,8 +33,32 @@ def write(path, value):
     Path(path).write_bytes(legacy.canonical_bytes(value))
 
 
+def contract_private_paths(root):
+    root = Path(root)
+    return [root / "hw2/ranking" / name for name in ("deterministic_plugin.py", "scoring.py")] + [root / "reference.json"]
+
+
+def freeze_private_paths(root):
+    root = Path(root)
+    paths = [root / "protected-before.json", root / "per-user-comparison.json",
+             root / "pr10-loader.stdout.json", root / "pr10-loader.stderr.log"]
+    paths += contract_private_paths(root / "pr10-contract")
+    for name in ("run-a", "run-b"):
+        paths += [root / f"{name}.{suffix}" for suffix in ("stdout.log", "stderr.log", "execution.json")]
+        paths += build_private_paths(root / name)
+    return paths
+
+
+def digest_audit_private_paths(audit):
+    audit = Path(audit)
+    return [audit / "aggregate-before-shared-digests.json", audit / "per-user-digest-comparison.json",
+            *digest_private_paths(audit / "legacy"), *digest_private_paths(audit / "seed0-v2")]
+
+
 def cache_contract(root, gh):
     """Cache exactly two pinned, unmodified consumer files; never edit/check out teammate branches."""
+    require(not os.path.lexists(root), "Contract cache output exists; do not overwrite")
+    preflight_private_paths(contract_private_paths(root))
     root.mkdir()
     target = root / "hw2/ranking"
     target.mkdir(parents=True)
@@ -119,8 +145,11 @@ def digest_existing(args):
     """Extend the new aggregate report only; preserve every original frozen input."""
     require(all((args.baseline_dir, args.old_manifest, args.output_dir, args.digest_audit_dir)),
             "Supply existing baseline/manifest/freeze paths and a fresh private digest-audit directory")
+    require(not os.path.lexists(args.digest_audit_dir), "Digest audit exists; do not overwrite")
+    preflight_private_paths(digest_audit_private_paths(args.digest_audit_dir),
+        [args.summary_path, args.digest_audit_dir / "legacy/comparison-digests.json",
+         args.digest_audit_dir / "seed0-v2/comparison-digests.json"])
     root, audit = args.output_dir.resolve(), args.digest_audit_dir.resolve()
-    require(not audit.exists(), "Digest audit exists; do not overwrite")
     original_summary = args.summary_path.read_bytes()
     summary = json.loads(original_summary)
     require("shared_comparison_v1" not in summary, "Shared digest analysis already recorded; do not duplicate")
@@ -129,20 +158,14 @@ def digest_existing(args):
     protected = {str(p): file_sha(p) for p in (old_manifest, new_manifest,
         args.baseline_dir / "protocol.json", args.baseline_dir / "contexts.jsonl",
         root / "run-a/frozen-baseline/protocol.json", root / "run-a/frozen-baseline/contexts.jsonl")}
-    audit.mkdir(parents=True)
-    (audit / "aggregate-before-shared-digests.json").write_bytes(original_summary)
-    old = export_comparison_digests(old_manifest, args.baseline_dir, audit / "legacy",
-                                    summary["old_manifest_sha256"])
-    new = export_comparison_digests(new_manifest, root / "run-a/frozen-baseline", audit / "seed0-v2",
-                                    summary["new_manifest_sha256"])
-    old_private = json.loads((audit / "legacy/per-user-digest-audit.json").read_text(encoding="utf-8"))
-    new_private = json.loads((audit / "seed0-v2/per-user-digest-audit.json").read_text(encoding="utf-8"))
+    # Validate both exports in memory first. A rejected second input leaves no first private export.
+    old, old_private, _ = _prepare_comparison_export(old_manifest, args.baseline_dir, summary["old_manifest_sha256"])
+    new, new_private, _ = _prepare_comparison_export(new_manifest, root / "run-a/frozen-baseline", summary["new_manifest_sha256"])
     private_comparison = [{"user_id": a["user_id"], "frozen_index": index,
                            "same_user_at_index": a["user_id"] == b["user_id"],
                            "candidate_digest_equal": a["candidate_sha256"] == b["candidate_sha256"],
                            "feature_digest_equal": a["feature_sha256"] == b["feature_sha256"]}
                           for index, (a, b) in enumerate(zip(old_private, new_private))]
-    write(audit / "per-user-digest-comparison.json", private_comparison)
     keys = ("ordered_users_sha256", "ordered_candidates_sha256", "ordered_six_decimal_features_sha256")
     analysis = {"specification": new["specification"], "legacy_windows": old, "seed0_windows_v2": new,
         "local_component_digests_equal": {key: old[key] == new[key] for key in keys},
@@ -158,9 +181,14 @@ def digest_existing(args):
         "private_audit_records_published": False}
     require(all(file_sha(Path(p)) == value for p, value in protected.items()), "Frozen artifact changed while digesting")
     summary["shared_comparison_v1"] = analysis
-    write(args.summary_path, summary)
     require({key: summary[key] for key in json.loads(original_summary)} == json.loads(original_summary),
             "Original aggregate fields changed")
+    audit.mkdir(parents=True, exist_ok=False)
+    (audit / "aggregate-before-shared-digests.json").write_bytes(original_summary)
+    _write_comparison_export(audit / "legacy", old, old_private)
+    _write_comparison_export(audit / "seed0-v2", new, new_private)
+    write(audit / "per-user-digest-comparison.json", private_comparison)
+    write(args.summary_path, summary)  # Explicitly publishable aggregate update, not a private target.
     print(json.dumps(analysis, indent=2))
 
 
@@ -185,9 +213,13 @@ def main():
         print(json.dumps(result, indent=2))
         return
     require(all((args.data_dir, args.baseline_dir, args.old_manifest, args.output_dir, args.gh)), "Supply configurable paths")
+    require(not os.path.lexists(args.output_dir) and not os.path.lexists(args.summary_path),
+            "Output/summary already exists; never overwrite")
+    # Check parent logs/cache/audits AND both subprocesses' exact private children before mkdir/network/workers.
+    preflight_private_paths(freeze_private_paths(args.output_dir),
+        [args.summary_path, args.output_dir / "run-a/provenance.json", args.output_dir / "run-b/provenance.json"])
     data, baseline, old_manifest, output = (p.resolve() for p in
                                             (args.data_dir, args.baseline_dir, args.old_manifest, args.output_dir))
-    require(not output.exists() and not args.summary_path.exists(), "Output/summary already exists; never overwrite")
     protected_paths = [baseline / name for name in ("protocol.json", "contexts.jsonl", "predictions.csv", "per_user.csv", "metrics.json")
                        if (baseline / name).exists()]
     protected_paths += [old_manifest, HERE / "feature_manifest.py", HERE / "feature_prompt.py",

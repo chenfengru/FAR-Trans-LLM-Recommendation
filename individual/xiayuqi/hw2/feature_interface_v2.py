@@ -7,15 +7,16 @@ import hashlib
 import json
 import os
 import platform
+import shutil
+import subprocess
 import sys
-import tempfile
 import time
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 import feature_manifest as legacy
-from audit_coverage import generate, require
+from audit_coverage import ROOT, generate, require
 from feature_prompt import build_feature_prompt, validate_feature_rows
 
 POLICY_VERSION = "fkn-hw2-three-features/2"
@@ -28,6 +29,58 @@ SHARED_DIGEST_SPEC = "fkn-ordered-feature-digest-v1"
 
 def sha(content):
     return hashlib.sha256(content).hexdigest()
+
+
+def preflight_private_paths(private_paths, aggregate_paths=(), repository_root=None):
+    """Read-only Git preflight of concrete targets; never create a directory/probe file.
+
+    Aggregate paths are intentionally allowed to be publishable/tracked. They
+    must not alias a private target. Explicit external selections remain allowed.
+    """
+    root = Path(ROOT if repository_root is None else repository_root).resolve()
+    private = [Path(os.path.abspath(path)) for path in private_paths]
+    aggregate = [Path(os.path.abspath(path)).resolve() for path in aggregate_paths]
+    require(not any(public == secret or public in secret.parents or secret in public.parents
+                    for public in aggregate for secret in (path.resolve() for path in private)),
+            "Aggregate output aliases a private target or parent")
+    for target in aggregate:
+        require(not target.is_dir(), "Aggregate output target is a directory")
+        for parent in target.parents:
+            require(not os.path.lexists(parent) or parent.is_dir(), "Aggregate output parent is not a directory")
+    inside = []
+    for selected in private:
+        actual = selected.resolve()
+        require(not selected.is_relative_to(root) or actual.is_relative_to(root),
+                "Private path escapes repository through a link; select an external directory explicitly")
+        for parent in selected.parents:
+            require(not os.path.lexists(parent) or parent.is_dir(), "Private output parent is not a directory")
+        for target in dict.fromkeys((selected, actual)):
+            if target.is_relative_to(root):
+                inside.append(target.relative_to(root).as_posix())
+    if not inside:
+        return
+    command = ["git", "-c", f"safe.directory={root.as_posix()}", "-C", str(root)]
+    tracked_result = subprocess.run(command + ["ls-files", "--cached", "-z"], capture_output=True)
+    require(tracked_result.returncode == 0, "Cannot verify Git tracking for private output")
+    normalize = str.casefold if os.name == "nt" else (lambda value: value)
+    tracked = {normalize(name) for name in tracked_result.stdout.decode("utf-8", "surrogateescape").split("\0") if name}
+    for relative in dict.fromkeys(inside):
+        parts = relative.split("/")
+        require(not any(normalize("/".join(parts[:n])) in tracked for n in range(1, len(parts) + 1)),
+                f"Private output target or ancestor is Git-tracked: {relative}")
+        ignored = subprocess.run(command + ["check-ignore", "--no-index", "-q", "--", relative], capture_output=True)
+        require(ignored.returncode == 0, f"Private output target is not verifiably Git-ignored: {relative}")
+
+
+def digest_private_paths(output_dir):
+    return [Path(output_dir) / "per-user-digest-audit.json"]
+
+
+def build_private_paths(output_dir):
+    output = Path(output_dir)
+    return [output / "manifest.json", output / "per-user-audit.json",
+            output / "frozen-baseline/protocol.json", output / "frozen-baseline/contexts.jsonl",
+            *[output / ".historical-only" / name for name in SOURCE_FILES]]
 
 
 def policy_metadata():
@@ -216,10 +269,9 @@ def comparison_digests(document):
     return aggregate, private
 
 
-def export_comparison_digests(manifest_path, baseline_dir, output_dir, expected_sha256=None):
-    """Accept original or v2 metadata against its own genuine local baseline; no regeneration."""
-    manifest_path, output_dir = Path(manifest_path), Path(output_dir)
-    require(not output_dir.exists(), "Digest output exists; never overwrite private audits")
+def _prepare_comparison_export(manifest_path, baseline_dir, expected_sha256=None):
+    """Validate/encode both exports in memory, before any output directories exist."""
+    manifest_path = Path(manifest_path)
     content = manifest_path.read_bytes()
     actual_hash = sha(content)
     if expected_sha256 is not None:
@@ -239,17 +291,35 @@ def export_comparison_digests(manifest_path, baseline_dir, output_dir, expected_
         "expected_raw_hash_checked": expected_sha256 is not None, "local_protocol_hash": protocol["protocol_hash"],
         "manifest_status": document.get("status"), "own_baseline_order_validated": True,
         "protocol_hash_is_not_a_cross_platform_content_digest": True}
+    return aggregate, private, content
+
+
+def _write_comparison_export(output_dir, aggregate, private):
+    """Internal writer: caller has preflighted the complete plan and inputs."""
+    output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
     (output_dir / "comparison-digests.json").write_bytes(legacy.canonical_bytes(aggregate))
     (output_dir / "per-user-digest-audit.json").write_bytes(legacy.canonical_bytes(private))
-    require(manifest_path.read_bytes() == content, "Frozen manifest changed")
+
+
+def export_comparison_digests(manifest_path, baseline_dir, output_dir, expected_sha256=None):
+    """Accept original/v2 metadata; reject unsafe private paths before any write."""
+    output_dir = Path(output_dir)
+    require(not os.path.lexists(output_dir), "Digest output exists; never overwrite private audits")
+    preflight_private_paths(digest_private_paths(output_dir), [output_dir / "comparison-digests.json"])
+    aggregate, private, content = _prepare_comparison_export(manifest_path, baseline_dir, expected_sha256)
+    require(Path(manifest_path).read_bytes() == content, "Frozen manifest changed")
+    _write_comparison_export(output_dir, aggregate, private)
     return aggregate
 
 
 def verify_historical_invariance(data_dir, protocol, contexts, expected, temp_parent):
     import csv
-    with tempfile.TemporaryDirectory(prefix="historical-only-", dir=temp_parent) as directory:
-        historical = Path(directory)
+    historical = Path(temp_parent) / ".historical-only"
+    require(not os.path.lexists(historical), "Historical temporary output exists; do not overwrite")
+    preflight_private_paths([historical / name for name in SOURCE_FILES])
+    historical.mkdir()
+    try:
         for name in SOURCE_FILES:
             with (Path(data_dir) / name).open(encoding="utf-8-sig", newline="") as source:
                 reader = csv.DictReader(source)
@@ -263,13 +333,17 @@ def verify_historical_invariance(data_dir, protocol, contexts, expected, temp_pa
         # Compare feature construction against fixed reference provenance. Do NOT forge a new protocol for truncated files.
         actual, _, _ = confirmed_document(historical, protocol, contexts)
         require(legacy.canonical_bytes(actual) == expected, "Feature values change with future rows absent")
+    finally:
+        shutil.rmtree(historical)  # Only this newly created temporary directory.
 
 
 def build_artifacts(data_dir, baseline_dir, output_dir, *, regenerate_freeze=False):
     """Public configurable builder. freeze regenerates inputs; build consumes a genuine seed-0 baseline."""
     require_seed0()
+    selected_output = Path(output_dir)
+    require(not os.path.lexists(selected_output), "Output exists; preserve it and choose a fresh directory")
+    preflight_private_paths(build_private_paths(selected_output), [selected_output / "provenance.json"])
     data_dir, baseline_dir, output_dir = (Path(p).resolve() for p in (data_dir, baseline_dir, output_dir))
-    require(not output_dir.exists(), "Output exists; preserve it and choose a fresh directory")
     started = time.perf_counter()
     reference, saved_contexts = load_baseline(baseline_dir, data_dir)
     users, generated, _, assets, _ = generate(data_dir, reference["cutoff"])
