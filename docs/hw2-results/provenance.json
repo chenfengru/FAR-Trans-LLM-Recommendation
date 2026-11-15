@@ -1,0 +1,107 @@
+{
+  "source_commit": "9b44c078ce60a524440ed9d66753e6eb30625ba6",
+  "starter_upstream_commit": "51337032503c56e3a28ef646a24aa016782e1bd3",
+  "model_repository": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "model_revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed",
+  "model_weights_sha256": "86110f368236b53cf4c2336f991a85703b17bcc60bb75f292b4002ec0219f071",
+  "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+  "prompt_template_sha256": "3fa4dce1754589a8405210997ce8cf84329822b1bed7f3c700bf1dbb3b6fa129",
+  "output_clarification_sha256": "d30ac596b935e2eef7136853b1c20d5cf6d6b042bc60325ca0d57edc12310e81",
+  "shared_prompt_source_sha256": "068edab61bdd6f9eb3bf10d926a8f690321bfdd8c1df043e06b04d2c8c19694b",
+  "baseline_contexts_sha256": "dec2d41c4ff52072b4f548102c102f0aacc743466204ccdf627f58f90e75427d",
+  "inference_hashes": {
+    "responses_sha256": "2a8920d3f29be039efe38b320027c9ed6477f3563e65b04a38c8f3cc39a47358",
+    "adapter_events_sha256": "78b5c58b98f541e363695d39df33dd1720ca91c191bdaf0b8606926125cfb9c0",
+    "run_file_sha256": "8f9b3d7e661b91f644622184dae7e15ce49c2da6877506fc6b8d38ded9e154cd",
+    "run_identity": "2a4d4ddc1e4a02f3fe7b0ba19b4483f673a82cda0f279916372f7fc9312fbc83",
+    "journal_stream_sha256": "81ec2001839a1a22bf6c617138b1761b0dd8d58a48711e9a1785410041044ad3",
+    "journal_tail_event_sha256": "a5b99d67979c5d620e0825b09031e9d1f471dcaf7cdd298c044772da21d19f69",
+    "artifact_hash_manifest_sha256": "b61aa22a54fcb3a33b0920add7f0d88915328a0b6b19bb97e6cc934ebb81b7b8",
+    "config_sha256": "a6a2a1026a6e6397567f9416fe1f9e3c0f5afd04e5b157f520f18a234508c578",
+    "protocol_hash": "50efd4aeb415ba6f0c66dd0793a7c2033cdc32a42b86b58eebbca3e81eaf3417",
+    "manifest_sha256": "fa5649afdf938ebb3a68447cc7e9fe4027c11df3ee1c3fb9b41cca25b7901be6"
+  },
+  "evaluation_hashes": {
+    "protocol_hash": "50efd4aeb415ba6f0c66dd0793a7c2033cdc32a42b86b58eebbca3e81eaf3417",
+    "sealed_responses_sha256": "2a8920d3f29be039efe38b320027c9ed6477f3563e65b04a38c8f3cc39a47358",
+    "sealed_adapter_events_sha256": "78b5c58b98f541e363695d39df33dd1720ca91c191bdaf0b8606926125cfb9c0",
+    "feature_manifest_sha256": "fa5649afdf938ebb3a68447cc7e9fe4027c11df3ee1c3fb9b41cca25b7901be6",
+    "evaluation_protocol_sha256": "df787347c013740822aeaa2ea17688e975fe46f608f14aea53235ac76fe58f99",
+    "evaluation_predictions_sha256": "77bd16b866959ef4dc84e7141ff77d6278c66efeff2b4495c9b988bff88ebe2d",
+    "evaluation_per_user_sha256": "5c86fa3ea0ea32bc4134f09a3efcdeacb4d4104366d6e8df3065a9cd0a3fd4d5",
+    "evaluation_metrics_sha256": "418c01c2cc12d3c67db90665509f4e537905de2896473dc9ff561a5304734994",
+    "predeclared_analysis_sha256": "31efe303201b58d6324a8d96a51c8af9999933f753a13c79a96e8e6558fcb658"
+  },
+  "source_artifacts": [
+    {
+      "path": "hw2/inference/frozen_phase1b.json",
+      "sha256": "a6a2a1026a6e6397567f9416fe1f9e3c0f5afd04e5b157f520f18a234508c578",
+      "publication_includes_contents": false
+    },
+    {
+      "path": "hw2/inference/requirements-mlx-py312-macos.lock",
+      "sha256": "3629dceb41d9ca4c9a6d419a47838f91f0ee14cc6ddf571a8912de01abf76a2e",
+      "publication_includes_contents": false
+    },
+    {
+      "path": "third_party/teacher_far_trans/starter.py",
+      "sha256": "c19b21adeb824737d09835fb5b8818e2d310fee83e5af909eaf8897ea1705b24",
+      "publication_includes_contents": false
+    },
+    {
+      "path": "outputs/hw2/chen_llm_phase3_review/aggregate-results.json",
+      "sha256": "fbcb801440d25860cecabcdf61a51b09f871c13e1c248199722c3c61cc24dfda",
+      "publication_includes_contents": false
+    },
+    {
+      "path": "outputs/hw2/chen_llm_full_phase2b_execution/independent-inference-verification.json",
+      "sha256": "cc8b3eb55f1ebae60426ef8c4ddcbe3ad0c71d6508decb733ba02a27788ab7d4",
+      "publication_includes_contents": false
+    },
+    {
+      "path": "outputs/hw2/session3_error_analysis/anonymized-analysis.json",
+      "sha256": "0ef1ac2e9505e8f8b2d8b1ba57936b60406a157e0479d02deabcae4fcb047c24",
+      "publication_includes_contents": false
+    }
+  ],
+  "tokenizer_files": {
+    "added_tokens.json": {
+      "sha256": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+      "bytes": 605
+    },
+    "merges.txt": {
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "bytes": 1671853
+    },
+    "special_tokens_map.json": {
+      "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "bytes": 613
+    },
+    "tokenizer.json": {
+      "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "bytes": 7031673
+    },
+    "tokenizer_config.json": {
+      "sha256": "4921d4cbae33349a9cb3b2ad3a7622efdea10a5d208c9f333c77b154aa714888",
+      "bytes": 7280
+    },
+    "vocab.json": {
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "bytes": 2776833
+    }
+  },
+  "generation_settings": {
+    "temperature": 0.0,
+    "max_tokens": 512,
+    "seed": 0,
+    "batch_size": 1,
+    "prefill_step_size": 2048,
+    "kv_cache": "fresh unquantized cache per user",
+    "attempts_per_user": 1,
+    "per_user_deadline_seconds": 120
+  },
+  "eos_token_ids": [
+    151645
+  ],
+  "phase1b_contract_sha256": "4ef8a81ee8325f89facfb42efeb5f73f0ce1dc6dbad0b240c2a2767a9e38ab23"
+}
