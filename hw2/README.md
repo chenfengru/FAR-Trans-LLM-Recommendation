@@ -1,26 +1,63 @@
-# Homework 2 — scaffold only
+# Homework 2 — team implementations and entry points
 
-This PR adds **directory responsibilities and the instructor Starter**, not a working student model or measured results. Plan changes are in a **separate** draft PR: [Homework 2 implementation plan, draft PR #6](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/6).
+PRs #9, #10 and #11 are merged. The frozen Mac deterministic-control/Qwen
+experiment and its published aggregate evaluation are in
+[docs/hw2-results/](../docs/hw2-results/). **Xia Yuqi's independent Windows
+six-method scoring is complete** using the handed-off Mac data/frozen inputs and
+Python 3.10.11. All six means and published paired statistics match exactly.
+See the [sanitized verification summary](../docs/hw2-independent-verification.md)
+and the original [handoff checklist](../individual/xiayuqi/hw2/CHEN_EVALUATION_HANDOFF.md).
+Raw outputs were not replayed, bootstrap intervals were not recomputed, and
+automated checks do not establish personal arithmetic verification.
 
 ## Directories
 
-- `ranking/` — historical feature builder and own deterministic ranker (Chen proposes to lead)
+- `ranking/` — Xia Yuqi's reusable historical feature API/CLI plus Chen's deterministic scorer/adapter
 - `inference/` — genuine open-weight LLM calls, fixed zero-shot prompt and logged output validation
-- `evaluation/` — protocol-hash checks, six-method report table, paired comparison and personal verification (Xia proposes to lead)
+- `evaluation/` — Xia Yuqi's independent saved-run evaluator: provenance, six-method nDCG, pairing, accounting and timing checks
 - `tests/` — new student tests on synthetic inputs and strict time boundaries
 - `../third_party/teacher_far_trans/` — untouched, commit-pinned instructor Starter with four official baselines
 
-## Baseline command from repository root
+## Module relationships and compatibility
 
-```bash
-python3 -m unittest discover -s third_party/teacher_far_trans -p 'test_*.py' -v
-python3 third_party/teacher_far_trans/starter.py run \
-  --data-dir data \
-  --output-dir outputs/hw2/baseline
+```text
+hw2/ranking/features.py
+  -> individual/xiayuqi/hw2/feature_interface_v2.py
+     -> feature_manifest.py, feature_prompt.py, audit_coverage.py
+hw2/evaluation/evaluate_runs.py
+  -> individual/xiayuqi/hw2/evaluate_runs.py
+     -> the same feature-contract validation and unchanged instructor helpers
 ```
 
-Use the Starter default 100 users and CBF top-50 candidate policy before changing any experiment parameters. Four provided baseline method names are `popularity`, `cbf`, `latest_buy`, `latest_buy_or_sell`.
+The team modules expose direct aliases to the original functions. A small shared
+import bridge temporarily resolves their historical flat imports and restores
+the search path; it rejects conflicting already-loaded module names. There is
+one feature calculation, serialization and evaluation implementation. Original
+individual scripts/APIs, default output locations, schemas, errors and guards
+remain available. Run commands from the repository root; use explicit paths.
+The individual implementation files remain runtime dependencies of these team
+entry points; the wrappers are not standalone copies.
 
-Later, use `rerank(context, candidate_ids)` for our deterministic plugin; for LLM, run real inference and feed results through the Starter `--stage ranker --responses` interface. The Starter does **not** allow `--plugin` and `--responses` together. Both methods need the same frozen candidate IDs and three-feature manifest. Do **not** pass extra profile/asset-name fields to one arm only.
+```powershell
+python -B -m hw2.ranking.features --help
+python -B -m hw2.evaluation.evaluate_runs --help
+```
 
-Generated contexts, predictions, customer IDs, raw prompts/responses, AI session logs, model weights and local results should be kept in Git-ignored local folders. No empty placeholder Python modules are added, to avoid confusing unfinished methods with working implementations.
+Direct script forms (`python -B hw2/ranking/features.py ...` and
+`python -B hw2/evaluation/evaluate_runs.py ...`) are also supported. Detailed
+arguments and API examples are in the module READMEs.
+
+The historical `prepare_local_manifest.py`, control/plugin/scoring modules,
+inference source/configuration, individual implementations and instructor source
+are preserved. The new feature API does not replace the manifest used by the
+frozen experiment. Keep genuine platform-specific source/protocol hashes; a new
+v2 metadata build is not a substitute for Chen's frozen Mac manifest.
+
+The four provided methods are `popularity`, `cbf`, `latest_buy`, and
+`latest_buy_or_sell`; control and LLM add two saved custom runs. Scoring retains
+all 100 users, including empty truth and fallbacks. Personal arithmetic
+verification is a separate student responsibility, not an AI test result.
+
+Private manifests, contexts, predictions, pairing records, raw responses and
+weights belong in Git-ignored storage (for example `outputs/hw2/` or
+`individual/xiayuqi/hw2/local/`). See [synthetic tests](tests/README.md).

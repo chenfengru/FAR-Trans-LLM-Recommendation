@@ -1,21 +1,27 @@
 # Homework 2 deterministic control adapter
 
-Place the two `.py` files in `hw2/ranking/` and the test in `hw2/tests/`.
-It uses the `hw2/ranking/scoring.py` already installed from the scoring kit.
+The adapter and scorer are implemented in `hw2/ranking/`, with synthetic tests
+in `hw2/tests/`. The frozen experiment source pins remain unchanged.
 Do **not** modify the instructor `starter.py` or commit raw user-level manifests.
 
-## Stage A: synthetic tests (can run now)
+## Stage A: synthetic tests
+
+On the supported POSIX inference-test environment, launch a fresh seed-0 process.
+For the cross-platform team-interface suite and Windows limitations, see
+[`hw2/tests/README.md`](../tests/README.md).
 
 ```bash
-python3 -m unittest discover -s hw2/tests -p 'test_*.py' -v
+PYTHONHASHSEED=0 python3 -B -m unittest discover -s hw2/tests -p 'test_*.py' -v
 ```
 
 ## Stage B: 100-user run (requires a local Yuqi-schema feature manifest)
 
-The PR #9 proposed builder has not been merged yet as of 14 Nov 2026. Wait for
-its configurable-local-path interface, or reproduce the manifest with that
-version after reviewing it. Do **not** fabricate or copy a Windows-user manifest
-into the Mac protocol. This adapter expects the documented exact schema:
+PR #9 is merged. Xia Yuqi's configurable reusable interface is now available via
+[`hw2.ranking.features`](README.md), delegating to the original individual code.
+The historical preparation wrapper keeps its original builder pins; it is not
+redirected to a new implementation. Preserve existing frozen inputs and do
+**not** fabricate or copy a Windows-user manifest into the Mac protocol.
+This adapter expects the documented exact schema:
 `schema_version`, `protocol_hash`, `cutoff_exclusive`, `users` (each ordered entry
 with `user_id`, `candidate_ids` and `feature_rows`).
 
@@ -38,4 +44,10 @@ look at the local logs; do not call it a successful control experiment.
 baseline protocol and identical 50-item ordered candidates for each user. The
 scorer reads but never recomputes the three quantized features. For proper
 measurement, run Yuqi's saved-run evaluator only after the manifest and control
-are complete and verify against the same Mac protocol.
+are complete and verify against the same Mac protocol. The team entry point is
+[`hw2.evaluation.evaluate_runs`](../evaluation/README.md).
+[Independent Windows six-method scoring is complete](../../docs/hw2-independent-verification.md)
+using the handed-off Mac inputs and Python 3.10.11. All six means and published
+paired statistics match exactly. Raw outputs were not replayed, bootstrap
+intervals were not recomputed, and automated checks do not establish personal
+arithmetic verification.
