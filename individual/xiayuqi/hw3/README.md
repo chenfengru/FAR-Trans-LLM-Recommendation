@@ -92,3 +92,14 @@ For Mac, use the same complete envelope and known summary checksums. Source-byte
 hash mismatches (including CRLF/LF) are preflight mismatches, not grounds to weaken
 the comparator. Cross-platform parity remains pending until actual Mac artifacts
 arrive; see the report's exact required private handoff.
+
+`PYTHONHASHSEED=0` is the interpreter setting; selection seed **42** is the cohort
+SHA-256 prefix; proposed A1 seed **3101** is a later alias permutation and is not
+used by these builders. CPython **3.10.11** is recommended for joint confirmation
+as the input authority, contingent on the Mac comparison, not frozen by this audit.
+
+The independent runner's inside-worktree/Git-ignored output requirement is stricter
+than PR #16's inherited policy, which intentionally permits explicit external
+destinations. The existing external-path synthetic test confirms that allowance;
+missing Git-ignore coverage outside a repository is not by itself a PR #16 defect.
+For this task, continue keeping all actual handoff files under ignored `outputs/`.

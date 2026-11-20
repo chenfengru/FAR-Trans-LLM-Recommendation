@@ -162,7 +162,7 @@ non-mutation. The mismatch is fully explained for these inputs; it is not a proo
 of invariance for every runtime, platform or future dataset.
 
 **Proposed resolution, not a freeze:** use unmodified instructor retrieval under
-explicit **CPython 3.10.11 + seed 0** as the candidate authority, consistent with
+explicit **CPython 3.10.11 + `PYTHONHASHSEED=0`** as the candidate authority, consistent with
 the historical Mac HW2 runtime. First compare Chen's actual Mac 3.10 artifacts,
 then agree and seal one ordered input set for both A0/A1 arms. Keep 3.13 outputs
 and their original mismatch hashes as audit evidence. Do not sort near ties,
@@ -170,21 +170,36 @@ round CBF similarities, switch to a different summation in production, or weaken
 pool validation to membership equality. Any future algorithm change needs its own
 reviewed protocol; none is made here.
 
-## Private-output review finding
+The three seed settings have different roles and are not interchangeable:
+
+| Setting | Role | Status |
+| --- | --- | --- |
+| `PYTHONHASHSEED=0` | Interpreter hash randomization, set iteration and numerical retrieval reproducibility; set before launching Python | Used in both completed Windows runs; request the same for Mac |
+| Selection seed **42** | Explicit SHA256(`42:user_id`) cohort ordering; April excludes the selected March users | Used for the checksum-pinned March100/April300 lists |
+| A1 seed **3101** | Alias-to-asset label permutation after candidate rows/features are fixed | Proposed for later A0/A1 work; not used in this input comparison |
+
+No generation seed or model setting is decided by these input-audit seeds.
+
+## Private-output policy clarification
 
 PR #16 correctly rejects existing output directories and unignored destinations
-inside its repository. Its inherited `preflight_private_paths` intentionally
-permits explicitly external targets, however, so `save_window` successfully
-writes to an external directory with **no Git-ignore guarantee**. A synthetic
-integration regression reproduces this gap against the pinned unmodified source.
-The test passes because it confirms the review finding, not because that path
-satisfies this task's stricter output contract.
+inside its repository. Its inherited `preflight_private_paths` **intentionally
+permits explicitly selected external targets**: its docstring states “Explicit
+external selections remain allowed,” and its path checks distinguish an explicit
+external destination from a repository path escaping through a link. PR #16 calls
+that helper unchanged. The existing synthetic integration test confirms this
+documented allowance, not an output-guard defect. An external destination's lack
+of a Git-ignore rule alone is not evidence of a bug or unsafe publication.
 
 The independent runner requires resolved output paths to stay inside its own
 worktree, be Git-ignored and untracked, and be absent; exclusive writes prevent
 overwriting prior artifacts. Reference outputs in the real validation were also
 placed beneath this guarded ignored directory. No real artifact used the external
-exception. Chen should tighten/document the PR #16 boundary before acceptance.
+allowance. This is a deliberately stricter boundary for this audit, not a required
+change to PR #16. Its README's ignored-output guidance could mention the inherited
+explicit-external option for clarity; that wording difference is not a demonstrated
+functional defect or a blocking acceptance finding. The original report/PR body
+overstated this behavior as a gap; this update corrects that classification.
 Its exclusion checksum/earlier-cutoff guards pass synthetic CLI tests, including a
 successful exact-user exclusion. A hash authenticates bytes against a provided
 pin; it alone does not prove the prior manifest came from an approved selection.
@@ -227,6 +242,23 @@ were supplied with PR #16 or found in the available workspace. Existing HW2
 publications are historical evidence, not substitutes for new-window Mac outputs.
 Windows 3.10 versus Windows 3.13 **cannot establish Mac versus Windows parity**.
 
+### Follow-up status (21 November 2026)
+
+Re-read PR #15's two comments and the current bodies, review lists and inline-comment
+endpoints for PRs #15–#17. At the start of this follow-up, PRs #16 and #17 had no
+discussion/review/inline handoff; their heads were `ef63dd5` and `a1055d2` at this recheck. There is no new
+joint runtime decision. Available ignored outputs contain only the previously
+recorded Windows trials/comparison. The original workspace has no supplied
+March/April Mac artifact directory. This checks available handoff locations; it
+does not claim access to Chen's machine or private channels.
+
+One specific [handoff request was posted on PR #17](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/17#issuecomment-7051751064)
+with the required private files, fresh-process command and exact known
+input/checksum pins. No previous
+synthetic suite, full Windows build or numerical comparison was repeated for this
+documentation-only follow-up. The measured results and saved artifacts above are
+unchanged. **Mac–Windows parity remains pending**, not failed or confirmed.
+
 Required private handoff from Chen:
 
 1. Exact approved source commits plus Git blob IDs/raw source-byte hashes for
@@ -257,7 +289,10 @@ Do not fabricate missing provenance or recalculate a pin to make it pass.
 
 - Agree authoritative runtime and Mac ordered-pool parity; the cross-runtime
   candidate reproducibility gate has a documented mismatch, not a zero-mismatch exit.
-- Resolve the external-output exception in PR #16 and approve the handoff contract.
+- Jointly confirm the proposed CPython 3.10.11 / `PYTHONHASHSEED=0` input authority
+  after the Mac handoff; retain selection seed 42 separately from proposed A1 seed 3101.
+- Approve the handoff contract. Explicit external output is intentional in the
+  inherited PR #16 checker and is not a defect solely because it is outside Git-ignore.
 - Team/instructor approval of split, sample sizes, seeds and call budget remains
   outstanding. This adds input-audit artifacts, not a frozen experimental protocol.
 - April retains the limited historical-holdout interpretation documented in PR #15;
