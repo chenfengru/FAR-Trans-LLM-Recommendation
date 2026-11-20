@@ -1,0 +1,241 @@
+{
+  "april_holdout300": {
+    "asof_profiles": 23136,
+    "asset_missing_fields": {
+      "assetCategory": 0,
+      "assetSubCategory": 253,
+      "industry": 409,
+      "marketID": 0,
+      "sector": 365
+    },
+    "candidate_rows": 15000,
+    "cbf_cold_users": 0,
+    "eligible_assets": 763,
+    "eligible_buy_activity": {
+      "max": 2842,
+      "median": 2.0,
+      "min": 1,
+      "total": 105534,
+      "users_1_to_3": 5798
+    },
+    "eligible_missing_or_ambiguous_category": 3,
+    "eligible_users": 9986,
+    "historical_exclusions": {
+      "initial_position_rows": 37490
+    },
+    "historical_positive_price_date_range": [
+      "2018-01-01",
+      "2021-03-31"
+    ],
+    "historical_transaction_date_range": [
+      "2018-01-02",
+      "2021-03-31"
+    ],
+    "missing_category_rows": 0,
+    "overlap_hw2_reconstructed100": 18,
+    "sample_buy_activity": {
+      "max": 252,
+      "median": 3.0,
+      "min": 1,
+      "total": 3414,
+      "users_1_to_3": 174
+    },
+    "sample_buy_sell_activity": {
+      "max": 456,
+      "median": 4.0,
+      "min": 1,
+      "total": 5482,
+      "users_1_to_3": 145
+    },
+    "top50_available_for_all_eligible": true,
+    "unknown_history_buy_rows": 0,
+    "users": 300,
+    "users_unknown_history_category": 0,
+    "zero_pool_popularity_users": 0
+  },
+  "june300": {
+    "asof_profiles": 23571,
+    "asset_missing_fields": {
+      "assetCategory": 0,
+      "assetSubCategory": 253,
+      "industry": 411,
+      "marketID": 0,
+      "sector": 366
+    },
+    "candidate_rows": 15000,
+    "cbf_cold_users": 0,
+    "eligible_assets": 767,
+    "eligible_buy_activity": {
+      "max": 2973,
+      "median": 3.0,
+      "min": 1,
+      "total": 116343,
+      "users_1_to_3": 5943
+    },
+    "eligible_missing_or_ambiguous_category": 3,
+    "eligible_users": 10404,
+    "historical_exclusions": {
+      "initial_position_rows": 37491
+    },
+    "historical_positive_price_date_range": [
+      "2018-01-01",
+      "2021-05-31"
+    ],
+    "historical_transaction_date_range": [
+      "2018-01-02",
+      "2021-05-31"
+    ],
+    "missing_category_rows": 0,
+    "overlap_hw2_reconstructed100": 100,
+    "sample_buy_activity": {
+      "max": 221,
+      "median": 3.0,
+      "min": 1,
+      "total": 3452,
+      "users_1_to_3": 165
+    },
+    "sample_buy_sell_activity": {
+      "max": 342,
+      "median": 4.0,
+      "min": 1,
+      "total": 5531,
+      "users_1_to_3": 133
+    },
+    "top50_available_for_all_eligible": true,
+    "unknown_history_buy_rows": 0,
+    "users": 300,
+    "users_unknown_history_category": 0,
+    "zero_pool_popularity_users": 0
+  },
+  "june500": {
+    "asof_profiles": 23571,
+    "asset_missing_fields": {
+      "assetCategory": 0,
+      "assetSubCategory": 253,
+      "industry": 411,
+      "marketID": 0,
+      "sector": 366
+    },
+    "candidate_rows": 25000,
+    "cbf_cold_users": 0,
+    "eligible_assets": 767,
+    "eligible_buy_activity": {
+      "max": 2973,
+      "median": 3.0,
+      "min": 1,
+      "total": 116343,
+      "users_1_to_3": 5943
+    },
+    "eligible_missing_or_ambiguous_category": 3,
+    "eligible_users": 10404,
+    "historical_exclusions": {
+      "initial_position_rows": 37491
+    },
+    "historical_positive_price_date_range": [
+      "2018-01-01",
+      "2021-05-31"
+    ],
+    "historical_transaction_date_range": [
+      "2018-01-02",
+      "2021-05-31"
+    ],
+    "missing_category_rows": 0,
+    "overlap_hw2_reconstructed100": 100,
+    "sample_buy_activity": {
+      "max": 272,
+      "median": 3.0,
+      "min": 1,
+      "total": 5698,
+      "users_1_to_3": 283
+    },
+    "sample_buy_sell_activity": {
+      "max": 525,
+      "median": 4.0,
+      "min": 1,
+      "total": 9309,
+      "users_1_to_3": 236
+    },
+    "top50_available_for_all_eligible": true,
+    "unknown_history_buy_rows": 0,
+    "users": 500,
+    "users_unknown_history_category": 0,
+    "zero_pool_popularity_users": 0
+  },
+  "march_dev100": {
+    "asof_profiles": 21588,
+    "asset_missing_fields": {
+      "assetCategory": 0,
+      "assetSubCategory": 253,
+      "industry": 406,
+      "marketID": 0,
+      "sector": 363
+    },
+    "candidate_rows": 5000,
+    "cbf_cold_users": 0,
+    "eligible_assets": 757,
+    "eligible_buy_activity": {
+      "max": 2823,
+      "median": 3,
+      "min": 1,
+      "total": 97584,
+      "users_1_to_3": 4285
+    },
+    "eligible_missing_or_ambiguous_category": 3,
+    "eligible_users": 8293,
+    "historical_exclusions": {
+      "initial_position_rows": 37489
+    },
+    "historical_positive_price_date_range": [
+      "2018-01-01",
+      "2021-02-26"
+    ],
+    "historical_transaction_date_range": [
+      "2018-01-02",
+      "2021-02-26"
+    ],
+    "missing_category_rows": 0,
+    "overlap_hw2_reconstructed100": 79,
+    "sample_buy_activity": {
+      "max": 109,
+      "median": 4.0,
+      "min": 1,
+      "total": 1034,
+      "users_1_to_3": 49
+    },
+    "sample_buy_sell_activity": {
+      "max": 205,
+      "median": 5.0,
+      "min": 1,
+      "total": 1703,
+      "users_1_to_3": 39
+    },
+    "top50_available_for_all_eligible": true,
+    "unknown_history_buy_rows": 0,
+    "users": 100,
+    "users_unknown_history_category": 0,
+    "zero_pool_popularity_users": 0
+  },
+  "overlap": {
+    "april_holdout_users_eligible_in_june": 300,
+    "april_holdout_users_eligible_in_march": 238,
+    "march_april_eligible_assets": 757,
+    "march_april_eligible_users": 8293,
+    "march_april_selected_pool_asset_union_intersection": 353,
+    "march_april_selected_users": 0,
+    "march_dev_users_eligible_in_june": 100
+  },
+  "provenance": {
+    "candidate_count": 50,
+    "label_access": false,
+    "python": "3.13.14",
+    "pythonhashseed": "0",
+    "selection_seed": 42,
+    "source_sha256": {
+      "asset_information.csv": "0eaceaa9611d97b87d1d43b57fbce94aedc523f43097280275d86bcd1cf80965",
+      "close_prices.csv": "246a680d0b48c3c61267e80c602bb4214626540d520eea5b21a75135d769ef3c",
+      "customer_information.csv": "24ac856b665cf8ff46d86aee8ae7acf2a93636975be68b8fa63efa59e6adcc23",
+      "transactions.csv": "49e88efa8845bb8d486622eac8f12c701f83dc4602e9d240cc5af14a8290264b"
+    },
+    "starter_sha256": "c543ff1278cc232bdc815786f56086cb27d15a0b10c7a0335b011554c55eac2a"
+  }
+}
