@@ -1,69 +1,57 @@
-# Homework 3 — ID-Swap referential robustness (proposed implementation structure)
+# Homework 3 — ID-Swap referential robustness
 
-**Status:** synthetic scaffolding only; no real model calls, scores, or final benchmark artifacts.
+**Status:** synthetic-only implementation; no real model calls, result scores or official benchmark outputs.
 
-See the [team HW3 workplan](../docs/hw3-id-swap-workplan.md) and the [research proposal in PR #13](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/13). Only A0 versus A1 is the controlled ID-binding comparison. The historical Session 2 original-ID run is background; it is not interchangeable with an anonymous-ID run.
+See [team HW3 workplan](../docs/hw3-id-swap-workplan.md) and [merged provisional topic, PR #13](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/13). The controlled contrast is A0 vs A1. The original-ID Qwen result from HW2 is historical context, not a clean ID-binding ablation.
 
-## Scope and ownership
+## Ownership
 
-- **Chen:** \`id_swap/aliases.py\` (implemented minimal pure helper), future prompt adapter, new Qwen runner, private journal/handoff; frozen HW2 files are read-only.
-- **Xia Yuqi:** independent synthetic mapping/parity checks and new saved-prediction evaluation, paired statistics, scoring/coverage audit. The \`evaluation/\` path is **reserved for her review and implementation**, not a claim of completed work.
-- **Both:** freeze protocol and split, inspect failure cases, individually verify and report evidence.
+- **Chen:** implemented `id_swap/aliases.py`, `id_swap/prompt_adapter.py` and synthetic tests; owns future HW3 manifest integration, Qwen runner and sealed output handoff.
+- **Yuqi:** independent mapping and candidate-order parity checks, evaluation, uncertainty and failure-accounting verification; her `hw3/evaluation/` area is reserved, not implemented or attributed here.
+- **Both:** agree on the cutoff, cohort, feature manifest, model configuration and inference budget **before** real A0/A1 evaluation.
 
-## Interfaces that exist
+## Available pure functions
 
-\`\`\`python
-from hw3.id_swap.aliases import (
-    build_alias_assignment,
-    alias_feature_rows,
-    decode_strict_completion,
-    mapping_sha256,
-)
+```python
+from hw3.id_swap.prompt_adapter import build_prompt_pair
+from hw3.id_swap.aliases import decode_strict_completion, mapping_sha256
 
-# candidate_ids: existing frozen 50-item ordered asset-ID list
-# feature_rows: matching list of 50 four-field dictionaries
-a0 = build_alias_assignment(candidate_ids)  # C01..C50 in row order
-a1 = build_alias_assignment(candidate_ids, permutation_seed=3101)
+# candidates: frozen 50 ordered original asset IDs
+# feature_rows: same 50 four-field historical rows
+arm0, arm1 = build_prompt_pair(candidates, feature_rows, permutation_seed=3101)
+assert set(arm0.assignment.aliases_by_position) == set(arm1.assignment.aliases_by_position)
+assert arm0.assignment.candidate_ids == arm1.assignment.candidate_ids
 
-assert set(a0.aliases_by_position) == set(a1.aliases_by_position)
-assert a0.candidate_ids == a1.candidate_ids
+# arm0.prompt and arm1.prompt retain the shared HW2 feature-only instructions
+# and the same final output-format clarification, changing only label bindings.
+# They are not tokenized or chat-template rendered here.
 
-a0_rows = alias_feature_rows(a0, feature_rows)
-a1_rows = alias_feature_rows(a1, feature_rows)
+# Given a raw *valid* alias JSON list from the model:
+# asset_top10 = decode_strict_completion(raw_text, arm0.assignment)
+# hash_for_private_sidecar = mapping_sha256(arm0.assignment)
+```
 
-# Existing shared feature-prompt builder can consume aliases/aliased rows:
-# from hw2.ranking.features import build_feature_prompt
-# a0_prompt = build_feature_prompt(list(a0.aliases_by_position), a0_rows)
+The module uses the original shared `hw2.ranking.features.build_feature_prompt` and frozen `hw2.inference.format_recovery.clarify`, not an independently rewritten ranking prompt. It validates that A0 and A1 preserve all 50 candidate positions and the three numerical feature columns exactly.
 
-# model emits: '["C01","C02",...,"C10"]'
-# mapped_asset_ids = decode_strict_completion(raw_text, a0)
-# map hash is for a PRIVATE sidecar, not a public mapping dump:
-# fingerprint = mapping_sha256(a0)
-\`\`\`
+**Important:** If a raw output is invalid, record the failure and use the existing deterministic Control **asset-ID** Top-10. Never feed that fallback through alias inverse mapping, and never count fallback as a raw-valid model output.
 
-\`decode_strict_completion\` uses the **existing HW2 strict parser** for validity, and returns the ten original asset IDs *only if the raw completion is valid*. A deterministic Control fallback is **already in asset-ID space** and must never be passed to this function. Never mark Control fallback as a valid LLM generation.
+## Run synthetic tests
 
-\`alias_feature_rows\` makes a copy of every row, changes only \`candidate_id\`, and refuses mismatches or unexpected fields. It does not modify numeric features, candidates or ordering. Full manifest+prompt parity, source pinning and model-run safety gates are **not** implemented in this scaffold and must pass separate checks before real inference.
-
-## Run synthetic tests only
-
-From the repository root (Python 3.10+):
-
-\`\`\`sh
+```sh
 python -B -m unittest discover -s hw3/tests -p 'test_*.py' -v
-\`\`\`
+```
 
-The tests use fabricated asset codes and a synthetic 50-row feature table. They do not read FAR-Trans data, future labels, model weights, the HW2 output directories or private logs.
+`test_aliases.py` and `test_prompt_adapter.py` use fabricated identifiers. The latter also checks the deterministic Control negative case: changing labels must not change decoded Control ranking. No future labels, customer records, saved HW2 predictions, or model weights are used.
 
-## Reserved follow-up modules (not yet created)
+**Verification scope:** The eight new prompt-adapter tests passed in an isolated Python 3.13.5 workspace using reconstructed compatible HW2 helper interfaces. The pushed adapter and test file hashes exactly match the tested files. This is **not** a full-repository/Mac integration test or a cross-runtime ordered-candidate audit; those remain outstanding.
 
-\`\`\`text
-hw3/id_swap/prompt_adapter.py   Chen: preserve existing four-column rendering and non-ID field parity
-hw3/id_swap/run_inference.py    Chen: independent, explicitly gated Qwen runner
-hw3/id_swap/journal.py          Chen: new private, sealed A0/A1 attempt and fallback accounting
-hw3/evaluation/                Yuqi: independently scored, inverse-mapped predictions and checks
-\`\`\`
+## Next review-gated modules (not yet created)
 
-Suggested handoff: one verified mapping per user/arm; frozen candidate list and features; raw-output validity reason; mapped valid Top-10 or separately tagged Control Top-10; source/config/model/protocol hashes; measured token/time scopes. **Only save private records to Git-ignored outputs**.
+```text
+hw3/id_swap/run_inference.py   Chen: new explicitly gated Qwen runner
+hw3/id_swap/journal.py         Chen: per-arm sealed private attempts and fallback
+hw3/manifest/                  Chen: generic historical-feature manifest for a frozen March/April protocol
+hw3/evaluation/                Yuqi: independent saved-run evaluation
+```
 
-Do not push private user/asset IDs, feature tables, raw prompts/completions, per-user labels, per-user scores, model snapshots or result spools. Do not rewrite the frozen \`hw2/\` implementation or \`individual/xiayuqi/hw2/\`.
+Do not modify frozen HW2 source/predictions; keep private user/asset IDs, historical feature rows, rendered prompts, token output, per-user scores and mappings in Git-ignored `outputs/` only.
