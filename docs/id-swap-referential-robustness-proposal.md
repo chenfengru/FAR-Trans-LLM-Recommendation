@@ -1,5 +1,13 @@
 # Research Proposal (for team review): ID-Swap — Referential Robustness in Zero-Shot Financial Asset Re-ranking
 
+> **Current narrow topic (working title, subject to revision):**  
+> **ID-Swap: Identifier-Binding Sensitivity in Zero-Shot Financial Asset Re-ranking.**
+>
+> **Current narrow research question:** With the same candidates, row positions, historical features, alias vocabulary (`C01`–`C50`), model and decoding settings, does changing **only the alias-to-asset assignment** affect raw output validity and decoded asset-level Top-10 decisions?
+>
+> **Scope for now:** A0 (identity alias assignment) vs A1 (pre-specified permutation) on FAR-Trans. Preserve the four course baselines and nDCG@10 evaluation. This is a **provisional research direction**, not an instructor-approved or frozen protocol. The wording and design may be refined later through a reviewed PR and decision log **before** final experiment settings and outcomes are examined; any post-freeze changes must be documented as exploratory.
+
+
 **Status:** DRAFT FOR REVIEW — not a jointly approved change of research question, not a completed experiment, and not a final paper claim.  
 **Date:** 18 November 2026  
 **Project:** HSE LLM4Rec / FAR-Trans (FKN)  
