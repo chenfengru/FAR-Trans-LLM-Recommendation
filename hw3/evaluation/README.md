@@ -19,8 +19,10 @@ The following **normalized evaluator-owned schemas are proposed here**, not
 claimed names/fields in Chen's native logs. A reviewed native-to-normalized
 adapter is **not implemented**. A handoff must preserve all original artifacts
 and their checksums; never retag or replace a native hash to fit this contract.
-Programmatic API: `evaluate(inputs, attempts, truth) -> (summary, per_user)` in
-`hw3.evaluation.independent_eval`.
+Programmatic API: `evaluate(inputs, attempts, truth, *, bootstrap_seed=20261121,
+bootstrap_resamples=10000) -> (summary, per_user)` in
+`hw3.evaluation.independent_eval`. Statistical defaults are **proposed for review**;
+see the [statistical analysis plan](../../docs/session3-statistical-analysis-plan.md).
 
 ## Normalized inputs
 
@@ -38,7 +40,7 @@ Top-level fields are exactly `schema`, `protocol`, `users`.
 | --- | --- |
 | `protocol.protocol_hash` | Full lowercase SHA-256 from the approved source protocol, used as an opaque pairing pin. The normalized subset cannot independently recompute a native full-protocol hash; native verification remains an adapter/handoff duty. |
 | `protocol.cutoff`, `end_exclusive` | Exact ISO dates, positive `[cutoff,end)` interval. No dates are inferred from outcomes. |
-| `protocol.users` | Nonempty unique ordered string IDs. Empty cohorts are rejected. |
+| `protocol.users` | Unique ordered string IDs. An explicitly empty cohort returns undefined metrics/statistics, not a valid completed experiment or permission to drop planned users. |
 | `protocol.eligible_assets` | Unique sorted string IDs; shared universe, not just the candidate pool. |
 | `protocol.candidate_count`, `k`, `exclude_seen` | Exactly integer 50, integer 10, and false (repeat purchases allowed). |
 | `users` | Frozen rows in the exact `protocol.users` order, with fields below. |
@@ -140,12 +142,26 @@ parser**; it consumes only the explicitly supplied normalized truth object.
   independent observations. Overlap/agreement are symmetric, not directional deltas.
   Positive invalidity differences mean more failures in A1; positive nDCG differences
   mean higher fallback-inclusive utility in A1.
-- No McNemar test, bootstrap, confidence interval, p-value or multiplicity method
-  is implemented. `inferential_statistics.status = "not_implemented"` explicitly.
+- Two-sided exact McNemar tests paired raw invalidity on **all users**, reporting
+  the transition table, discordant counts, A1−A0 rate difference and p-value.
+  Zero discordant pairs with N>0 give p=1; empty N=0 gives null p/difference/rates.
+- Paired-user bootstrap gives mean A1−A0 nDCG and a 95% percentile interval, separately
+  for all users and nonempty truth. Propose **seed 20261121, B=10,000**, linear
+  percentiles at `(B−1)q`; every draw carries both arms and any Control fallback.
+  Each call is one window; March development and April holdout must use separate
+  calls/outputs. No pooling of windows or repeated-A0 diagnostics is implemented.
+- `inferential_statistics.status = "implemented_proposal_not_frozen"` identifies
+  this proposed analysis. Additional nDCG endpoint inference is **exploratory**;
+  no multiplicity correction, BCa/studentized interval or bootstrap p-value is implemented.
+  Nonsignificance does not establish equivalence; single-user/constant-data
+  percentile intervals may be degenerate without establishing population certainty.
 - Empty both-valid or nonempty-truth subsets have count 0 and **JSON null** mean/
   agreement/difference, never invented 0 or NaN. All-user means still include empty truth.
 
-`summary.json` and stdout contain aggregates, file/canonical digests and the actual
+`summary.json` uses schema `hw3-independent-evaluation-summary-v2`; the normalized
+input envelopes remain v1. The old v1 output files are not overwritten/retagged.
+Summary/stdout contain aggregates, the exact window, statistical parameters,
+file/canonical digests and the actual
 evaluator Python/source hashes. `per_user.json` contains private classifications,
 original normalized status, asset rankings, scores and paired differences. Internal floats are unrounded;
 display course metrics to four decimals in reports. No native repair/retry counts
@@ -162,7 +178,8 @@ are inferred; the evaluator itself performs no repair or retry.
 4. Full chat-template/system prompt parity and actual prompt transmission evidence.
 5. Approved real truth artifact/schema and split/runtime freeze; PR #17 Mac parity
    and joint runtime confirmation remain pending. No real future-label file was opened.
-6. Inferential statistics, failure-example selection and native timing/token tables.
+6. Joint approval of the proposed statistical parameters/endpoint roles; any
+   expanded multiplicity strategy, failure-example selection and native timing/token tables.
 
 This list is not filled with guessed event fields. Existing native files must not
 be rewritten to look normalized. Preserve them and use a reviewed, hash-bound adapter.
@@ -172,16 +189,17 @@ be rewritten to look normalized. Preserve them and use a reviewed, hash-bound ad
 From the repo root; Python 3.10+ and Git are sufficient:
 
 ```powershell
-python -B -m unittest discover -s hw3/tests -p test_independent_eval.py -v
+python -B -m unittest discover -s hw3/tests -p 'test_*.py' -v
 python -B -m hw3.tests.synthetic_evaluator_fixture --output-dir outputs/synthetic-evaluator-inputs
-python -B -m hw3.evaluation.independent_eval --inputs outputs/synthetic-evaluator-inputs/inputs.json --inputs-sha256 8066491c7a2c3327ee1e5da252d87ae99862e5ca0ecdec1b43df286c74946194 --attempts outputs/synthetic-evaluator-inputs/attempts.json --attempts-sha256 0a432c9457ee9dc417248c49e7c472e6bcbee2162539ffefc6541055faf4be85 --truth outputs/synthetic-evaluator-inputs/truth.json --truth-sha256 97dc19b1b74b1a96cee5eb8fd4b4ea43683815543fe4c631d03e41f237a51640 --output-dir outputs/synthetic-evaluator-result
+python -B -m hw3.evaluation.independent_eval --inputs outputs/synthetic-evaluator-inputs/inputs.json --inputs-sha256 8066491c7a2c3327ee1e5da252d87ae99862e5ca0ecdec1b43df286c74946194 --attempts outputs/synthetic-evaluator-inputs/attempts.json --attempts-sha256 0a432c9457ee9dc417248c49e7c472e6bcbee2162539ffefc6541055faf4be85 --truth outputs/synthetic-evaluator-inputs/truth.json --truth-sha256 97dc19b1b74b1a96cee5eb8fd4b4ea43683815543fe4c631d03e41f237a51640 --bootstrap-seed 20261121 --bootstrap-resamples 10000 --output-dir outputs/synthetic-statistics-march
 ```
 
 Choose new output names for a rerun. The above checksums are for the **fabricated
 fixture only**, not usable pins for a real run. No `PYTHONHASHSEED` or A1 selection
 is performed here: candidate/alias orders are supplied and never regenerated.
 Interpreter seed 0, cohort seed 42 and proposed A1 permutation seed 3101 have
-different upstream roles; this evaluator adopts no experimental seed decision.
+different upstream roles. Bootstrap seed **20261121** is a separate local
+resampling RNG setting; none of these defaults freezes an experimental protocol.
 
 Both outputs require a new resolved directory inside the worktree, verifiably
 Git-ignored and untracked, including ancestor checks. Existing runs/targets cannot

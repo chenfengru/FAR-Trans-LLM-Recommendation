@@ -16,6 +16,7 @@ import platform
 import subprocess
 
 from hw3.evaluation import checks as c
+from hw3.evaluation import paired_statistics as stats
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUTS = ("summary.json", "per_user.json")
@@ -42,7 +43,9 @@ def paired_description(differences):
             "negative": sum(v < 0 for v in differences), "zero": sum(v == 0 for v in differences)}
 
 
-def evaluate(inputs, attempts, truth_document):
+def evaluate(inputs, attempts, truth_document, *, bootstrap_seed=stats.BOOTSTRAP_SEED,
+             bootstrap_resamples=stats.BOOTSTRAP_RESAMPLES):
+    stats.bootstrap_parameters(bootstrap_seed, bootstrap_resamples)
     c.validate_inputs(inputs)
     paired = c.validate_attempts(attempts, inputs)
     truth = c.validate_truth(truth_document, inputs)
@@ -83,26 +86,41 @@ def evaluate(inputs, attempts, truth_document):
         categories = Counter(r["invalid_category"] for r in invalid)
         arm_metrics[arm_name] = {
             "users": n, "raw_valid_count": n - len(invalid), "raw_invalid_count": len(invalid),
-            "raw_invalid_rate": len(invalid) / n, "invalid_categories": dict(sorted(categories.items())),
+            "raw_invalid_rate": len(invalid) / n if n else None, "invalid_categories": dict(sorted(categories.items())),
             "control_fallback_count": len(invalid),
             "ndcg_at_10_all_users": mean([r["arms"][arm_name]["ndcg_at_10"] for r in per_user]),
             "nonempty_truth_users": len(nonempty), "empty_truth_users": n - len(nonempty),
             "ndcg_at_10_nonempty": mean([r["arms"][arm_name]["ndcg_at_10"] for r in nonempty])}
     summary = {
-        "schema": "hw3-independent-evaluation-summary-v1", "users": n,
+        "schema": "hw3-independent-evaluation-summary-v2", "users": n,
         "scope": "normalized_saved_outputs_not_native_log_attestation",
         "difference_direction": "A1-A0", "statistical_unit": "user",
         "arms": arm_metrics, "validity_transitions_a0_to_a1": dict(transitions),
-        "both_raw_valid": {"users": len(both_valid), "fraction_of_all_users": len(both_valid) / n,
+        "both_raw_valid": {"users": len(both_valid), "fraction_of_all_users": len(both_valid) / n if n else None,
                            "mean_overlap_at_10": mean([r["overlap_at_10"] for r in both_valid]),
                            "exact_order_agreement_rate": mean([r["exact_order_agreement"] for r in both_valid])},
         "paired_descriptive": {
             "invalidity": paired_description([r["invalidity_difference_a1_minus_a0"] for r in per_user]),
             "ndcg_all_users": paired_description([r["ndcg_difference_a1_minus_a0"] for r in per_user]),
             "ndcg_nonempty": paired_description([r["ndcg_difference_a1_minus_a0"] for r in nonempty])},
-        "inferential_statistics": {"status": "not_implemented", "methods": []},
+        "inferential_statistics": {
+            "status": "implemented_proposal_not_frozen", "plan_version": stats.PLAN_VERSION,
+            "statistical_unit": "user", "difference_direction": "A1-A0",
+            "window": {key: inputs["protocol"][key] for key in ("cutoff", "end_exclusive")},
+            "methods": ["two_sided_exact_mcnemar", "paired_user_percentile_bootstrap"],
+            "endpoint_roles_for_review": {"raw_invalidity": "proposed_research_primary",
+                                          "ndcg_all_users": "course_primary_metric_secondary_exploratory_inference",
+                                          "ndcg_nonempty": "exploratory_conditional_inference"},
+            "multiplicity_adjustment": "not_implemented_additional_endpoint_tests_exploratory",
+            "raw_invalidity": stats.exact_mcnemar(dict(transitions)),
+            "ndcg_bootstrap": {label: stats.paired_bootstrap(
+                [r["arms"]["A0"]["ndcg_at_10"] for r in population],
+                [r["arms"]["A1"]["ndcg_at_10"] for r in population],
+                seed=bootstrap_seed, resamples=bootstrap_resamples)
+                for label, population in (("all_users", per_user), ("nonempty_truth", nonempty))}},
         "evaluator_runtime": {"python": platform.python_version(), "implementation": platform.python_implementation()},
         "evaluator_source_sha256": {"checks.py": c.sha(Path(c.__file__).read_bytes()),
+                                     "paired_statistics.py": c.sha(Path(stats.__file__).read_bytes()),
                                      "independent_eval.py": c.sha(Path(__file__).read_bytes())},
         "input_digests": {"normalized_inputs_sha256": c.sha(c.canonical(inputs)),
                           "normalized_attempts_sha256": c.sha(c.canonical(attempts)),
@@ -165,13 +183,19 @@ def main(argv=None):
         p.add_argument("--" + name, type=Path, required=True)
         p.add_argument("--" + name + "-sha256", required=True)
     p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--bootstrap-seed", type=int, default=stats.BOOTSTRAP_SEED,
+                   help="Proposed paired bootstrap seed (distinct from selection/alias/interpreter seeds)")
+    p.add_argument("--bootstrap-resamples", type=int, default=stats.BOOTSTRAP_RESAMPLES,
+                   help="Proposed resample count; record and agree before real outcome inspection")
     args = p.parse_args(argv)
     try:
+        stats.bootstrap_parameters(args.bootstrap_seed, args.bootstrap_resamples)
         private_destination(args.output_dir)  # before any input is read
         inputs = read_pinned(args.inputs, args.inputs_sha256)
         attempts = read_pinned(args.attempts, args.attempts_sha256)
         truth = read_pinned(args.truth, args.truth_sha256)
-        summary, per_user = evaluate(inputs, attempts, truth)
+        summary, per_user = evaluate(inputs, attempts, truth, bootstrap_seed=args.bootstrap_seed,
+                                     bootstrap_resamples=args.bootstrap_resamples)
         summary["file_sha256"] = {name: getattr(args, name + "_sha256") for name in ("inputs", "attempts", "truth")}
         save_result(args.output_dir, summary, per_user)
         print(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False))

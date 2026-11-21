@@ -14,7 +14,8 @@ pending there; this work does not repeat or replace the input-reproducibility au
 The new branch starts at latest main `70a323e`, in a separate worktree. Additions
 are exclusively under `hw3/evaluation/`, `hw3/tests/` and this sanitized report.
 Session 2, course files, prior work and teammate branches/sources are preserved.
-No existing PR has been merged or changed by this evaluator work.
+No teammate PR has been merged or edited by this evaluator work; the statistical
+follow-up updates this evaluator's own PR #18 only.
 
 Implementation independently validates and scores **provided normalized saved
 outputs**. It imports neither the Session 2 scorer nor Chen's alias/parser modules.
@@ -37,7 +38,8 @@ handoff remain explicitly unresolved. Nothing fabricates these missing fields.
   alone are inverse-mapped; all failures get the frozen Control asset list directly.
 - Operational raw invalidity/counts/categories, A0→A1 transitions, both-raw-valid
   asset Overlap@10/exact order, fallback-inclusive nDCG all-user/nonempty populations.
-- User-paired A1−A0 descriptive mean/sign counts. No inferential tests/intervals claimed.
+- User-paired A1−A0 descriptive mean/sign counts. The initial core implementation
+  had no inferential methods; the proposed statistical extension is described below.
 - Empty conditional means are explicit null, with zero subset counts.
 - SHA-pinned CLI inputs and new ignored/untracked private outputs, no overwrite.
 
@@ -80,7 +82,7 @@ Both-raw-valid N=1 (fraction 0.2500), Overlap@10 0.5000, exact-order agreement
 2 negative and 1 exact-zero difference. These are **synthetic verification numbers**,
 not new FAR-Trans results or evidence about A0/A1 model performance.
 
-## Verification performed
+## Initial core verification (commit e3e827a)
 
 | Execution | Measured result |
 | --- | --- |
@@ -102,6 +104,27 @@ Actual synthetic inputs/results remain in Git-ignored `outputs/`; fixture source
 is committed under `hw3/tests/`. Runtime/source hashes and the three file hashes
 are recorded by the evaluator. Documentation contains no real user/asset records.
 
+## Statistical extension — proposal, synthetic verification only
+
+The [statistical analysis plan](session3-statistical-analysis-plan.md) adds
+two-sided exact McNemar testing and paired-user 95% percentile bootstrap intervals.
+Proposed bootstrap defaults are **10,000 resamples, seed 20261121**. These were
+chosen without real labels/outcomes and remain subject to joint review.
+
+The updated complete suite passes **34 tests on CPython 3.10.11** and **34 on
+3.13.14**, both Windows AMD64 (19 core methods plus 15 new statistical methods).
+The checksum-pinned synthetic CLI also succeeded on 3.13.14: two discordant
+pairs, McNemar p=1, invalidity difference 0; all-user nDCG difference −0.0923,
+95% CI [−0.7500, 0.6577]; nonempty difference −0.1230, CI [−1.0000, 1.0000].
+These are synthetic checks, not real March/April results.
+
+Summary output is now v2, with exact window, parameters and endpoint-role labels.
+Empty cohorts/subsets return explicit null statistics; no-discordance with N>0
+returns p=1. Separate synthetic March/April integration calls verify window
+separation without pooling users. Existing v1 outputs and Session 2 artifacts are
+preserved. Additional endpoint inference is exploratory and nonsignificance is
+not evidence of equivalence. Formulas, hand examples and limitations are in the plan.
+
 ## Remaining limitations and decisions
 
 This is a working normalized-input evaluator with synthetic tests, not a native
@@ -109,8 +132,10 @@ inference-log adapter or an approval of a production handoff. Structural hashes
 cannot prove actual prompt transmission, model identity, the historical validity
 of source features, the origin of Control rankings or the correct construction of
 future labels. Those need the sealed native artifacts and agreed adapter contract.
-There is no real scoring, bootstrap/McNemar/CI calculation, baseline generation,
-runtime/token accounting or model inference in this work. Multi-window/repeated-user
+There is no real scoring, native baseline generation, native runtime/token
+accounting or model inference in this work. Bootstrap/McNemar/CI calculations
+are now implemented and verified **synthetically**, not on real labels.
+Multi-window/repeated-user
 statistical aggregation remains out of scope; each call covers one fixed window
 with unique users and one normalized core record per arm.
 

@@ -50,7 +50,9 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(paired["invalidity"], {"n": 4, "mean_difference": 0.0, "positive": 1, "negative": 1, "zero": 2})
         self.assertEqual(s["difference_direction"], "A1-A0")
         self.assertEqual(s["statistical_unit"], "user")
-        self.assertEqual(s["inferential_statistics"], {"status": "not_implemented", "methods": []})
+        self.assertEqual(s["inferential_statistics"]["status"], "implemented_proposal_not_frozen")
+        self.assertEqual(s["inferential_statistics"]["methods"],
+                         ["two_sided_exact_mcnemar", "paired_user_percentile_bootstrap"])
         self.assertEqual(rows[3]["arms"]["A0"]["ndcg_at_10"], 0.0)
         self.assertEqual((inputs, attempts, truth), before)
 
@@ -255,7 +257,7 @@ class InputIntegrityTests(unittest.TestCase):
         for kind in ("attempt_input", "attempt_protocol", "attempt_mapping", "attempt_settings",
                      "truth_input", "truth_protocol", "truth_missing", "truth_order", "truth_duplicate",
                      "truth_outside_universe", "control_aliases", "control_duplicate", "feature_boolean",
-                     "feature_precision", "users_order", "empty_users", "interval", "extra_schema"):
+                     "feature_precision", "users_order", "interval", "extra_schema"):
             with self.subTest(kind=kind):
                 inputs, attempts, truth = make_example()
                 if kind.startswith("attempt_"):
@@ -287,9 +289,6 @@ class InputIntegrityTests(unittest.TestCase):
                     inputs["users"][0]["feature_rows"][0]["category_affinity"] = 0.1234567
                 elif kind == "users_order":
                     inputs["users"].reverse()
-                elif kind == "empty_users":
-                    inputs["protocol"]["users"] = []
-                    inputs["users"] = []
                 elif kind == "interval":
                     inputs["protocol"]["end_exclusive"] = inputs["protocol"]["cutoff"]
                 else:

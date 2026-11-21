@@ -134,7 +134,7 @@ def validate_inputs(document):
     require(type(protocol["candidate_count"]) is int and protocol["candidate_count"] == 50
             and type(protocol["k"]) is int and protocol["k"] == 10 and protocol["exclude_seen"] is False,
             "Require 50 candidates, k=10 and repeated purchases allowed")
-    ids(protocol["users"])
+    ids(protocol["users"], allow_empty=True)
     ids(protocol["eligible_assets"])
     require(protocol["eligible_assets"] == sorted(protocol["eligible_assets"]), "Eligible universe is not canonical")
     require(type(document["users"]) is list, "Missing frozen user rows")
@@ -155,8 +155,9 @@ def validate_inputs(document):
         require(row["arms"]["A0"]["aliases_by_position"] == ALIASES, "A0 must be identity aliases in row order")
         require(row["arms"]["A1"]["aliases_by_position"] != ALIASES, "A1 must change alias bindings")
         settings.update(row["arms"][a]["settings_sha256"] for a in ARMS)
-    require(len(settings) == 1, "Model/template/decoding setting pins differ across users or arms")
-    require(len(renderings) == 1, "Instruction template/suffix differs across users")
+    expected_templates = 1 if document["users"] else 0
+    require(len(settings) == expected_templates, "Model/template/decoding setting pins differ across users or arms")
+    require(len(renderings) == expected_templates, "Instruction template/suffix differs across users")
 
 
 def validate_attempts(document, inputs):
