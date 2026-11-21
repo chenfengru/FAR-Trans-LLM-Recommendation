@@ -43,7 +43,7 @@ def read_pinned_json(path: Path, expected_sha256: str) -> dict:
     if type(expected_sha256) is not str or len(expected_sha256) != 64:
         raise ValueError("Missing exact file checksum")
     raw = Path(path).read_bytes()
-    if sha_file(path) != expected_sha256:
+    if digest(raw) != expected_sha256:
         raise ValueError("Pinned file checksum mismatch")
     value = json.loads(raw)
     if type(value) is not dict:
@@ -51,13 +51,17 @@ def read_pinned_json(path: Path, expected_sha256: str) -> dict:
     return value
 
 
-def check_historical_envelope(inputs: dict, settings: dict) -> list[tuple[str, str, str]]:
+def check_historical_envelope(
+    inputs: dict, settings: dict, *, permutation_seed: int
+) -> list[tuple[str, str, str]]:
     """Validate all original 50-row historical/prompt bindings without Yuqi's code.
 
     Returns private (user_id, arm_name, prompt) triples in stable interleaved
     user/A0/A1 order. The caller must NEVER print or commit the triples.
     """
     validate_settings(settings)
+    if type(permutation_seed) is not int or permutation_seed < 0:
+        raise ValueError("A1 permutation seed must be pinned")
     if type(inputs) is not dict or set(inputs) != {"schema", "protocol", "users"}:
         raise ValueError("Unexpected normalized envelope fields")
     if inputs["schema"] != INPUT_SCHEMA:
@@ -108,12 +112,12 @@ def check_historical_envelope(inputs: dict, settings: dict) -> list[tuple[str, s
         if type(arms["A1"].get("aliases_by_position")) is not list:
             raise ValueError("Missing A1 alias assignment")
         from hw3.id_swap.aliases import AliasAssignment
-        expected_a0 = tuple(f"C{i:02d}" for i in range(1, 51))
-        a1_labels = arms["A1"]["aliases_by_position"]
-        if (len(a1_labels) != 50 or len(set(a1_labels)) != 50
-                or set(a1_labels) != set(expected_a0)
-                or tuple(a1_labels) == expected_a0):
-            raise ValueError("Invalid A1 permutation")
+        expected_a0_arm, expected_a1_arm = build_prompt_pair(
+            candidates, features, permutation_seed=permutation_seed)
+        expected_a0 = expected_a0_arm.assignment.aliases_by_position
+        a1_labels = list(expected_a1_arm.assignment.aliases_by_position)
+        if arms["A1"]["aliases_by_position"] != a1_labels:
+            raise ValueError("A1 binding differs from provenance-pinned permutation seed")
         # Reconstruct prompt text from the pinned row/alias assignments, not
         # from any claimed metadata or supplied model-validity flag.
         from hw3.id_swap.aliases import alias_feature_rows
@@ -145,6 +149,26 @@ def check_historical_envelope(inputs: dict, settings: dict) -> list[tuple[str, s
         if len(prefixes) != 1 or len(suffixes) != 1:
             raise ValueError("A0/A1 instruction or output suffix parity failed")
     return result
+
+
+def check_input_provenance(inputs: dict, settings: dict, provenance: dict,
+                           *, settings_file_sha256: str) -> int:
+    """Verify the PR #19 canonical input seal and exact selected A1 seed."""
+    if type(provenance) is not dict or provenance.get("schema") != "hw3-independent-inputs-provenance-v1":
+        raise ValueError("Unexpected PR #19 input provenance")
+    if (provenance.get("inputs_sha256") != digest(canonical(inputs))
+            or provenance.get("settings_preimage_sha256") != digest(canonical(settings))
+            or provenance.get("settings_file_sha256") != settings_file_sha256
+            or provenance.get("protocol_hash") != inputs["protocol"]["protocol_hash"]
+            or provenance.get("users") != len(inputs["users"])
+            or provenance.get("candidate_rows") != len(inputs["users"]) * 50
+            or provenance.get("contains_labels") is not False
+            or provenance.get("contains_model_attempts") is not False):
+        raise ValueError("PR #19 inputs/settings/protocol provenance differs")
+    seed = provenance.get("permutation_seed")
+    if type(seed) is not int or seed < 0:
+        raise ValueError("PR #19 A1 seed is not pinned")
+    return seed
 
 
 def check_config(settings: dict, frozen_config: dict, runner_source: Path) -> dict:
@@ -232,6 +256,8 @@ def main() -> None:
     p.add_argument("--inputs-sha256", required=True)
     p.add_argument("--settings-preimage", type=Path, required=True)
     p.add_argument("--settings-preimage-sha256", required=True)
+    p.add_argument("--input-provenance", type=Path, required=True)
+    p.add_argument("--input-provenance-sha256", required=True)
     p.add_argument("--runner-source", type=Path, required=True)
     p.add_argument("--model-dir", type=Path, required=True)
     p.add_argument("--frozen-hw2-config", type=Path, default=MODEL_CONFIG)
@@ -244,6 +270,10 @@ def main() -> None:
             raise ValueError("Require offline unoptimized fresh seed-0 process")
         inputs = read_pinned_json(args.inputs, args.inputs_sha256)
         settings = read_pinned_json(args.settings_preimage, args.settings_preimage_sha256)
+        provenance = read_pinned_json(args.input_provenance, args.input_provenance_sha256)
+        a1_seed = check_input_provenance(
+            inputs, settings, provenance,
+            settings_file_sha256=args.settings_preimage_sha256)
         config = json.loads(args.frozen_hw2_config.read_bytes())
         if (settings["python_version"] != platform.python_version()
                 or settings["python_version"] != config["python_version"]):
@@ -253,7 +283,8 @@ def main() -> None:
             raise ValueError("Core model dependency versions differ")
         inventory = check_config(settings, config, args.runner_source)
         count = check_model_inventory(args.model_dir, inventory)
-        prompts = check_historical_envelope(inputs, settings)
+        prompts = check_historical_envelope(
+            inputs, settings, permutation_seed=a1_seed)
         # Only a LOCAL tokenizer is read. No model weights are loaded or
         # inference calls made. Verify actual applied chat template.
         from transformers import AutoTokenizer
@@ -273,6 +304,8 @@ def main() -> None:
             "settings_preimage_canonical_sha256": digest(canonical(settings)),
             "model_inventory_sha256": digest(canonical(inventory)),
             "source_runner_file_sha256": sha_file(args.runner_source),
+            "input_provenance_file_sha256": args.input_provenance_sha256,
+            "permutation_seed": a1_seed,
             "model_files_checked": count,
             "python": platform.python_version(),
             "packages": packages,
