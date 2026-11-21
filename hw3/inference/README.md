@@ -1,6 +1,6 @@
 # HW3 Qwen preflight — check-only, no model generation
 
-**Status: draft engineering gate. This PR does not contain an executable Qwen generation runner.** It prepares and validates the exact A0/A1 prompt/asset binding and an offline tokenizer/model snapshot check. The code performs **zero** MLX generation calls, creates **no** run directory, and never reads relevance labels.
+**Status: draft engineering gate. This preflight module has no generation path.** It prepares and validates the exact A0/A1 prompt/asset binding and an offline tokenizer/model snapshot check. It performs **zero** MLX generation calls, creates **no** run directory, and never reads relevance labels. The separate draft [paired runner and journal](RUNNER.md) adds opt-in execution; it has only synthetic/fake-worker evidence.
 
 ## Why two Python runtimes?
 
@@ -51,13 +51,13 @@ env PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     --model-dir /absolute/path/to/local-pinned-Qwen-model
 ```
 
-Placeholders must be replaced by verified **real** file paths/hashes; do not invent a model/settings preimage or point to a different model revision. Current HW3 genuine runner is **not yet implemented**; therefore full production-settings attestation is not yet possible. `--runner-source` can pin a preparatory source for a **development-only** check, but this must not be described as proof of an HW3 inference executable.
+Placeholders must be replaced by verified **real** file paths/hashes; do not invent a model/settings preimage or point to a different model revision. The draft paired runner is implemented separately but has not been exercised on Qwen; genuine execution attestation is still pending. `--runner-source` can pin a preparatory source for a **development-only** check, but this must not be described as proof of actual execution.
 
 On PASS, stdout contains only aggregate counts, SHA-256s, Python/package versions, min/max token lengths, and `generation_calls=0`. No private user IDs, per-user hashes, prompts or asset mappings appear in stdout; no output directory is created.
 
 ## Non-goals and blockers
 
-- The Qwen worker, actual A0/A1 generation, append-only raw journal, crash/restart semantics, missing/error/truncated native status and proposed PR #18 `attempts.json` adapter are **not yet implemented**. Never infer an attempt status from the appearance of a JSON response alone.
+- The separate paired runner implements a draft worker/journal and proposed PR #18 attempts projection. Actual A0/A1 Qwen execution and native finish-reason attestation remain untested. Never infer a native completion status from JSON syntax alone.
 - No future labels/truth, nDCG, McNemar or Bootstrap are executed in this code. Yuqi owns the independent evaluator in draft PR #18.
 - PR #17 private Mac↔Windows selection handoff is still blocked on the exact source `selections.json`. The statistical plan and March/April split are not frozen by this PR.
 - Existing HW2 frozen artifacts and Yuqi's source are read-only. The untracked local `hw2/inference/run_worker_canary.py` must be preserved.
