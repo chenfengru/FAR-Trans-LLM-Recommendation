@@ -106,9 +106,8 @@ def check_historical_envelope(
             raise ValueError("Frozen candidate or arm binding differs")
         if row["control_asset_ids"] != rank_top10(candidates, features):
             raise ValueError("Deterministic Control differs; fallback must use asset IDs")
-        # The A1 seed is a proposal, explicitly provided by the producer;
-        # this check obtains it separately rather than inferring from shuffled IDs.
-        # It is validated below by the exact recorded arm assignment, not regenerated.
+        # Regenerate the exact A1 permutation from the PR #19 provenance seed.
+        # Merely observing a nonidentity permutation is not sufficient evidence.
         if type(arms["A1"].get("aliases_by_position")) is not list:
             raise ValueError("Missing A1 alias assignment")
         from hw3.id_swap.aliases import AliasAssignment
