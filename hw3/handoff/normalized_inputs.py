@@ -7,6 +7,7 @@ Generated identifiers, aliases and feature rows are private; never commit output
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import hashlib
 import json
 import os
@@ -78,6 +79,14 @@ def assemble_inputs(
                 "cutoff", "end_exclusive")
     if any(key not in protocol for key in required):
         raise ValueError("Incomplete historical protocol")
+    try:
+        cutoff = date.fromisoformat(protocol["cutoff"])
+        end = date.fromisoformat(protocol["end_exclusive"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Require exact ISO historical window dates") from exc
+    if (str(cutoff) != protocol["cutoff"] or str(end) != protocol["end_exclusive"]
+            or end <= cutoff):
+        raise ValueError("Require exact ISO dates with end_exclusive after cutoff")
     users, eligible = protocol["users"], protocol["eligible_assets"]
     if (type(users) is not list or not users or len(set(users)) != len(users)
             or type(eligible) is not list or eligible != sorted(set(eligible))

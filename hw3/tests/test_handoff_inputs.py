@@ -98,6 +98,22 @@ class NormalizedInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.create(protocol=altered)
 
+    def test_rejects_invalid_historical_window_with_valid_hash(self):
+        for start, end in (("2021-02-30", "2021-04-01"),
+                           ("2021-3-1", "2021-04-01"),
+                           (None, "2021-04-01"),
+                           ("2021-03-01", "2021-03-01"),
+                           ("2021-04-01", "2021-03-01")):
+            with self.subTest(cutoff=start, end_exclusive=end):
+                protocol = copy.deepcopy(self.protocol)
+                protocol.update(cutoff=start, end_exclusive=end)
+                del protocol["protocol_hash"]
+                protocol["protocol_hash"] = digest(json.dumps(protocol, sort_keys=True).encode())
+                manifest = copy.deepcopy(self.manifest)
+                manifest.update(protocol_hash=protocol["protocol_hash"], cutoff_exclusive=start)
+                with self.assertRaises(ValueError):
+                    self.create(protocol=protocol, manifest=manifest)
+
     def test_rejects_reordered_candidates_or_wrong_features(self):
         contexts = copy.deepcopy(self.contexts)
         contexts[0]["candidate_assets"][0], contexts[0]["candidate_assets"][1] = (
