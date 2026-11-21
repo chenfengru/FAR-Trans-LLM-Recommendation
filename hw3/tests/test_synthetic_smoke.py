@@ -179,7 +179,7 @@ class SyntheticSmokeSafetyTests(unittest.TestCase):
                 }))
                 (dest / "attempts-normalized.json").write_bytes(canonical({"synthetic": True}))
             # Stub preflight in this test; no model/worker is invoked.
-            fake_contract = {"source_sha256": {}}
+            fake_contract = {"source_sha256": {}, "synthetic_smoke_scope": {"user_count": 1}}
             fake_bundles = [
                 {"user_id": smoke.SYN_USER, "arm": arm, "candidate_ids": list(smoke.SYN_ASSETS)}
                 for arm in ("A0", "A1")
