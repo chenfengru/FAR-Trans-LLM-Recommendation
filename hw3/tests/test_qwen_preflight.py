@@ -12,7 +12,7 @@ from hw3.tests.test_handoff_inputs import fixture
 from hw3.handoff.normalized_inputs import assemble_inputs, canonical, digest
 from hw3.inference.check_only import (
     CHAT_TEMPLATE, check_config, check_historical_envelope, check_model_inventory,
-    read_pinned_json, render_token_plan, sha_file,
+    check_input_provenance, read_pinned_json, render_token_plan, sha_file,
 )
 
 
@@ -40,7 +40,7 @@ class PreflightTests(unittest.TestCase):
     def make_plan(self, inputs=None, settings=None):
         return check_historical_envelope(
             self.inputs if inputs is None else inputs,
-            self.settings if settings is None else settings)
+            self.settings if settings is None else settings, permutation_seed=3101)
 
     def test_two_arms_every_user_and_token_budget(self):
         plan = self.make_plan()
@@ -54,6 +54,38 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(report["generation_calls"], 0)
         self.assertFalse(report["model_loaded"])
         self.assertEqual(len(report["ordered_private_render_digest"]), 64)
+
+    def test_rejects_different_a1_seed_even_with_valid_permutation(self):
+        with self.assertRaisesRegex(ValueError, "permutation seed"):
+            check_historical_envelope(
+                self.inputs, self.settings, permutation_seed=3102)
+        with self.assertRaises(ValueError):
+            check_historical_envelope(
+                self.inputs, self.settings, permutation_seed=True)
+
+    def test_pr19_provenance_binding_and_a1_seed(self):
+        provenance = {
+            "schema": "hw3-independent-inputs-provenance-v1",
+            "inputs_sha256": digest(canonical(self.inputs)),
+            "settings_preimage_sha256": digest(canonical(self.settings)),
+            "settings_file_sha256": digest(canonical(self.settings)),
+            "protocol_hash": self.protocol["protocol_hash"],
+            "permutation_seed": 3101, "users": 2, "candidate_rows": 100,
+            "contains_labels": False, "contains_model_attempts": False,
+        }
+        self.assertEqual(check_input_provenance(
+            self.inputs, self.settings, provenance,
+            settings_file_sha256=digest(canonical(self.settings))), 3101)
+        bad = dict(provenance, permutation_seed=True)
+        with self.assertRaises(ValueError):
+            check_input_provenance(
+                self.inputs, self.settings, bad,
+                settings_file_sha256=digest(canonical(self.settings)))
+        bad = dict(provenance, inputs_sha256="0" * 64)
+        with self.assertRaises(ValueError):
+            check_input_provenance(
+                self.inputs, self.settings, bad,
+                settings_file_sha256=digest(canonical(self.settings)))
 
     def test_frozen_inputs_not_mutated(self):
         before = copy.deepcopy(self.inputs)
