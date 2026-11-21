@@ -225,7 +225,7 @@ def render_token_plan(
         rendered = tokenizer.apply_chat_template(
             [{"role": "user", "content": prompt}], tokenize=False,
             add_generation_prompt=True)
-        tokens = tokenizer.encode(rendered, add_special_tokens=False)
+        tokens = tokenizer.encode(rendered, add_special_tokens=False, truncation=False)
         if not isinstance(rendered, str) or not isinstance(tokens, (list, tuple)):
             raise ValueError("Unexpected tokenizer output")
         if len(tokens) + reserved_generation_tokens > context_limit:

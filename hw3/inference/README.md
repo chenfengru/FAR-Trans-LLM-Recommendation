@@ -30,7 +30,9 @@ PYTHONHASHSEED=0 python3 -B -m unittest discover -s hw3/tests -p 'test_qwen_pref
 PYTHONHASHSEED=0 python3 -B -m unittest discover -s hw3/tests -p 'test_*.py' -v
 ```
 
-New tests use fake user/asset IDs and a fake tokenizer; **no model files, MLX, future transaction labels or real prompts are opened**. The tests have been authored and pushed, but must be **executed locally by Codex** before claiming PASS or merging. On failure, stop and preserve the original private outputs and frozen HW2 files.
+Tests use fake user/asset IDs, a fake tokenizer and synthetic inventory files; **no real model files, MLX, future transaction labels or real prompts are opened**. Synthetic CLI checks cover file/provenance pins, exact A1 seed, offline/runtime/package/EOS rejection, aggregate-only output and no file writes. Tokenization explicitly sets `truncation=False`; 7,680 input tokens plus 512 reserved tokens pass, while 7,681 inputs fail the 8,192-token budget.
+
+Mac validation passed on CPython **3.10.11 and 3.12.12**: **18 preflight methods, 47 total HW3 methods**. This is synthetic evidence only; real tokenizer/model-inventory and settings-attestation checks remain pending. On failure, preserve the original private outputs and frozen HW2 files.
 
 ## Later local offline check-only command
 
