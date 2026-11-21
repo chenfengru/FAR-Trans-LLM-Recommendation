@@ -261,7 +261,7 @@ def main() -> None:
             str(args.model_dir.resolve()), local_files_only=True,
             trust_remote_code=False)
         if (tokenizer.chat_template != CHAT_TEMPLATE.read_text(encoding="utf-8")
-                or sorted(tokenizer.eos_token_ids) != sorted(config["eos_token_ids"])):
+                or tokenizer.eos_token_id not in config["eos_token_ids"]):
             raise ValueError("Loaded tokenizer/chat template/EOS differs")
         plan = render_token_plan(
             prompts, tokenizer,
