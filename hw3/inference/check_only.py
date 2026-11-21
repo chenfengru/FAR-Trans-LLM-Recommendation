@@ -260,7 +260,6 @@ def main() -> None:
     p.add_argument("--input-provenance-sha256", required=True)
     p.add_argument("--runner-source", type=Path, required=True)
     p.add_argument("--model-dir", type=Path, required=True)
-    p.add_argument("--frozen-hw2-config", type=Path, default=MODEL_CONFIG)
     args = p.parse_args()
     try:
         if (os.environ.get("PYTHONHASHSEED") != "0"
@@ -274,7 +273,7 @@ def main() -> None:
         a1_seed = check_input_provenance(
             inputs, settings, provenance,
             settings_file_sha256=args.settings_preimage_sha256)
-        config = json.loads(args.frozen_hw2_config.read_bytes())
+        config = json.loads(MODEL_CONFIG.read_bytes())
         if (settings["python_version"] != platform.python_version()
                 or settings["python_version"] != config["python_version"]):
             raise ValueError("Inference interpreter version differs from frozen Qwen")
@@ -303,6 +302,7 @@ def main() -> None:
             "settings_preimage_file_sha256": args.settings_preimage_sha256,
             "settings_preimage_canonical_sha256": digest(canonical(settings)),
             "model_inventory_sha256": digest(canonical(inventory)),
+            "frozen_hw2_config_sha256": sha_file(MODEL_CONFIG),
             "source_runner_file_sha256": sha_file(args.runner_source),
             "input_provenance_file_sha256": args.input_provenance_sha256,
             "permutation_seed": a1_seed,
