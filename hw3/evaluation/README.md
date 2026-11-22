@@ -15,9 +15,11 @@ PR #14 reserves `hw3/evaluation/` for this work. Those PRs are not dependencies
 of this branch, which starts from main `70a323e`; no teammate source is copied or
 edited. The evaluator independently implements parsing, inverse mapping and metrics.
 
-The following **normalized evaluator-owned schemas are proposed here**, not
-claimed names/fields in Chen's native logs. A reviewed native-to-normalized
-adapter is **not implemented**. A handoff must preserve all original artifacts
+The following are **evaluator-owned normalized schemas**, not names for raw
+backend finish reasons. Main at `b268b8f` now provides a proposed native Journal
+exporter to this format; native-status/recovery policy and production handoff
+acceptance remain open. This CLI does not itself produce that native projection.
+A handoff must preserve all original artifacts
 and their checksums; never retag or replace a native hash to fit this contract.
 Programmatic API: `evaluate(inputs, attempts, truth, *, bootstrap_seed=20261121,
 bootstrap_resamples=10000) -> (summary, per_user)` in
@@ -169,9 +171,10 @@ are inferred; the evaluator itself performs no repair or retry.
 
 ## Explicitly unresolved before native-run integration
 
-1. Native journal/response/spool schema, routing/attempt IDs, raw byte extraction,
-   event ordering, completion/exception/truncation and repair/retry provenance.
-2. Native-to-normalized adapter, file seals and native full-protocol verification;
+1. Joint acceptance of the pinned native journal/spool/export behavior and actual
+   backend finish/error observations. Their b268b8f source schema is now inspected;
+   exceptional actual-Journal verification remains unexecuted here.
+2. Native projection policy acceptance, file seals and native full-protocol verification;
    `settings_sha256` preimage/serialization and actual model/tokenizer/generation pins.
 3. Native Control prediction file and proof it belongs to the same window/users/
    candidates; optional native claimed-validity/fallback cross-checks are not ingested yet.
@@ -208,3 +211,24 @@ This evaluator's inside-worktree policy is intentionally narrower than PR #16's
 documented explicit-external allowance; that allowance is not inherently a defect.
 Do not put real artifacts in Git. Only code, synthetic fixtures/tests and sanitized
 documentation belong in review. See [verification report](../../docs/session3-independent-evaluator.md).
+
+## Exceptional-status / recovery follow-up
+
+The [source-pinned status and recovery audit](../../docs/session3-native-status-recovery.md)
+adds native Windows normalized-fixture checks and a **Mac-only actual Journal suite**.
+Current observed full-suite result: **43 passed, 15 explicitly skipped/unexecuted**
+on each of native Windows Python 3.10.11 and 3.13.14. No Journal/POSIX success is claimed.
+Those runs set `HW3_NATIVE_ROOT` to the clean pinned checkout for the source-only
+check; without that variable, that additional method is skipped, not passed.
+
+`audit_saved_native.py` independently reads the pinned b268b8f native exports and
+event/spool evidence without importing native persistence code. It requires a full
+caller-pinned inventory and completed pairs, and calculates no recommendation metrics.
+Positive auditing of actual Journal artifacts awaits Chen's Mac execution; only
+negative incomplete/inventory checks were exercised on Windows. This is not a
+general native adapter or authentication of a producer/model.
+
+`python -B -m hw3.tests.run_native_status_audit --native-root ... --output-dir outputs/...`
+must run on Mac. It refuses native Windows before artifact creation, never substitutes
+locking/durability mocks, and preserves per-case synthetic evidence. Do not count
+those Windows skips as passed actual-Journal tests or use them to close protocol gates.

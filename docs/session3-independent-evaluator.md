@@ -146,3 +146,17 @@ are neither generated nor frozen by this evaluator.
 
 AI assisted implementation, synthetic checks, metric arithmetic and documentation.
 Only the executions listed above are claimed; no completed HW3 experiment is claimed.
+
+## Exceptional-status / recovery follow-up (22 November)
+
+See [the detailed source-pinned audit and Mac commands](session3-native-status-recovery.md).
+Latest inspected native main is `b268b8f`; evaluator core remains pinned to `9a29335`.
+On each of native Windows Python 3.10.11 and 3.13.14, the expanded suite schedules
+58 methods: **43 pass and 15 Mac/POSIX methods are explicitly skipped/unexecuted**.
+Passing portable cases are normalized fixtures, not actual Journal exports.
+
+The new Mac driver is prepared to generate saved synthetic evidence through actual
+Journal/Spool/runner/export code and independently audit it, including recovery and
+unchanged-byte checks. It was **not run here**. Locking, durability, native export
+parity and interruption/recovery acceptance remain pending; no filesystem mocks
+or compatibility-runtime results are presented as an actual-Journal pass.
