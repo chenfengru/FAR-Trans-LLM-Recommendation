@@ -2,6 +2,11 @@
 
 **22 November 2026 — proposed policies; Mac Journal integration UNEXECUTED here.**
 
+**23 November independent review:** PR #23 now publishes a separate 12-test patch.
+See the [individual 12-to-15 crosswalk and policy/authorization review](session3-independent-acceptance-review.md).
+It does not replace a receipt for this original 15-method driver. No original
+Mac driver receipt was accessible during that review; execution acceptance remains pending.
+
 ## Evidence boundary and pinned sources
 
 Read latest `main` runner, worker, journal, existing tests and runner documentation

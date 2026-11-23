@@ -232,3 +232,8 @@ general native adapter or authentication of a producer/model.
 must run on Mac. It refuses native Windows before artifact creation, never substitutes
 locking/durability mocks, and preserves per-case synthetic evidence. Do not count
 those Windows skips as passed actual-Journal tests or use them to close protocol gates.
+
+The [23 November independent acceptance review](../../docs/session3-independent-acceptance-review.md)
+maps every PR #23 method to this PR's 15-method suite and separates PR #24 experiment
+policy from PR #25's proposed Chen-only execution workflow. It records no scientific
+acceptance/approval. The reported 12-test integration run is not a 15-driver receipt.
