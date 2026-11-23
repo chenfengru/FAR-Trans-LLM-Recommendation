@@ -1,0 +1,22 @@
+{
+  "amendment_files_sha256": {
+    "hw3/authorization/april300.py": "8329fa63ca36b97d8a5e47f0674e25b58423f58684b9ed2b6bae9e544e54f16f",
+    "hw3/authorization/launch-april300.sh": "2c2331ac226b865a4336c0dc80ec3d490ff01aa7f64e51fada96f8f1e09ff66a"
+  },
+  "chen_provenance": {
+    "body_sha256": "3d9b8d691b51c60d249eb070cb28ff8f7d82f3c82a60664dca61d6348af9851f",
+    "reference": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/24#issuecomment-7085956834"
+  },
+  "guidance": {
+    "basis": "user_reported_instructor_guidance",
+    "body_sha256": "8f1abf7e539d2e3358895973117d54403a25429333ce2bcf2218d51ae2bc6089",
+    "reference": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/24#issuecomment-7085925184"
+  },
+  "planned_calls": 600,
+  "protocol_commit": "2537e81d2939c26d49d4e39e110c228badd2dd0f",
+  "protocol_spec_sha256": "e7fc91710a4fb889490847b9573927492a43ac274fa1b12f1b914a81f0bd132f",
+  "provenance_decision": "aggregate_only_limitation_explicitly_accepted",
+  "schema": "april300-authorization-policy-v1",
+  "scope": "historical_april300_only",
+  "strict_windows_comparator_passed": false
+}
