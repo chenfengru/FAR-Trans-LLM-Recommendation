@@ -3,6 +3,12 @@
 **Review-only evidence, 21 November 2026. Windows cross-runtime parity fails;
 Mac cross-platform parity is pending. No protocol or accepted pools frozen.**
 
+**23 November handoff update:** the complete original Windows 3.10.11 envelope
+was located, privately released and round-trip byte-verified without regeneration.
+See [the dated receipt and evidence classification](session3-provenance-handoff-20261123.md).
+Recipient confirmation and strict source/full cross-platform comparison remain
+pending; the earlier dated findings below are retained as historical evidence.
+
 ## Outcome
 
 The separate independent historical builder agrees with PR #16 for **all 400
