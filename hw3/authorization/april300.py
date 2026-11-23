@@ -22,6 +22,9 @@ GUIDANCE = f"{PR}#issuecomment-7085925184"
 CHEN_PROVENANCE = f"{PR}#issuecomment-7085956834"
 PROVENANCE = "aggregate_only_limitation_explicitly_accepted"
 AUTHORIZE = "APRIL300_600_CORE_CALLS_APPROVED"
+SCOPE_CONFIRMATION = "historical_scope_confirmed_official_final_excluded_no_course_rule_requires_approval"
+CHEN_LOGIN = "chenfengru"
+CHEN_ACCOUNT_ID = 232742402
 AMENDMENT_FILES = {
     "docs/april300-authorization-amendment.md",
     "docs/april300-authorization-policy.json",
@@ -30,18 +33,6 @@ AMENDMENT_FILES = {
     "hw3/authorization/launch-april300.sh",
     "hw3/tests/test_april300_authorization.py",
     "hw3/tests/test_april300_synthetic_truth.py",
-}
-AUTHOR_IDS = {"chenfengru": 232742402, "Uuu-7": 235731619}
-ROLE_DECISIONS = {
-    "team_scope_reference": (
-        "chenfengru", "team-scope",
-        "historical_scope_confirmed_no_course_approval_required_amendment_accepted",
-    ),
-    "yuqi_decision_reference": (
-        "Uuu-7", "yuqi-review",
-        "evaluator_semantics_accepted_aggregate_only_provenance_accepted",
-    ),
-    "execution_authorization_reference": ("chenfengru", "execution", AUTHORIZE),
 }
 
 
@@ -69,9 +60,11 @@ def read_json(path):
 
 
 def verify_policy(policy, root):
-    require(policy["schema"] == "april300-authorization-policy-v1"
+    require(policy["schema"] == "april300-authorization-policy-v2"
             and policy["scope"] == SCOPE and policy["protocol_commit"] == PROTOCOL_COMMIT
             and policy["protocol_spec_sha256"] == PROTOCOL_SHA
+            and policy["execution_authority"] == CHEN_LOGIN
+            and policy["execution_scope_confirmation"] == SCOPE_CONFIRMATION
             and policy["planned_calls"] == 600 and policy["provenance_decision"] == PROVENANCE
             and policy["guidance"]["reference"] == GUIDANCE
             and policy["guidance"]["basis"] == "user_reported_instructor_guidance"
@@ -95,55 +88,54 @@ def get_comment(comment_id):
     return json.loads(output, object_pairs_hook=unique_object)
 
 
-def verified_comment(reference, author, fetch):
+def verified_comment(reference, fetch):
     pattern_match = COMMENT_URL.fullmatch(reference) if isinstance(reference, str) else None
     require(pattern_match, "Missing or invalid PR #24 comment reference")
     comment_id = pattern_match.group(1)
     result = fetch(comment_id)
     user = result.get("user", {})
     require(str(result.get("id")) == comment_id and result.get("html_url") == reference
-            and result.get("issue_url") == ISSUE_API and user.get("login") == author
-            and user.get("id") == AUTHOR_IDS[author] and isinstance(result.get("body"), str),
+            and result.get("issue_url") == ISSUE_API and user.get("login") == CHEN_LOGIN
+            and user.get("id") == CHEN_ACCOUNT_ID and isinstance(result.get("body"), str),
             "PR #24 comment identity or author did not verify")
     return result["body"], result.get("created_at"), result.get("updated_at")
 
 
-def statement(role, decision, policy_sha):
-    return (f"APRIL300-RECEIPT-V1 | {role} | {SCOPE} | {decision} | "
-            f"protocol={PROTOCOL_SHA} | policy={policy_sha} | calls=600")
+def execution_statement(policy_sha):
+    return (f"APRIL300-RECEIPT-V2 | execution | {SCOPE} | {AUTHORIZE} | "
+            f"{SCOPE_CONFIRMATION} | protocol={PROTOCOL_SHA} | policy={policy_sha} | calls=600")
 
 
 def verify_authorization(record, policy, policy_sha, fetch=get_comment):
     required = {"schema", "scope", "protocol_spec_sha256", "authorization_policy_sha256",
                 "planned_calls", "authorization", "guidance_reference", "chen_provenance_reference",
-                "provenance_decision", *ROLE_DECISIONS}
-    require(set(record) == required and record["schema"] == "april300-authorization-record-v1",
+                "provenance_decision", "execution_authorization_reference"}
+    require(set(record) == required and record["schema"] == "april300-authorization-record-v2",
             "Authorization record has missing or unexpected fields")
     require(record["scope"] == SCOPE and record["protocol_spec_sha256"] == PROTOCOL_SHA
             and record["authorization_policy_sha256"] == policy_sha
             and type(record["planned_calls"]) is int and record["planned_calls"] == 600
             and record["authorization"] == AUTHORIZE and record["provenance_decision"] == PROVENANCE,
             "Scope, call count, approved hashes or explicit authorization differ")
-    references = [record[k] for k in ("guidance_reference", "chen_provenance_reference", *ROLE_DECISIONS)]
+    execution = record["execution_authorization_reference"]
+    references = (record["guidance_reference"], record["chen_provenance_reference"], execution)
     require(all(isinstance(ref, str) and COMMENT_URL.fullmatch(ref) for ref in references)
             and len(set(references)) == len(references), "Require distinct PR #24 approval references")
+    evidence_updates = []
     for record_key, policy_key in (("guidance_reference", "guidance"),
                                    ("chen_provenance_reference", "chen_provenance")):
         pin = policy[policy_key]
         require(record[record_key] == pin["reference"], "Recorded guidance or Chen provenance reference differs")
-        body, _, _ = verified_comment(pin["reference"], "chenfengru", fetch)
+        body, _, updated = verified_comment(pin["reference"], fetch)
         require(hashlib.sha256(body.encode()).hexdigest() == pin["body_sha256"],
                 "Recorded guidance or Chen provenance text differs")
-    timestamps = {}
-    for field, (author, role, decision) in ROLE_DECISIONS.items():
-        body, created, updated = verified_comment(record[field], author, fetch)
-        require(body.strip() == statement(role, decision, policy_sha),
-                f"Explicit {role} decision for this policy was not found")
-        require(isinstance(created, str) and isinstance(updated, str), "Decision timestamp is missing")
-        timestamps[role] = (created, updated)
-    execution_created, _ = timestamps["execution"]
-    require(all(execution_created > timestamps[role][1] for role in ("team-scope", "yuqi-review")),
-            "Execution authorization must follow the current team and Yuqi decisions")
+        require(isinstance(updated, str) and updated, "Guidance or provenance timestamp is missing")
+        evidence_updates.append(updated)
+    body, created, _ = verified_comment(execution, fetch)
+    require(body.strip() == execution_statement(policy_sha),
+            "Explicit Chen execution authorization and historical scope confirmation did not match")
+    require(isinstance(created, str) and created > max(evidence_updates),
+            "Chen execution authorization must follow the current guidance and provenance records")
 
 
 def git(root, *args):

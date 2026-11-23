@@ -12,6 +12,7 @@ model=$3
 record=$4
 run=$(dirname -- "$record")/run
 cd "$root"
+# Verify Chen's standalone v2 execution receipt before entering offline mode.
 "$python" -I -B "$root/hw3/authorization/april300.py" --root "$root" \
   --packet "$packet" --model "$model" --record "$record" --run "$run"
 

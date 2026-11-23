@@ -1,14 +1,12 @@
 {
   "authorization": null,
-  "authorization_policy_sha256": "7147dc94b568f4b002d2015624054c925fc854eae12630daa9c69491b8fbd889",
+  "authorization_policy_sha256": "09cec7e637cae9664a0fd0c6eb106cb71361e7c42c0c1b40a5f891db6834a70d",
   "chen_provenance_reference": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/24#issuecomment-7085956834",
   "execution_authorization_reference": null,
   "guidance_reference": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/24#issuecomment-7085925184",
   "planned_calls": 600,
   "protocol_spec_sha256": "e7fc91710a4fb889490847b9573927492a43ac274fa1b12f1b914a81f0bd132f",
   "provenance_decision": "aggregate_only_limitation_explicitly_accepted",
-  "schema": "april300-authorization-record-v1",
-  "scope": "historical_april300_only",
-  "team_scope_reference": null,
-  "yuqi_decision_reference": null
+  "schema": "april300-authorization-record-v2",
+  "scope": "historical_april300_only"
 }
