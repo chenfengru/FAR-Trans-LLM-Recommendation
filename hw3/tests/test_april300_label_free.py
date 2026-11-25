@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from hw3.analysis.april300_integrity import read_pinned
+from hw3.analysis.april300_label_free import chinese_report
 from hw3.analysis.label_free_metrics import analyze
 from hw3.evaluation import checks as c
 from hw3.tests.synthetic_evaluator_fixture import arm_input, raw_for_assets
@@ -85,6 +86,48 @@ class April300LabelFreeTests(unittest.TestCase):
         set_attempt(*documents, 0, "A1", a1_assets)
         summary, private = analyze(*documents)
         return summary["both_raw_valid_ranking"], private["users"][0]["ranking"]
+
+    @staticmethod
+    def synthetic_summary(*documents):
+        summary, _ = analyze(*documents)
+        return {
+            **summary,
+            "sealed_evidence": {"manifest_entries": 0, "journal_events": 0, "raw_spools": 0},
+            "analysis_source_revision": "SYNTHETIC-ONLY",
+            "synthetic_test_results": [],
+        }
+
+    def test_report_handles_zero_both_raw_valid_users(self):
+        documents = fixture()
+        set_attempt(*documents, 0, "A1", malformed=True)
+        summary = self.synthetic_summary(*documents)
+        self.assertEqual(summary["validity"]["users"], 1)
+        self.assertEqual(summary["both_raw_valid_ranking"]["users"], 0)
+        report = chinese_report(summary).decode("utf-8")
+        self.assertIn("样本为 0/1（0.00%）", report)
+        self.assertIn("平均 Asset Overlap@10 | 未定义（无对应样本）", report)
+        self.assertIn("Top10 完全同序 | 0/0（未定义（无对应样本））", report)
+        self.assertIn("没有可比较的共同资产；位次变化相关均值和中位数未定义", report)
+        self.assertIn("全体 1 个用户包含一次 Control 回退", report)
+
+    def test_report_handles_valid_but_disjoint_top_tens(self):
+        documents = fixture()
+        set_attempt(*documents, 0, "A1", ASSETS[10:20])
+        summary = self.synthetic_summary(*documents)
+        self.assertEqual(summary["both_raw_valid_ranking"]["users"], 1)
+        self.assertEqual(summary["both_raw_valid_ranking"]["rank_movement"]["shared_assets"], 0)
+        report = chinese_report(summary).decode("utf-8")
+        self.assertIn("平均 Asset Overlap@10 | 0.000000", report)
+        self.assertIn("Top10 完全同序 | 0/1（0.00%）", report)
+        self.assertIn("没有可比较的共同资产；位次变化相关均值和中位数未定义", report)
+        self.assertNotIn("平均绝对位移为 0.000", report)
+
+    def test_report_preserves_defined_metric_precision(self):
+        summary = self.synthetic_summary(*fixture())
+        report = chinese_report(summary).decode("utf-8")
+        self.assertIn("平均 Asset Overlap@10 | 1.000000", report)
+        self.assertIn("这些资产的平均绝对位移为 0.000 位", report)
+        self.assertIn("Top10 完全同序 | 1/1（100.00%）", report)
 
     def test_identical_asset_order_under_different_alias_bindings(self):
         inputs, normalized, native = fixture()
