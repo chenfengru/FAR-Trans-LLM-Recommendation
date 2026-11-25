@@ -1,0 +1,369 @@
+{
+  "analysis": {
+    "baselines": {
+      "ranking_rules": "Starter tie/order; restrict scoring universe before ranking, within-pool popularity fill, full eligible-truth IDCG",
+      "top50": [
+        "Popularity",
+        "CBF",
+        "Latest Buy",
+        "Latest Buy or Sell"
+      ],
+      "unrestricted": [
+        "Popularity",
+        "CBF",
+        "Latest Buy",
+        "Latest Buy or Sell"
+      ]
+    },
+    "bootstrap": {
+      "B": 10000,
+      "confidence_interval": "95% percentile with linear quantiles",
+      "paired_by": "user",
+      "populations": [
+        "all users",
+        "nonempty truth"
+      ],
+      "role": "exploratory",
+      "seed": 20261121
+    },
+    "complete_export_requires": {
+      "A0": 300,
+      "A1": 300
+    },
+    "course_outcome": {
+      "all_users": 300,
+      "empty_truth_score": 0,
+      "endpoint": "fallback-inclusive nDCG@10",
+      "idcg": "full eligible-truth set",
+      "nonempty_truth": "report conditional mean and realized denominator, currently unknown"
+    },
+    "label_dependent_outputs": [
+      "Top50 per-user coverage on nonempty truth and aggregate macro/micro coverage",
+      "Top50 oracle using min(10,in-pool positives) ideal gain over full eligible-truth IDCG, empty truth zero"
+    ],
+    "no_march_april_pooling": true,
+    "no_multiplicity_adjustment": "One confirmatory candidate endpoint only; other analyses exploratory with no adjusted superiority claim",
+    "population": 300,
+    "pre_march_hypothesis": "Rebinding aliases on unchanged candidate rows can change raw validity or decoded rankings. Original research primary is raw invalidity.",
+    "primary": {
+      "alpha": 0.05,
+      "analysis": "two-sided exact McNemar, doubled smaller binomial tail capped at 1",
+      "denominator": 300,
+      "direction": "A1 minus A0",
+      "endpoint": "raw invalidity",
+      "report": [
+        "both valid",
+        "A0 valid A1 invalid",
+        "A0 invalid A1 valid",
+        "both invalid",
+        "discordant count",
+        "paired rate difference",
+        "exact p"
+      ],
+      "subject_to_approval": true
+    },
+    "ranking_sensitivity": {
+      "denominator": "both-raw-valid pairs, report count and fraction of all 300; null means if 0",
+      "limits": "single permutation; candidate position fixed with asset; no causal or equivalence claim",
+      "metrics": [
+        "asset Overlap@10",
+        "exact ordered asset Top10 agreement"
+      ],
+      "role": "March-motivated exploratory emphasis on pre-existing consistency diagnostics"
+    },
+    "truth": {
+      "relevance": "binary eligible Buy relevance; exact full-row dedup; exclude negative reconstructed-ID rows; keep repeat purchases; empty truth retained",
+      "universe": "frozen eligible assets and 300 frozen users",
+      "validation": "separate authorization; synthetic April boundary/policy checks first; strict protocol and input digest binding; no April truth or coverage feeds inference",
+      "window": "2021-04-01 <= transaction day < 2021-05-01"
+    },
+    "unit": "user"
+  },
+  "approval": {
+    "execution": null,
+    "instructor": null,
+    "team": null,
+    "windows_provenance_disposition": null
+  },
+  "evaluator_sources_sha256": {
+    "hw3/evaluation/audit_saved_native.py": "2ca3ab9e30dbac4ce531882960e2dbd01bc8c8b9be1ab4abd6f6354f76075e99",
+    "hw3/evaluation/checks.py": "601c19199c03c1233af07a468ea8dbcc3ba9497c387e750d517b63f93fa3ee60",
+    "hw3/evaluation/independent_eval.py": "c808b807605d5af1e64fa706c0082802218d47a1bbf015cb7109f7354d157903",
+    "hw3/evaluation/paired_statistics.py": "803a36095ac89dea31e5b9a61bb23444a4855848333b25f4db3799ab504a913c"
+  },
+  "historical": {
+    "candidate_count": 50,
+    "cohort_fingerprints": {
+      "eligible_assets": "391b7f1cf455e1b4106f4cf7568c4cb4e5b32d0bff3cc409905339101dd4ddba",
+      "ordered_pools": "322fc85467e35b4274d56c394ac756235d43c75ed5d0223918845cdb7b09ae93",
+      "ordered_users": "e6496a07e5fa10ec2e077ea684641a2c83103a1ee8d28116a7e0c706233d907b",
+      "serialized_features": "27ba33bff4a6791ddbc54d2c62e211232d1bae0b84fd66489f9bea566dcba501"
+    },
+    "cutoff_inclusive": "2021-04-01",
+    "eligible_assets": 763,
+    "end_exclusive": "2021-05-01",
+    "exposure": "April users and window are disjoint from March development outcomes. April pre-cutoff history includes March trades. HW2 June histories may include April trades, and no global access log certifies historical untouchedness.",
+    "k": 10,
+    "mac_summary_sha256": "bc8eca84f4154dc1a4bccc2dac2bc58d27d021f65ada28400e6e569b4f2b678f",
+    "manifest_artifacts_sha256": {
+      "contexts.jsonl": "ac0ac1f6a1759ddf3916ea9bd910cf49961a96f11225602d71a57dd92792ab08",
+      "manifest.json": "8e99898bcc26dbef800c9869ffd6aa0ef82bedbee5d4b0d51a071567474f9ac3",
+      "protocol.json": "fb276f8cd507e0966bec2ce7f30a83952edbe784e0698d4fb694cfad82d9d619",
+      "provenance.json": "4f918b0e7bc3a00ce6569701b9905a279ca2b9d8991b0b4b032be942a501c876"
+    },
+    "march_overlap": 0,
+    "protocol_hash": "8eb46c77cace0f14437bee4c1050be51fb32905499da60dd3cd0f554da79c9db",
+    "published_runtime_parity_sha256": "78010ad16480c350ce5e2185fdc5500810182e8f4a552c7935bc5bf5c9c729ab",
+    "raw_csv_sha256_pins": {
+      "asset_information.csv": "0eaceaa9611d97b87d1d43b57fbce94aedc523f43097280275d86bcd1cf80965",
+      "close_prices.csv": "246a680d0b48c3c61267e80c602bb4214626540d520eea5b21a75135d769ef3c",
+      "customer_information.csv": "24ac856b665cf8ff46d86aee8ae7acf2a93636975be68b8fa63efa59e6adcc23",
+      "transactions.csv": "49e88efa8845bb8d486622eac8f12c701f83dc4602e9d240cc5af14a8290264b"
+    },
+    "retains_repeat_purchases": true,
+    "selected_list_sha256": "c6fa0038734963832fece14d122fef9a170442c2161e98494362c3cf062c2aa1",
+    "selection_seed": 42,
+    "strict_windows_blockers": [
+      "original Windows 3.10 private run envelope",
+      "complete Windows 12-file source hash map",
+      "known raw-byte LF/CRLF differences"
+    ],
+    "strict_windows_comparator_passed": false,
+    "users": 300,
+    "verified_historical_files_sha256": {
+      "fingerprints-april.json": "241fd804140d0dd4e5f3088eb9dd931369a9ac7030e25c93fe705d57e70b4654",
+      "independent-april.json": "bd79255ec5d957484f75b324e12da14e3e004fceed8e603a613e16580757dd51",
+      "reference-april/contexts.jsonl": "ac0ac1f6a1759ddf3916ea9bd910cf49961a96f11225602d71a57dd92792ab08",
+      "reference-april/manifest.json": "8e99898bcc26dbef800c9869ffd6aa0ef82bedbee5d4b0d51a071567474f9ac3",
+      "reference-april/protocol.json": "fb276f8cd507e0966bec2ce7f30a83952edbe784e0698d4fb694cfad82d9d619",
+      "reference-april/provenance.json": "4f918b0e7bc3a00ce6569701b9905a279ca2b9d8991b0b4b032be942a501c876",
+      "reference-fingerprints-april.json": "241fd804140d0dd4e5f3088eb9dd931369a9ac7030e25c93fe705d57e70b4654",
+      "reference-march/protocol.json": "116d0518b3998faa2d6bd98adac78063ee29225abbadc49104535b3c8c337e35",
+      "summary.json": "bc8eca84f4154dc1a4bccc2dac2bc58d27d021f65ada28400e6e569b4f2b678f"
+    },
+    "windows310_expected_summary_sha256": "ca8a57ec3689f1e34f3f67132246b7ec242c65c37af9e6fd1702bc532a57ff91",
+    "windows310_published_aggregate_matches": true
+  },
+  "historical_sources_sha256": {
+    "audit/shared/data_processing/audit_session3_expansion.py": "bdf89d061b6fd6df228ad4b306a36049764e8eee9711854c39f18c4a19bc07b6",
+    "individual/xiayuqi/hw3/compare_environments.py": "11144a5e08bd5a663a48e80bd5ecdd8655ef70f49188ebb4c490c9d6a5c02659",
+    "individual/xiayuqi/hw3/diagnose_summation.py": "0d9d65de5dae173736328b919d64e621aff36a2331a0abccfb4df83bda7a6793",
+    "individual/xiayuqi/hw3/independent_builder.py": "e1d15051760642b7c0b841c3d41c343c4174bff986c29bf95abfb4ce825806a9",
+    "individual/xiayuqi/hw3/validate_builders.py": "905817202d7947dcd4fd267f3925c125056448d7839e847e433463306a783f9e",
+    "reference/hw2/_yuqi_interfaces.py": "20e8f0eacf4d98b257ef8dae1446c32db18e70e8189b633ef5d0bd5d80de28fd",
+    "reference/hw3/manifest/build.py": "34f039bad27e7e699b6883d41d3a9f23c044ae7c9fbddc11038d4647459a9bf3",
+    "reference/individual/xiayuqi/hw2/audit_coverage.py": "660a4512fec991d518e6c9d8f992e59059d0c20cadb7b3e95c4ca4bbaa18c756",
+    "reference/individual/xiayuqi/hw2/feature_interface_v2.py": "6b00ac90f2c29d6158ee0f4c181a3701cdcf7d7ed598ebe3956afc57243ddeda",
+    "reference/individual/xiayuqi/hw2/feature_manifest.py": "51dda0234a92dd1a4b881ed623924fb3a90138b29211b2b7d29e23f4aeceec79",
+    "reference/individual/xiayuqi/hw2/feature_prompt.py": "068edab61bdd6f9eb3bf10d926a8f690321bfdd8c1df043e06b04d2c8c19694b",
+    "third_party/teacher_far_trans/starter.py": "c19b21adeb824737d09835fb5b8818e2d310fee83e5af909eaf8897ea1705b24"
+  },
+  "inference": {
+    "A0": "identity C01..C50 in original CBF row order",
+    "A1": "seed-3101 permutation of the same aliases only",
+    "attempts_per_user_arm": 1,
+    "automatic_retries": false,
+    "dispatch": "frozen user order, A0 then A1 per user",
+    "eos_token_ids": [
+      151645
+    ],
+    "exclude_users": false,
+    "frozen_hw2_config_sha256": "a6a2a1026a6e6397567f9416fe1f9e3c0f5afd04e5b157f520f18a234508c578",
+    "further_seeds_allowed": false,
+    "input_tokens": {
+      "context_limit": 8192,
+      "max": 1431,
+      "min": 967,
+      "reserved": 512,
+      "truncate": false
+    },
+    "machine": "arm64",
+    "march_contract_sha256": "cf8d84bd51c03f5657d86fe8b42b668a005cefa5bab45c798aabdcb58f746606",
+    "march_settings_sha256": "4c33d829b119ee246aa674c9e73e4601f4f2eac14a8d5944e4e5f2afc13355f0",
+    "model_inventory": {
+      "files": {
+        "README.md": {
+          "bytes": 732,
+          "sha256": "bcc928c815d856439e238f1977b50c93580ec5e79118e588b20f03aba1a215f5"
+        },
+        "added_tokens.json": {
+          "bytes": 605,
+          "sha256": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b"
+        },
+        "config.json": {
+          "bytes": 787,
+          "sha256": "1661a349986919d13820d3981623776138d50783d13e247cdc5b075a22b62698"
+        },
+        "merges.txt": {
+          "bytes": 1671853,
+          "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+        },
+        "model.safetensors": {
+          "bytes": 4284346255,
+          "sha256": "86110f368236b53cf4c2336f991a85703b17bcc60bb75f292b4002ec0219f071"
+        },
+        "model.safetensors.index.json": {
+          "bytes": 51711,
+          "sha256": "23cd562592dd96686d2e799eb02e4b578a4038b6045eaefe860d270cc060e24f"
+        },
+        "special_tokens_map.json": {
+          "bytes": 613,
+          "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+        },
+        "tokenizer.json": {
+          "bytes": 7031673,
+          "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf"
+        },
+        "tokenizer_config.json": {
+          "bytes": 7280,
+          "sha256": "4921d4cbae33349a9cb3b2ad3a7622efdea10a5d208c9f333c77b154aa714888"
+        },
+        "vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      },
+      "repo": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed"
+    },
+    "model_inventory_sha256": "e0fce5f0ce860b49530cc9ebcfba91412aa3ce9336a0eda3c6f28209308110f5",
+    "operational": {
+      "error": "explicit worker/transport/timeout/interruption or unknown native finish, always invalid",
+      "fallback": "frozen deterministic Control Top10 in asset-ID space for all invalid completed slots",
+      "native_complete": "stop and pinned EOS without worker/parent error, independent of strict validity",
+      "resume": [
+        "stop on fault",
+        "confirm producer is dead and lock is obtainable",
+        "preserve raw bytes and verify contract, bundles and event seals",
+        "require explicit resume authorization for same owned run",
+        "seal uncertain reservation once as error with no retry",
+        "dispatch only unreserved slots",
+        "block formal analysis when any planned pair remains unaccounted"
+      ],
+      "returned": "stop and pinned EOS without worker/parent error",
+      "strict_valid": "complete JSON array of exactly ten distinct presented aliases, with no explicit error",
+      "truncated": "length or stop without EOS, strict parse still applicable",
+      "unreserved": "absent; cannot fabricate a missing record or shrink denominator"
+    },
+    "ordered_private_render_digest": "7d9d7bf9efd0a7e065a058556a091b7308dd6343cc012c6942dd12979437eb0f",
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.3",
+      "Pygments": "2.21.0",
+      "annotated-doc": "0.0.6",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "click": "8.5.1",
+      "filelock": "4.2.10",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore2": "2.16.0",
+      "httpx2": "2.16.0",
+      "huggingface_hub": "2.4.0",
+      "idna": "3.20",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "mlx": "0.32.4",
+      "mlx-lm": "0.32.2",
+      "mlx-metal": "0.32.4",
+      "numpy": "2.5.4",
+      "packaging": "26.3",
+      "pip": "25.3",
+      "protobuf": "7.36.2",
+      "pydantic": "2.14.3",
+      "pydantic_core": "2.50.4",
+      "regex": "2026.11.9",
+      "rich": "15.0.0",
+      "safetensors": "0.8.0",
+      "sentencepiece": "0.2.3",
+      "shellingham": "1.5.4",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.70.1",
+      "transformers": "5.23.0",
+      "truststore": "0.10.5",
+      "typer": "0.29.1",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0"
+    },
+    "per_arm": 300,
+    "per_slot_private_pins_sha256": "5b317530b312f6662432d55b4611d6216111c99f840eeafd3204a323d4f6f8ed",
+    "planned_slots": 600,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "preflight_generation_calls": 0,
+    "preflight_loaded_model": false,
+    "python_build": "3.12.12 (main, Oct  9 2025, 11:07:00) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "pythonhashseed": 0,
+    "repair": false,
+    "runner_contract_sha256": "d3b69d43b7e2f85f847feb60659a4aa0e1e07000444d307add380069d92172dc",
+    "seed": 3101,
+    "settings_preimage": {
+      "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "generation": {
+        "attempts_per_user": 1,
+        "batch_size": 1,
+        "kv_cache": "fresh unquantized cache per user",
+        "max_tokens": 512,
+        "per_user_deadline_seconds": 120,
+        "prefill_step_size": 2048,
+        "seed": 0,
+        "temperature": 0.0
+      },
+      "model_inventory_sha256": "e0fce5f0ce860b49530cc9ebcfba91412aa3ce9336a0eda3c6f28209308110f5",
+      "model_repo": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "model_revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed",
+      "python_version": "3.12.12",
+      "runner_source_sha256": "7be98f8c88c50e427c0a20714079f2e03a27247ccd8fcfdd9fb06231ada844ee",
+      "schema": "hw3-inference-settings-preimage-v1",
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf"
+    }
+  },
+  "native_sources_sha256": {
+    "hw2/_yuqi_interfaces.py": "20e8f0eacf4d98b257ef8dae1446c32db18e70e8189b633ef5d0bd5d80de28fd",
+    "hw2/inference/cohort_journal.py": "e5328b0d4c5047bb0dd26f5accdc7815b40095d3c7c68ed2ad07bfd203822513",
+    "hw2/inference/cohort_worker.py": "96789d42d0c290edf7558c9e587c42ac29fe875ce3d0ce80030eda34a1556a11",
+    "hw2/inference/format_recovery.py": "03c1137cb712e54b74fd918904237f57755233a3c9d7abd2f2662aad10f02724",
+    "hw2/inference/frozen_phase1b.json": "a6a2a1026a6e6397567f9416fe1f9e3c0f5afd04e5b157f520f18a234508c578",
+    "hw2/inference/output_validation.py": "908afceba0b419ee8c090bf405194ced50243fe28158eda9ad2caaf6848d6510",
+    "hw2/inference/qwen_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "hw2/ranking/features.py": "9d3b5da85cb8e83674607a3ca3a317bca3f44bc51c47dd54d1aed474737082fa",
+    "hw2/ranking/scoring.py": "bd530100271e4f7f3f46f8646b0e2f2fe068fff6c895b278a5d02e00700fde0b",
+    "hw3/handoff/normalized_inputs.py": "d7e78e17406a450f0a00952bfb8f6b0a7b2a0ba5b7a86477882d4bfa70a2a72a",
+    "hw3/id_swap/aliases.py": "3deb4006ab3c2ece006f56a43391895ebe54e0ccf6b3deb02c4287b8078b9bd7",
+    "hw3/id_swap/prompt_adapter.py": "2d3a8d53d8e369ff483259cc49417bdbb5a1d83ed90c690fc937c90c8ed12ed6",
+    "hw3/inference/attempt_journal.py": "0a7d9ebc14ee84edddf4410dbed50768b6c7e1cabd9aee8e88af84243f8c5c31",
+    "hw3/inference/check_only.py": "2dc6d64998752cdf7a6613badf7dd712a37f9244171da3d5e6040879842fe876",
+    "hw3/inference/paired_runner.py": "7be98f8c88c50e427c0a20714079f2e03a27247ccd8fcfdd9fb06231ada844ee",
+    "hw3/inference/paired_worker.py": "998f2bfc7b411cc338dcebb67788e2c3eeb60b62991d452dd3c633a2219d5243",
+    "individual/xiayuqi/hw2/audit_coverage.py": "660a4512fec991d518e6c9d8f992e59059d0c20cadb7b3e95c4ca4bbaa18c756",
+    "individual/xiayuqi/hw2/feature_interface_v2.py": "6b00ac90f2c29d6158ee0f4c181a3701cdcf7d7ed598ebe3956afc57243ddeda",
+    "individual/xiayuqi/hw2/feature_manifest.py": "51dda0234a92dd1a4b881ed623924fb3a90138b29211b2b7d29e23f4aeceec79",
+    "individual/xiayuqi/hw2/feature_prompt.py": "068edab61bdd6f9eb3bf10d926a8f690321bfdd8c1df043e06b04d2c8c19694b",
+    "third_party/teacher_far_trans/starter.py": "c19b21adeb824737d09835fb5b8818e2d310fee83e5af909eaf8897ea1705b24"
+  },
+  "private_preflight_artifacts_sha256": {
+    "contract.json": "d3b69d43b7e2f85f847feb60659a4aa0e1e07000444d307add380069d92172dc",
+    "guard/sitecustomize.py": "2181b484a7bb408c10e807c9a281d231eca170cc8567b4bac3a26751e734a586",
+    "historical-verification.json": "7ba04df3416951bf017d71cc69d62c057baedd0822c17e031332062206bc82e1",
+    "launch-after-approval.sh": "c62a35e1cf6d7f56334f6ceb7916c06697342227fd24a4fad84c1d5032cac8f5",
+    "normalized/inputs.json": "7ba7cc6226998079cd6d7a37ea60f0122c6126c3daa0cd922036bb83f8961249",
+    "normalized/provenance.json": "a9201bcdeb1922f17c7f860712fc5d121b5d4a351ff24591f1bd12b90cfa9b54",
+    "normalized/settings-preimage.json": "4c33d829b119ee246aa674c9e73e4601f4f2eac14a8d5944e4e5f2afc13355f0",
+    "preflight.stdout": "c99bb3acdedc11da83f0b603e06fc5cfeb5ac06770656077d8e3328139aacb57",
+    "prepare.py": "c2eb856b929f75b0277a16c77646704eb980d6a49c737e467a29fe1ca1992322",
+    "private-slot-pins.json": "5b317530b312f6662432d55b4611d6216111c99f840eeafd3204a323d4f6f8ed",
+    "token-plan.json": "669b4b744805cc8f45db9035f42c0c5616c23418aa5e04e65197741493674c45",
+    "tokenizer-preflight.py": "147b667d1fe17ca329b21fec77de7ddc117a34ea38a40200b13c31fd6f597a5e"
+  },
+  "revisions": {
+    "evaluator": "b8482abff60492c0104164309efed70e91349e43",
+    "evaluator_review": "5c01d8b198b8370c6a9850a90cf94a4445ef6b79",
+    "native": "b268b8fa992795485dc4144a126ac2ca1587b350",
+    "pr15": "dbc45b0e1fac22927114b8aee1d98ba265c21772",
+    "pr16": "ef63dd5e9a5d11fba93cc163f8a7cde9ebbde03e",
+    "pr17": "feb1385b2ab2d63321d9b0e1493d5eb1f3eda1f7"
+  },
+  "schema": "hw3-april300-protocol-freeze-candidate-v1",
+  "status": "review_only_pending_approval"
+}
