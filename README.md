@@ -1,4 +1,6 @@
-# Lightweight Zero-Shot LLM-Based Financial Asset Reranking on FAR-Trans
+# Accuracy and Robustness of Zero-Shot LLM Reranking for Financial Asset Recommendation
+
+> **Proposed Final Project title — INITIAL DRAFT, pending instructor feedback and team confirmation.** Previously: *Lightweight Zero-Shot LLM-Based Financial Asset Reranking on FAR-Trans*. The original title and agreed Session 1 plan remain part of the historical record.
 
 Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligible users, ordered candidate lists, pre-cutoff features and labels fixed. It compares a deterministic history-and-popularity ranker with a frozen zero-shot LLM reranker, with deterministic fallback and purchase nDCG@10. The frozen Mac experiment and aggregate results are published in [docs/hw2-results/](docs/hw2-results/). [Xia Yuqi's independent Windows verification](docs/hw2-independent-verification.md) is complete: all six means and published paired statistics match exactly using the handed-off Mac inputs and Python 3.10.11.
 
@@ -9,6 +11,7 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 | Session 1 — question and protocol | Documented | [Research plan](docs/research-plan.md) |
 | Homework 2 — matched LLM vs. Control | Completed; independent saved-prediction scoring matched | [Results](docs/hw2-results/) · [Windows verification](docs/hw2-independent-verification.md) |
 | Homework 3 — identifier-binding sensitivity | Local experiments completed; core code merged | [Design, results and limitations](#homework-3-april300-id-swap-reranking) |
+| Final Project extension | Initial draft; no-go pending instructor feedback | [Proposed title and plan](docs/final-project-extension-draft.md) |
 | Final short paper and presentation | Pending | Independent real-artifact verification and authorized result disclosure remain open |
 
 - [Team working plan and agreed direction (10 November 2026)](docs/team-plan.md)
@@ -16,6 +19,22 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 - [Reproducible dataset audit](docs/dataset-audit.md)
 - [Team decision log template](docs/team-decisions.md)
 - [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](session/project_FKN.md)
+
+## Proposed Final Project extension — initial draft
+
+**Why revise the title?** Session 3 extended the original matched LLM-versus-Control comparison with identifier-binding sensitivity, retrieval coverage, oracle diagnostics, feature ablations and constrained hybrids. The updated title reflects both accuracy and robustness without claiming that a new method has improved performance. The frozen Session 3 evidence and original research question remain intact.
+
+| Proposed next work | Proposed lead | Status |
+| --- | --- | --- |
+| Candidate generation improvement and independent evaluation | Xia Yuqi | Proposed; confirm ownership and matched-size retrieval comparisons |
+| Joint recency–frequency ranking | Chen Fengru | Recency and frequency already tested separately; joint rule to be checked and validated |
+| LLM repeatability and additional ID permutations | Chen Fengru | A0/A1 diagnostic completed; additional runs not yet approved |
+| Selective LLM intervention | Chen Fengru | Protected-prefix hybrids already explored; agreement gate synthetic-only; further work conditional |
+| New data protocol, integration and final evaluation | Both | Pending instructor feedback and explicit team agreement |
+
+**Execution gate (NO-GO):** This is a discussion draft, not an approved experiment plan. Receive the instructor's feedback, revise the proposal accordingly, confirm responsibilities with both team members, and freeze the authorized development/validation protocol **before implementing or running any new extension experiment**. Until then, finish Session 3 submission using existing evidence. Do not tune on official final outcomes or reuse observed April300 as independent validation.
+
+Full rationale, proposed staged comparisons, responsibilities and mandatory gate: [Final Project extension draft](docs/final-project-extension-draft.md).
 
 ## Setup
 
