@@ -80,7 +80,12 @@ def read_only_guard(destination):
 
 
 def percent(value):
-    return f"{100 * value:.2f}%"
+    return "未定义（无对应样本）" if value is None else f"{100 * value:.2f}%"
+
+
+def format_optional_number(value, places):
+    """Keep undefined aggregate metrics undefined rather than inventing a zero."""
+    return "未定义（无对应样本）" if value is None else f"{value:.{places}f}"
 
 
 def distribution(mapping):
@@ -175,8 +180,8 @@ def chinese_report(summary):
         "",
         "| 指标 | 结果 |",
         "| --- | ---: |",
-        f"| 平均 Asset Overlap@10 | {ranking['mean_asset_overlap_at_10']:.6f} |",
-        f"| 中位 Asset Overlap@10 | {ranking['median_asset_overlap_at_10']:.6f} |",
+        f"| 平均 Asset Overlap@10 | {format_optional_number(ranking['mean_asset_overlap_at_10'], 6)} |",
+        f"| 中位 Asset Overlap@10 | {format_optional_number(ranking['median_asset_overlap_at_10'], 6)} |",
         f"| Top10 完全同序 | {ranking['exact_order_count']}/{ranking['users']}（{percent(ranking['exact_order_rate'])}） |",
         f"| Top1 相同 | {ranking['top1_agreement_count']}/{ranking['users']}（{percent(ranking['top1_agreement_rate'])}） |",
         f"| 平均同位率 | {percent(ranking['mean_same_position_rate'])} |",
@@ -189,14 +194,19 @@ def chinese_report(summary):
         f"- 共同资产的有符号位次变化（A1 减 A0，正数表示后移） {distribution(movement['signed_position_delta_distribution'])}。",
         f"- 共同资产的绝对位移（0–9） {distribution(movement['absolute_position_delta_distribution'])}。",
         f"- {movement['users_with_shared_assets']} 个用户共有 {movement['shared_assets']} 项共同资产观测。"
-        f"这些资产的平均绝对位移为 {movement['mean_absolute_positions']:.3f} 位，"
-        f"中位数为 {movement['median_absolute_positions']:.3f} 位；"
-        f"先对各有共同资产的用户取均值，再等权汇总为 {movement['mean_user_absolute_positions']:.3f} 位。",
+        + (
+            f"这些资产的平均绝对位移为 {format_optional_number(movement['mean_absolute_positions'], 3)} 位，"
+            f"中位数为 {format_optional_number(movement['median_absolute_positions'], 3)} 位；"
+            f"先对各有共同资产的用户取均值，再等权汇总为 "
+            f"{format_optional_number(movement['mean_user_absolute_positions'], 3)} 位。"
+            if movement["shared_assets"]
+            else "没有可比较的共同资产；位次变化相关均值和中位数未定义。"
+        ),
         "",
         "## 含回退的描述性敏感性分析",
         "",
         f"全体 {sensitivity['users']} 个用户包含一次 Control 回退。"
-        f"平均 Overlap@10 为 {sensitivity['mean_asset_overlap_at_10']:.6f}，"
+        f"平均 Overlap@10 为 {format_optional_number(sensitivity['mean_asset_overlap_at_10'], 6)}，"
         f"Top10 完全同序 {sensitivity['exact_order_count']} 人，Top1 相同 {sensitivity['top1_agreement_count']} 人。"
         "排序敏感性结论以双臂均原始有效的样本为准。",
         "",
