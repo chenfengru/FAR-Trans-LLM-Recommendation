@@ -35,6 +35,80 @@ The team entry points delegate to the preserved implementations under
 unchanged. Independent saved-prediction scoring is complete; raw-output replay,
 bootstrap recomputation and personal arithmetic verification are not claimed.
 
+## Homework 3: April300 ID-Swap reranking
+
+**Research question.** With the eligible users, ordered Top50 candidates,
+pre-cutoff numeric features, prompt structure and frozen zero-shot model held
+fixed, does reassigning the anonymous candidate IDs (A0 identity versus A1
+permutation seed 3101) change raw output validity or the decoded
+original-asset ranking?
+
+**Current status.** The core analysis code is merged. April300 was a completed
+historical exploratory experiment over 300 users, 763 eligible assets and 600
+planned A0/A1 slots. The independently audited run sealed 600/600 slots:
+599 raw-valid and native-complete outputs, plus one preserved A1 operational
+error scored with the original asset-ID Control fallback after a low-battery
+interruption. The same-run resume dispatched only the 140 previously
+unreserved slots. Historical purchase-outcome metrics and all user-level
+evidence remain in owner-only local storage. This repository documents
+aggregate counts and the reproducible synthetic pipeline only.
+
+**Implementation map.**
+
+- `hw3/analysis/april300_label_free.py` and `hw3/analysis/label_free_metrics.py`:
+  label-free raw-validity and ranking-sensitivity analysis.
+- `hw3/analysis/april300_accuracy_handoff.py`,
+  `april300_truth_adapter.py`, `april300_baselines.py` and
+  `april300_coverage.py`: frozen-protocol accuracy, baselines, coverage and
+  oracle pipeline.
+- `hw3/analysis/april300_authorized_accuracy.py`: separate fail-closed
+  historical-scoring entry point. Its synthetic mode needs no real data; real
+  scoring requires the private pinned packet and an explicit authorization
+  record.
+- `hw3/analysis/april300_extension_*`: post-hoc exploratory Control feature
+  ablations and saved-A0 hybrids.
+- `hw3/evaluation/`: independent evaluator, statistics and saved-native audit.
+- `hw3/inference/`, `hw3/handoff/` and `hw3/id_swap/`: paired runner, attempt
+  Journal, normalized-input handoff and alias binding.
+
+**Primary and exploratory endpoints.** The research-primary endpoint is paired
+raw invalidity for A0 versus A1 (two-sided exact McNemar, alpha 0.05). The
+course outcome is mean fallback-inclusive purchase nDCG@10 over all 300 users,
+with a separately reported nonempty-truth subset. Ranking sensitivity
+(Overlap@10 and exact-order agreement) is exploratory evidence of binding
+sensitivity. The fixed feature ablations and hybrids are post-hoc exploratory
+work and remain labelled as such; they do not establish generalization.
+
+**Reproduce synthetically (no labels or model).**
+
+```sh
+PYTHONHASHSEED=0 python3 -B -m unittest hw3.tests.test_april300_label_free
+PYTHONHASHSEED=0 python3 -B -m unittest \
+  hw3.tests.test_april300_accuracy_handoff \
+  hw3.tests.test_april300_baselines \
+  hw3.tests.test_april300_coverage \
+  hw3.tests.test_april300_truth_adapter
+PYTHONHASHSEED=0 python3 -B -m unittest \
+  hw3.tests.test_april300_authorized_accuracy \
+  hw3.tests.test_april300_extension \
+  hw3.tests.test_april300_extension_integrity
+```
+
+The integrated suite reports 190 tests passing on CPython 3.10.11 and
+3.12.12. These commands do not perform real historical scoring.
+
+**Authorizations and limitations.** The frozen April protocol is
+`docs/april300-protocol-freeze.json`, SHA-256
+`e7fc91710a4fb889490847b9573927492a43ac274fa1b12f1b914a81f0bd132f`.
+The V2 authorization amendment is retained in its isolated stacked checkout
+because its launcher deliberately requires the exact protocol-to-amendment
+diff and refuses a merged-main checkout. It carries no pre-authorized
+execution. Independent real-artifact replay and any label-bearing handoff
+remain pending. The strict Windows raw-source comparison was refused with
+exit 2; a separate saved-payload comparison matched ordered pools and
+serialized features for all 400 users. Official final and hidden evaluation
+data are not used.
+
 ## Collaboration
 
 - `main` contains reviewed work. Start from an up-to-date `main`. Use `feature/chenfengru-*` or `feature/xiayuqi-*` for independent work and `chore/*` for maintenance. For example, run `git switch main`, `git pull --ff-only`, and `git switch -c feature/chenfengru-candidate-generation`. Commit selected files, push with `git push -u origin HEAD`, then open a GitHub pull request into `main`. Ask the other member to review shared changes and coordinate before editing their files.
