@@ -176,6 +176,155 @@ payload comparison, label-bearing transfer permissions, truth construction and
 12-method real scoring. No real scores were calculated, no models run, no compatibility
 environment installed and no PR merged by this verification.
 
+## Completed-experiment audit and report-readiness verdict — 25 November
+
+Rechecked current PR discussions, the release list and the new #32 proposal.
+The repository Discussions query returned no threads. There is **no newly delivered
+full prediction/scoring package**: the latest label-free Release still has the same
+two assets and digests verified above. Prior HW2 and historical-input releases are
+different handoffs, not missing April predictions/truth. Existing 425-file verification,
+Mac saved-synthetic audit and fixed-head tests are carried forward; **none was rerun**
+for this broader audit. No new sensitive access permission was established.
+
+### Round and source identity — keep the evidence separate
+
+There is no single commit that substitutes for the experiment's frozen source,
+configuration, input and output bindings. The identities are:
+
+| Evidence layer / round | Exact reference | Interpretation |
+| --- | --- | --- |
+| Frozen April protocol | #24 `2537e81d2939c26d49d4e39e110c228badd2dd0f`; JSON `e7fc91710a4fb889490847b9573927492a43ac274fa1b12f1b914a81f0bd132f` | Immutable original specification, with subsequent decisions recorded separately |
+| Execution amendment | #25 `758c538b52aefdae125d3d763a675135a5582fea`; policy `09cec7e637cae9664a0fd0c6eb106cb71361e7c42c0c1b40a5f891db6834a70d` | Separate inference authorization policy; not historical-label permission |
+| Prediction producer | Native `b268b8fa992795485dc4144a126ac2ca1587b350`; contract `d3b69d43b7e2f85f847feb60659a4aa0e1e07000444d307add380069d92172dc` | Real producer identity is recorded by protocol/aggregate receipts; original execution bytes remain withheld |
+| Original label-free result | #26 `89b409f337ab9c0330a6a7f8be27db9610bbca20`; summary `b9bc7ed5a8ea4585846d339cad569ced4b0b750f77d494144d94caa104c9d22f` | Delivered original aggregates, not a new run at the later renderer-fix commit |
+| Fixed report renderer | #26 `ccf7585512b366372ca28ceed66996ae8300fef3` | Separately accepted synthetic rendering fix; does not regenerate original results |
+| Main 12-method historical evaluation | #27 `91dec484efb37c639189513741c853e58262f5ab` → #28 `23858ae682e0ec2dc5984ea39f8ad9ac3ee4d476` | Frozen adapters and separate authorized scorer; actual truth, predictions and score receipts absent |
+| Later post-hoc ablations/hybrids | #29 `0966db310839fa447d45be3e973b54d86db7669f` | Source/docs inspected in a clean detached checkout for this audit; no tests or historical scoring executed |
+| Proposed next round | #32 `386e4ac5be3ed5a63552a4d4575029708bbd594e` | Updated documentation proposal only; instructor feedback and team confirmation pending |
+
+The original prediction pins remain normalized inputs
+`7ba7cc6226998079cd6d7a37ea60f0122c6126c3daa0cd922036bb83f8961249`,
+native export `cf32f78f0b48b1bb429ca3b3f473ca943c3ec5452c88f8358cdb937a577b15e1`
+and normalized export `288473f446c8d03d41fab710e774b18da9b6fc886aa496d35ff1c5360604f760`.
+These are **expected digest references**, not claims that the missing exports were rehashed.
+
+Frozen design: **300 April users**, **763 eligible assets**, ordered **Top50**, Top10
+output; pre-cutoff features before **2021-04-01**, binary Buy relevance in
+**[2021-04-01, 2021-05-01)**, repeat purchases retained. Model
+`mlx-community/Qwen2.5-7B-Instruct-4bit`, revision
+`c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed`; temperature **0**, generation seed **0**,
+max tokens **512**, batch **1**, deadline **120 seconds**. A0 uses identity aliases;
+A1 uses permutation seed **3101**; selection seed **42** and process hash seed **0**
+are distinct. Producer runtime is recorded as Mac CPython **3.12.12** / MLX **0.32.4**;
+baseline/scoring runtime is pinned separately to **3.10.11**. March development,
+HW2 June, April300 main evaluation, later April post-hoc work and the proposed next
+round are not pooled or treated as interchangeable independent evidence.
+
+**Methods frozen for replay:** matched Control, candidate-order Top10, saved A0,
+saved A1; Starter Popularity, CBF, Latest Buy and Latest Buy-or-Sell, each both
+unrestricted and Top50-constrained (**12 total**). #29 separately specifies six
+feature configurations: Full Control, No Buy Count, No Category Affinity,
+No Popularity, Buy Count Only, Popularity Only; plus Control-protected and
+Latest-Buy-Top50-protected saved-A0 families at **k=0,3,5,10** (**14 variant rows**).
+The endpoint rows duplicate references: each k=0 equals A0; each k=10 equals its
+protected baseline; Full Control equals original Control. Do not count these as
+independent improvements. Agreement thresholds **3,5,7** are synthetic-only and
+were not historically evaluated. No extension scores/receipt were delivered.
+
+### New permitted recomputation — aggregate arithmetic only
+
+Using the checksum-bound original label-free summary and an independent
+standard-library calculation (no teammate metric routines), checked the following:
+
+| Quantity | Independently derived from supplied counts |
+| --- | --- |
+| Validity transitions | 299 valid/valid + 1 valid/invalid + 0 reverse + 0 both-invalid = **300** |
+| A1−A0 invalidity and exact McNemar | **1/300**; doubled smaller binomial tail on one discordance gives **p=1** |
+| Overlap histogram | **299 users**, **967 shared asset occurrences**; mean **967/2990 = 0.323411371237458…**, median **0.3** |
+| Same-position histogram | **291 matching positions / 2990 = 0.097324414715719…** |
+| Shared-asset movement | Signed/absolute histograms reconcile over **967 occurrences**; mean absolute movement **1.8665977249224406**, median **2** |
+| Membership replacement summaries | At least five replacements: **257/299**; at least six: **229/299** |
+
+Entry/exit and symmetric-difference histograms also reconcile with overlap; shared
+assets occur for **295** users. **No aggregate arithmetic discrepancy found.**
+This is conditional consistency of producer-supplied marginal counts, **not**
+independent verification of their originating user-level predictions. Per-user
+mean movement, exact ranking identity, relevance scores and paired bootstrap
+cannot be reconstructed from these marginal histograms. The fresh receiver record
+is retained as ignored `receiver-aggregate-arithmetic-review.json`.
+
+### Missing evidence and blocked recomputations
+
+| Required evidence | Current availability / consequence |
+| --- | --- |
+| Full ordered user/universe/Top50/features, maps and original Control/candidate/A0/A1 lists | Only metadata/digests and aggregate summaries delivered; no user-level baseline or main-method replay |
+| Original run contract/bundles, 600 spools, 1,201 events, seals, native/normalized exports and complete 1,825-entry inventory | Aggregate counts and hash references only; actual execution/failure/fallback audit remains unverified |
+| Original 1,392-file pre-resume inventory, interruption spool and actual same-run resume decision/receipts | References only; cannot independently establish that only 140 unreserved slots were dispatched |
+| Full strict source-audit/command receipt and both platforms' underlying 400-user payloads | Saved refusal and functional receipts verified; underlying source-byte/functional comparisons not repeated |
+| Truth, 12 fixed prediction sets, full-precision per-user/all-user/nonempty outputs, scoring attestation and pre/post integrity receipts | Not delivered; all real nDCG/paired differences/bootstrap and coverage/oracle replay blocked |
+| Authorized historical source needed to rebuild eight Starter baselines and truth | Four raw CSV pins available, but this transfer/read scope has not been established; normalized truth alone would not verify source reconstruction |
+| #29 authorization, sealed variant plan/rankings, original truth binding and full-precision diagnostic outputs | Source only; six-feature/eight-hybrid recomputation and reported extension outcomes pending |
+| Personal arithmetic cases and student's own calculation | No permitted real per-user case available; neither case selection nor personal verification claimed |
+
+The one A1 operational failure and its original asset-ID Control fallback must
+stay in **all 300** utility/validity rows; **299 both-valid** is exclusively the
+ranking-consistency mask. Producer reports **48 nonempty / 252 empty truth**;
+these masks cannot be independently verified without truth. Every method must use
+the same masks; empty truth scores zero, so a verified all-user mean would equal
+the nonempty mean times **48/300**. Rounded means cannot recover the original
+per-user score vectors or a valid confidence interval.
+
+On permitted delivery, reconstruct full eligible truth including out-of-pool
+positives, use full-truth IDCG, and compute macro candidate recall on nonempty
+users versus micro recall from summed positive pairs. Zero in-pool positives is
+not empty truth. The Top50 oracle bounds only constrained rankings, not the four
+unrestricted references. A1−A0 remains the specified user-paired bootstrap,
+**B=10000, seed=20261121, linear 95% percentile**, separately for all-user/nonempty
+populations. A0−Control and later #29 contrasts retain their original descriptive/
+exploratory roles; no significance test or tuning choice is added in this audit.
+
+For later personal arithmetic, select the **first eligible case in frozen order**
+for each prespecified category, retaining overlaps: nonempty truth with in/out-of-pool
+positives; zero in-pool positives; unchanged score despite changed ranking; and
+original operational fallback. Inspect binary hits at ranks 1–10, calculate
+`DCG = sum(hit_i / log2(i+1))`, and divide by the ideal sum for
+`min(10, full_truth_count)`; handle empty truth separately as zero. Check the served
+ranking and original fallback before comparing methods. These are selection and
+calculation instructions, **not actual user cases or a student's personal hand check**.
+
+### Sanitized verdict and next-round plan — execution deferred
+
+**Verified now:** prior package/source/synthetic/fixed-renderer acceptance remains
+valid; the new aggregate arithmetic is consistent. **No independently demonstrated
+real-score discrepancy or real-score match** can be stated because the necessary
+inputs are withheld. Producer-reported main/ablation scores remain attributed
+claims, including the negative A0−Control finding; source merges do not establish
+scientific acceptance. #32's blanket pending-handoff/earlier-test wording should be
+updated to acknowledge the completed subset and fixed-head acceptance while
+retaining the full replay gate. This documentation lag is not a score discrepancy.
+
+**Report readiness:** methods, frozen configuration, failure policy, provenance
+limits and explicitly attributed historical findings can be drafted now. The
+results cannot yet be labeled independently recomputed; personal arithmetic,
+complete real-evidence acceptance, final pagination and native AI-session export
+remain unfinished. No hybrid gain, untouched-April validation or final method
+selection is accepted on the delivered evidence.
+
+Record the #32 proposal without accepting ownership or executing it: proposed
+title *Accuracy and Robustness of Zero-Shot LLM Reranking for Financial Asset
+Recommendation*; Yuqi retrieval/evaluation and Chen recency–frequency ranking,
+repeatability/additional alias permutations and optional selective intervention.
+After instructor feedback, revise scope and obtain both members' agreement;
+audit prior March/April/June exposure; define an authorized development/independent
+validation split and freeze point-in-time inputs, matched candidate sizes, features,
+method grid, statistics, resource budgets and selection rules. Proposed stages:
+preserve the original April reference; compare retrieval at matched size; compare
+classical rankers on identical candidates; consider matched LLM/selective reranking
+only if separately approved and justified. New candidate lists require their own
+matched predictions; saved April A0 cannot be transplanted. **No implementation,
+tuning, new scoring, model calls or next-round data access until instructor
+feedback, revised team agreement and applicable protocol/authorization gates.**
+
 ## Initial review record — 24 November 2026
 
 The sections below retain the earlier review and its then-unavailable evidence.
