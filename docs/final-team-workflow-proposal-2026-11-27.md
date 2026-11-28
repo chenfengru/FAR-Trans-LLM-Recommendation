@@ -2,7 +2,7 @@
 
 **Prepared:** 2026-11-27  
 **Proposed by:** Chen Fengru (AI-assisted draft; reviewed in chat)  
-**Status:** PROPOSED — pending Xia Yuqi's explicit agreement, instructor feedback where required, and a separately frozen/authorized execution protocol. **Not evidence of team acceptance or permission to launch new experiments.**
+**Status:** TEAM WORKSTREAM SPLIT AGREED IN PRINCIPLE — Yuqi's conditional confirmation in PR #33 (2026-11-27) and Chen's acceptance of the hardware boundary (2026-11-28). The scientific extension and any new execution remain pending instructor feedback where required, a frozen protocol, and explicit data-access/experiment authorization. **Merging this coordination document does not approve any experiment.**
 
 This is a proposed update **for the FKN Final only**, not a retrospective revision of [the confirmed 10 November Session 1 plan](team-plan.md) or the sealed April300 protocol. It complements the draft Final research extension in [PR #32](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/32).
 
@@ -14,7 +14,8 @@ This is a proposed update **for the FKN Final only**, not a retrospective revisi
 | Dataset, cutoff, asset/user eligibility and evaluator alignment | **Xia Yuqi** | Chen independently checks protocol fidelity and leakage risks |
 | Reproduce all four official classical baselines | **Xia Yuqi** | Chen checks interpretation and comparability |
 | Candidate generation / retrieval | **Xia Yuqi** | Jointly agree comparisons, candidate budgets and validity checks |
-| Reranking implementation and matched experiments | **Xia Yuqi** | Chen jointly reviews hypotheses, controls, diagnostics and evidence |
+| Candidate/feature preparation, reranking input/output interfaces, matched-comparison setup and independent evaluation of saved predictions | **Xia Yuqi** | Freeze contract and candidate list with Chen before inference |
+| LLM model environment, inference-side implementation and GPU-dependent runs (including supplied Ranker baseline, if authorized) | **Chen Fengru** | Yuqi independently validates saved predictions, parser validity and fallback |
 | April300 A0/A1 ID-swap and robustness synthesis | **Chen Fengru** | Xia independently reviews evidence and stated limitations |
 | Model stability, ranking behavior and failure-case analysis | **Chen Fengru** | Xia checks implementation-derived explanations |
 | Experiment design and ablations | **Both** | Agree on an admissible development set, comparisons and fixed protocol |
@@ -23,13 +24,13 @@ This is a proposed update **for the FKN Final only**, not a retrospective revisi
 | Presentation and defense | **Both** | Joint preparation and shared ability to explain implementation and conclusions |
 | Final reproducibility check and submission | **Both** | Independent cross-check before submission |
 
-Assignments above describe **proposed leads**, not confirmation by Xia Yuqi. Changes to the earlier confirmed ownership take effect only after both contributors acknowledge the updated split.
+The hardware-aware responsibility split incorporates Yuqi's conditional acceptance in [PR #33](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/33#issuecomment-7220120870) and Chen's acceptance. This agreement concerns coordination only, not permission to execute a model or access outcomes.
 
 ## 2. Execution order (not a day-by-day calendar)
 
 1. **Protocol and dataset verification.** Read the instructor's Final package; reconcile users, assets, cutoff, labeling window, scorer, required methods, output schema, source hashes and allowed development/evaluation usage. Record deviations from historical April300. Confirm team agreement and required permissions before running new experiments.
 2. **Baseline reproduction.** Verify the four official classical baselines on the permitted setup; preserve exact commands, environment, seed(s), results and sanity checks. No unverified benchmark claims.
-3. **Retrieval and reranking experiments.** Reuse approved existing components where possible. Compare candidate coverage and matched candidate budgets first; then evaluate rankers on identical candidates and point-in-time information. Record parser validity, fallback, latency and failure cases where applicable. Do not reuse saved April300 A0 scores for changed candidate lists.
+3. **Retrieval and reranking integration / experiments.** Yuqi prepares candidates, features, frozen inputs, reranking interfaces and matched-evaluation scripts. Chen checks the input contract, manages the model environment and executes any approved GPU-dependent LLM inference. Yuqi independently scores the saved predictions and checks validity/fallback/runtime evidence. Reuse approved components; match candidate pools and point-in-time information. Do not reuse saved April300 A0 scores for changed candidate lists.
 4. **Ablation and robustness analysis.** Synthesize historical April300 A0/A1 evidence and limits separately from the Final evaluation. Treat historical post-hoc hybrids and prior outcome exposure as exploratory, not fresh independent validation. Run optional new diagnostics only if separately approved and feasible.
 5. **Final model selection.** Freeze one selected method/configuration using permitted development evidence, with independent review. Generate a single compliant Final prediction output and validate the submission contract without selecting based on held-out final outcomes.
 6. **Short paper, presentation and submission.** Co-write and review the paper and presentation, document reproducibility, prepare for individual questions, cross-check artifacts and submit. **Paper drafting can proceed in parallel** as soon as the protocol and verified method details are available; fill numerical claims only from actual verified outputs.
@@ -37,7 +38,8 @@ Assignments above describe **proposed leads**, not confirmation by Xia Yuqi. Cha
 ## 3. Handoffs and acceptance conditions
 
 - **Protocol/baselines handoff (Xia → both):** compatibility matrix, source/protocol IDs, baseline commands and run receipts, validation outcomes, limitations, and an explicit list of unresolved questions.
-- **Retrieval/reranking handoff (Xia → both):** pinned commit/configuration, eligible cohort and candidate definition, paired predictions/metrics in appropriately protected storage, coverage, invalid/fallback counts, runtime, and reproducible evaluation commands.
+- **Input/interface handoff (Yuqi → Chen):** eligible cohort, ordered candidate lists, allowed feature rows, exact schema, reranking interface, pinned commit/configuration and reproducible evaluator commands.
+- **Inference handoff (Chen → Yuqi):** predictions in permitted storage, model/tokenizer/configuration pins, exact commit and runtime, raw-output validity and deterministic fallback records. Yuqi independently verifies saved predictions and returns matched metrics and failure cases.
 - **Robustness/paper evidence handoff (Chen → both):** qualified historical findings, real versus synthetic verification status, limitations, draft tables and claims requiring confirmation.
 - **Shared Final exit gate:** agreed protocol; no future leakage; official format/scorer checks; independent inspection; results traceable to code; short paper and defense checked by both contributors.
 
@@ -49,4 +51,4 @@ Assignments above describe **proposed leads**, not confirmation by Xia Yuqi. Cha
 - Confirm whether the Final permits a purely conventional submission if LLM reranking fails to improve quality; retain official required LLM baseline comparisons in the report as applicable.
 - No statement here asserts that Xia Yuqi has read or accepted this proposal.
 
-**Next team action:** Ask Xia Yuqi to review and explicitly accept or revise this proposed ownership split on the PR. Then reconcile it with PR #32, obtain any necessary instructor clarification, and freeze the execution protocol before new runs.
+**Next team action:** Yuqi reviews the official Final package and publishes a compatibility checklist / gap list; both agree the frozen candidate-and-prediction interface. Reconcile this coordination record with the still-draft scientific extension in PR #32. Obtain required instructor clarification and authorization before new runs.
