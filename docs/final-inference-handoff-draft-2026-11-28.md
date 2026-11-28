@@ -1,0 +1,78 @@
+# Final inference handoff — proposal for Chen's confirmation
+
+**28 November 2026. Draft interface; no candidate policy, model, final method or new execution agreed.** [PR #33](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/33) records Yuqi's candidate/feature/interface preparation and independent verification, Chen's deployment/inference responsibility and joint design/final selection. PR #32 scientific extensions remain pending.
+
+This shareable version contains interface descriptions only. No actual user/asset records, predictions, labels, responses or private files are attached. The earlier local English reply draft was reviewed but is not included as a deliverable; the PR #33 reply will request the confirmations below.
+
+## Official fixed rules and reused evidence
+
+**Official:** exact 500 users, 785 eligible assets, strictly pre-2021-09-01 inputs, 60-day `[2021-09-01,2021-10-31)` target window, repeats allowed. Final CSV is one method, `method,user_id,rank,ISIN`, 5,000 rows with ten distinct eligible ISIN strings/user. Primary nDCG retains all users, empty truth zero. Reranking-only comparisons match candidates and initial order. A 50-candidate pool, particular model/parser or fallback is not universally mandated.
+
+**Completed:** all four CPU baseline metrics and population fields exactly match both full-precision reference files; all official evaluator checks passed. Reuse the [baseline report](final-cpu-baseline-reproduction-2026-11-28.md), not a rerun. The [checklist](final-package-compatibility-checklist-2026-11-28.md) records verified data/protocol/users hashes. These results neither select a final method nor authorize inference.
+
+## A. Supplied Ranker — existing behaviour
+
+Sources: supplied `far_trans_llm_baselines/{ranker,data_adapter,runtime}.py`. The package is not modified or added by this PR.
+
+| Area | Existing behaviour |
+| --- | --- |
+| Inputs/candidate order | Dataset/users through supplied adapter; instructor CBF Top50 by default, at least ten accepted. Optional shuffle changes presentation only; original candidate order remains the fallback/control order. Explicit Final users/cutoff/horizon replace June/100-user/30-day defaults. |
+| Information | Original ISINs, as-of asset metadata/profile, retained Buy counts, last 15 chronological Buy events by default and most recent Buy. Same-day ties by ISIN. This is richer information than the team numerical-feature prompt. |
+| Configuration | Model argument required; revision or local inventory must be recorded. Transformers/PyTorch, local files by default, greedy/thinking disabled, CPU float32 or CUDA bfloat16, 8192 total-token ceiling and 512 requested output tokens. The package example model is not mandatory or selected here. |
+| Parsing/repair/retry | Whole JSON parse after outer whitespace; on syntax failure, fenced or first-bracket/last-bracket extraction; then ten unique candidate strings. Extraction sets `parse_repaired`. Valid JSON with wrong shape is rejected without extraction. No generation retry in the loop. |
+| Failure/fallback | Default `error` aborts; explicit `fallback` uses original candidate first ten, not prompt shuffle order or deterministic Control. Native `raw_invalid_count` is post-extraction failures/handled errors, not strict raw-JSON invalidity. |
+| Outputs | Native run manifest, generation/cache log, append-only response history, completed-pass response log, multi-method predictions, metrics and per-user results. Keep native artifacts private and immutable; later extract one selected method for a submission-shaped file. |
+
+**Boundary/pending decision:** stock `data_adapter.load` constructs truth even for `--prepare-only`; stock saving scores it. Choose, under separately confirmed scope, either the stock comparator route or a reviewed historical-only external adapter that calls unchanged Ranker functions and demonstrates candidate/prompt/policy fidelity. No adapter implementation or execution is approved by this document.
+
+## B. Team feature-only path — existing behaviour and gaps
+
+Reviewed working-tree `hw2/inference/{cohort_runner,cohort_worker,cohort_journal,output_validation}.py` and `frozen_phase1b.json`; retrieved `hw3/inference/paired_runner.py`, `attempt_journal.py` and `hw3/id_swap/prompt_adapter.py` at `8658e30e887c25e2a33ad3a989cf468988de4f0b`.
+
+| Area | Existing behaviour |
+| --- | --- |
+| Inputs/order | HW2 pinned protocol/contexts, manifest, prompt source and Control predictions; exactly 50 unchanged ordered candidates. HW3 pinned inputs/settings-preimage/provenance with paired A0/A1 aliases; numerical rows/candidate positions unchanged. |
+| Information | Only identifiers and `prior_asset_buys`, `category_affinity`, `normalized_popularity`, plus static instructions. Counts uncapped, ratios quantized once to six decimals. Routing user/protocol/fallback do not enter the prompt. |
+| Configuration | Historical local MLX Qwen2.5-7B-Instruct-4bit revision `c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed`, pinned inventory/template/runtime, greedy seed 0, 512 output tokens/8192 total budget, no candidate truncation and fresh per-attempt prompt cache. This is not a Final CUDA/model selection. |
+| Parsing/repair/retry | Strict whole-value JSON array of ten distinct presented strings; no output extraction/repair. Static clarification is prompt text, not a retry. One durable reservation/user (HW2) or user/arm (HW3); uncertain completion sealed failed, not redrawn. Failure can stop further dispatch until explicit resume. |
+| Completion/fallback | HW2 additionally requires native stop and EOS; complete JSON at token limit falls back. HW3 permits complete strictly valid truncated JSON; explicit operational errors always fall back. Both use original-asset deterministic Control Top10; inverse-map only valid alias results, never fallback. |
+| Outputs | Native run/bundle seals, raw spool, journal/events and worker sessions. HW2 final `responses.jsonl` contains ranked IDs, **not raw responses**. HW3 has separate native and normalized attempt exports. Prediction CSV conversion is a distinct step. |
+
+**Recommendation:** reuse serialization, parsing and journaling through a versioned Final adapter; preserve historical contracts and avoid adding paired arms merely to satisfy old schemas. HW2 is June/100-user/Mac-bound; HW3 is paired/runtime-bound. Neither is a drop-in single-method Final GPU runner. **Pending:** backend/model, IDs/aliases, completion policy, parser/repair/retry and fallback for the proposed Final path.
+
+## Minimal proposed handoff
+
+Use separately confirmed private storage, with fresh ignored/untracked destinations. Native formats are preferred; add small sidecars only for missing evidence. Names below describe interfaces, not files included in this PR.
+
+### Yuqi → Chen
+
+- Official protocol/users byte pins and separately sealed eligible universe; four verified raw data hashes. Never substitute a starter semantic protocol hash for an official file hash.
+- Existing manifest layout: user routing ID, ordered candidate IDs, aligned three-feature rows; preserve arithmetic, order and quantization. For the supplied comparator, add historical prompt inputs/events or sealed prepared prompt text with provenance. Baseline contexts alone lack chronological event dates.
+- Declared matched control/fallback lists in original asset space: candidate-first-ten and deterministic Control are distinct. No June/April ranking substitution. If aliases are confirmed, include a sealed bijection.
+- `provenance.json`/native protocol and `SHA256SUMS`: source revision plus dirty patch/source hashes, preparation command/environment, candidate/count/order/ties, feature/template/ID policy, ordered user/candidate/feature digests and actual file inventory. Communicate inventory checksum independently. Send no outcome-bearing metrics or label/per-user evaluation files to inference.
+
+Preserve existing hash recipes; for genuinely new JSON only, jointly agree UTF-8/no BOM, sorted keys, compact separators, finite values and one LF. Receiver verifies bytes and ordered payloads; never recompute/round features. Existing 50-row loaders remain 50-row contracts, not a candidate choice made here.
+
+### Chen → Yuqi
+
+- Single-method prediction interface: official header, complete 500-user coverage, ten ranks/distinct eligible original ISINs per user, and frozen-pool membership for reranking. Bind to inputs/configuration.
+- Unmodified native artifacts for each path and explicit source-to-normalized projection if needed. Preserve all attempts/partials; distinguish append-only history from completed-pass records. Do not treat HW2 ranked-ID responses as raw-text evidence.
+- Actual run manifest/configuration: input/source pins, command/Python/packages, resolved model/tokenizer revision or inventory, system/chat-template/rendered-input pins, GPU/backend/driver, precision/quantization, budgets/decoding/seeds/batching/cache, parser/repair/retry/completion/fallback policy. Distinguish requested settings from observations.
+- Attempt/evaluation-event interface: user/method/attempt identity, raw text reference/hash or explicit absence, native status/error/finish/EOS where observed, strict raw validity, parser acceptance/repair, retry/selection record, fallback reason/source and final original-asset ranking. Partial runs stay partial; no best-attempt selection based on official scores.
+- Timing/accounting: UTC boundaries and monotonic end-to-end duration; preparation/load/tokenization/generation/validation/output components where measured, cache-hit/miss handling, hardware and separate training/evaluation. Report call/user denominators and potentially overlapping unavailable/invalid/repaired/retried/operational-error/fallback counts. Inventory returned artifacts and deliver its checksum separately.
+
+**Evidence limitation:** supplied runtime records tokens and CUDA-synchronized generation time, but not native finish/EOS, rendered-chat digest, full GPU/driver inventory, load/end-to-end timers. Missing fields remain null/not recorded; a complete array does not prove EOS. Cached generation seconds are prior cost, not current lookup latency. Add non-behaviour-changing sidecars if agreed; do not edit the package or invent evidence. Historical MLX receipts do not prove Final GPU execution.
+
+**Later independent acceptance:** verify byte/source/configuration bindings, exact ordered payloads, coverage/ranks/eligibility, raw parser outcome, repair/retry/fallback consistency and timing/accounting. No new label access or scoring is requested here. Existing baseline evidence is reused.
+
+## Schematic illustration — field descriptions only
+
+An invented routing label such as `TOY_USER` and an invented asset label such as `TOY_ASSET` may be used when discussing schema fields. An input record consists of a routing ID, ordered identifiers and aligned feature rows. A return record binds that input to an attempt identity, observed status, parser outcome and declared fallback source, with separate configuration/timing references. This PR contains no sample prediction rows, response text, real identifiers or actual input bundle. A reduced schematic is not an executable fixture for the existing 50-row loaders.
+
+## Chen's confirmation requested
+
+1. **Candidate/information scope:** generator/count/order, information in each path, matched control and original-ID/alias policy. Same pool alone does not establish same-information comparison.
+2. **Configuration/policy:** comparator route/fidelity, model/backend/revisions, Final adapter and team completion/parser/repair/retry/fallback behaviour; distinguish historical HW2/HW3 completion rules.
+3. **Evidence and schedule:** native formats plus missing sidecars, private storage and timing/cache boundaries. Provide explicit **input acceptance** and **complete results/evidence delivery** date/time/time zone, leaving independent validation time before **1 December, 18:00 MSK**.
+
+This Draft PR requests **interface agreement**, not experiment execution, scientific-extension approval or final-method selection. No pending configuration is selected on Chen's behalf.
