@@ -1,0 +1,68 @@
+# Final synthetic integration (proposed-v1)
+
+Synthetic-only integration for the December 1 pre-defense. No official Final scoring,
+real users, labels, April300 artifacts, downloads or dataset readers are involved.
+Run from the repository root. No dependency installation is required.
+
+```sh
+PY=/Users/chenfengru/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python
+$PY -m unittest discover -s final/inference/tests -v
+$PY -m final.inference.smoke --backend fixture --diagnostic
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $PY -m final.inference.smoke --backend mlx
+# Optional two-generation display-order diagnostic:
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $PY -m final.inference.smoke --backend mlx --diagnostic
+```
+
+Each run creates a unique ignored `final/inference/outputs/<run>/` containing
+`receipt.json` and `synthetic_predictions_0.csv` (also `_1.csv` for diagnostics).
+CSV header is exactly `method,user_id,rank,ISIN`, with ranks 1–10. SYN identifiers
+are deliberately not real ISINs: this verifies serialization syntax only. Fixture
+runs are labeled `synthetic_fixture`; model runs use `synthetic_qwen3_mlx`.
+
+The proposed Request contains a synthetic user ID, ordered candidate identifiers,
+aligned pre-cutoff feature rows, cutoff and an explicitly supplied full frozen
+fallback permutation. This is not Yuqi's official interface. The toy schema permits
+only candidate_id, as_of (ISO date), affinity and popularity. Features are invented.
+The fallback is not exposed in the prompt. Invalid contracts fail before generation.
+
+HW2's unchanged strict parser and format clarification are reused. Exactly ten
+unique supplied strings and EOS completion are required. No fences, extraction,
+repair, retries or copied objects are accepted. Invalid/incomplete generations use
+the first ten entries of the frozen fallback and record the reason. Model startup
+or generation exceptions fail the run with an error receipt; they do not masquerade
+as successful predictions.
+
+The isolated lazy MLX adapter follows HW2/HW3 greedy generation, seed and fresh cache
+patterns. Their frozen workers enforce historical protocols and are not repurposed.
+The local Qwen3 snapshot is loaded with remote code disabled and offline flags;
+its chat template is rendered with enable_thinking=False. The receipt records local
+snapshot path/revision, template/config hashes, source hashes, Python/packages,
+generation settings, git commit/dirty status, input/config/prompt fingerprints,
+raw output, validity, fallback, EOS status and runtime. Weights are not hashed;
+revision provenance assumes the local snapshot has not been tampered with.
+
+The controlled diagnostic shuffles display rows with seed 17 while retaining
+identifier-feature bindings, user, instructions and frozen fallback. It reports
+Top10 overlap and exact-order equality, including validity/fallback for each arm.
+One permutation cannot establish feature use or robustness. Fixture diagnostics
+exercise plumbing only. No relevance metrics or quality claims are produced.
+
+Limitations: no watchdog/process isolation, full-cohort runner, retry/resume,
+quantization, official validation or hardware-independent determinism guarantee.
+The smoke is bounded by 512 generated tokens, not a wall-clock deadline. Pre-cutoff
+metadata is checked, but data lineage cannot be proved by a timestamp assertion.
+
+Required next integration step: Yuqi must supply and confirm the official Final
+protocol, permissible pre-cutoff data sources, candidate and user identifier schema,
+feature definitions and cutoff semantics, frozen fallback order, and output method
+name/validation requirements. Review a sanitized contract fixture and mapping before
+adding any real-data adapter. Keep this runner synthetic-only until then.
+
+Verified locally on November 28, 2026: Python 3.10.11, MLX 0.32.4,
+MLX-LM 0.31.3, Transformers 5.20.2, macOS arm64. Seven unit tests passed;
+the fixture permutation diagnostic completed. One successful offline Qwen3-4B
+smoke returned ten distinct supplied IDs, EOS stop, raw-valid=true and
+fallback=false (load 3.19 s; generation 4.49 s). The initial attempt failed because
+this installed MLX-LM accepts trust_remote_code through tokenizer_config, not as
+a top-level load argument; the adapter was corrected and its error receipt retained.
+These results establish synthetic integration only, not recommendation quality.
