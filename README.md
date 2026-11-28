@@ -24,13 +24,7 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 
 **Why revise the title?** Session 3 extended the original matched LLM-versus-Control comparison with identifier-binding sensitivity, retrieval coverage, oracle diagnostics, feature ablations and constrained hybrids. The updated title reflects both accuracy and robustness without claiming that a new method has improved performance. The frozen Session 3 evidence and original research question remain intact.
 
-| Proposed next work | Proposed lead | Status |
-| --- | --- | --- |
-| Candidate generation improvement and independent evaluation | Xia Yuqi | Proposed; confirm ownership and matched-size retrieval comparisons |
-| Joint recency–frequency ranking | Chen Fengru | Recency and frequency already tested separately; joint rule to be checked and validated |
-| LLM repeatability and additional ID permutations | Chen Fengru | A0/A1 diagnostic completed; additional runs not yet approved |
-| Selective LLM intervention | Chen Fengru | Protected-prefix hybrids already explored; agreement gate synthetic-only; further work conditional |
-| New data protocol, integration and final evaluation | Both | Pending instructor feedback and explicit team agreement |
+**Canonical hardware-aware ownership:** [merged Final team workflow](docs/final-team-workflow-proposal-2026-11-27.md) ([PR #33](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/33)). Yuqi leads protocol/data/evaluator audit, baselines, candidate/feature preparation, reranking interfaces, matched comparisons and independent saved-prediction evaluation; Chen leads LLM model environment and GPU-dependent inference plus April300 robustness/failure analysis. Experimental design, final selection, paper, defense and submission are shared. The V2–V4 scientific extensions remain unapproved.
 
 **Execution gate (NO-GO):** This is a discussion draft, not an approved experiment plan. Receive the instructor's feedback, revise the proposal accordingly, confirm responsibilities with both team members, and freeze the authorized development/validation protocol **before implementing or running any new extension experiment**. Until then, finish Session 3 submission using existing evidence. Do not tune on official final outcomes or reuse observed April300 as independent validation.
 
