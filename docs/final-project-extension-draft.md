@@ -1,7 +1,7 @@
 # Final Project — proposed title and extension plan
 
 **Date:** 25 November 2026  
-**Status: INITIAL DRAFT — PENDING INSTRUCTOR FEEDBACK AND TEAM CONFIRMATION — NO-GO for new experiments.**  
+**Status: SCIENTIFIC EXTENSION DRAFT — PENDING INSTRUCTOR FEEDBACK, DEVELOPMENT-SPLIT AUDIT AND EXECUTION AUTHORIZATION — NO-GO for new experiments.** Team workstream/hardware division is separately recorded in the [merged Final workflow](final-team-workflow-proposal-2026-11-27.md); this document's research stages are not yet authorized.  
 **Proposed by:** Chen Fengru (AI-assisted drafting). The revised title, responsibilities and experimental design are proposals, not a confirmed team decision or instructor approval.
 
 ## 1. Proposed title and motivation
@@ -28,17 +28,11 @@ Supporting questions:
 
 Mean purchase nDCG@10 on all evaluated users remains the course outcome, with the nonempty-truth mean and count reported separately. The original Session 3 primary diagnostic (paired raw invalidity, exact McNemar) and all original experimental endpoints remain unchanged. New endpoints and comparisons must be agreed before any extension execution.
 
-## 3. Proposed responsibilities (not yet agreed)
+## 3. Research workstreams (hardware-aware team ownership agreed in PR #33; extensions still pending authorization)
 
-| Workstream | Proposed lead | Existing work to reuse | Proposed next step |
-| --- | --- | --- | --- |
-| Retrieval and independent evaluation | Xia Yuqi | Candidate coverage, oracle, evaluator and historical-input audits | Design a pre-cutoff candidate generator using recent/frequent purchases and popularity fill; compare against original Top50 at matched size before considering other sizes. Report macro/micro recall, constrained oracle, matched-ranker scores and timing. |
-| Classical ranking | Chen Fengru | Latest Buy / Latest Buy or Sell references; Buy Count Only, popularity and category-affinity ablations | Check whether a joint recency–frequency implementation already exists locally; if not, propose a small deterministic fusion with explicit tie rules and missing-history handling. Compare with Latest Buy, Buy Count Only and the original Control using the same candidate pool. |
-| LLM robustness | Chen Fengru | Frozen A0/A1 ID-swap run; strict parser, fallback, sealed journal and ranking-sensitivity metrics | Check existing local repeatability evidence first; if absent, propose a small predeclared repeated-A0 and additional-permutation experiment using the same inputs and settings to distinguish repeat-run variability from ID sensitivity. |
-| Constrained / selective LLM reranking | Chen Fengru | Two protected-prefix hybrid families already evaluated locally; agreement gate implemented and synthetic-tested only | Decide whether further intervention testing is justified by independent development evidence. Reuse existing implementations; do not repeat the historical hybrid grid merely to find a better result. |
-| Protocol and final integration | Both | Existing FAR-Trans interfaces, pinned revisions and evaluator | Agree the data split, feature and candidate contract, timing boundaries, comparisons, evaluation and selection criteria. Independently review the resulting evidence and prepare the final paper and presentation. |
+See the [canonical merged Final team workflow](final-team-workflow-proposal-2026-11-27.md) for the agreed split and handoff protocol. Yuqi leads official protocol/data/evaluator audit, baselines, candidate/feature preparation, reranking interfaces, matched-comparison setup and independent evaluation. Chen leads model environment and GPU inference execution (only when separately authorized), April300/ID-swap synthesis and model failure analysis. Both co-own experiment design, ablations, final model selection, paper, defense and submission.
 
-No assignment of responsibility in this document implies that Yuqi has accepted the proposed changes. The original agreed ownership record remains intact.
+The proposed V2–V4 scientific extension stages below remain contingent on the execution gates. Agreement on engineering responsibilities is **not** approval to implement or run these scientific extensions.
 
 ## 4. Proposed staged experiment plan
 
@@ -61,7 +55,7 @@ The repeatability experiment is a supporting diagnostic, not a new official benc
 
 1. Receive the instructor's feedback on Session 3 and the proposed final-project title, scope and extension.
 2. Revise this draft in response to that feedback. Resolve any course constraints, including whether a purely conventional final submission is permitted if LLM reranking adds no value.
-3. Obtain both team members' explicit agreement on the revised responsibilities, comparisons and priorities; document the decision.
+3. Use the team-agreed hardware-aware responsibilities in the merged Final workflow; separately agree on the research comparisons and priorities before execution.
 4. Audit previous exposure to March, April, HW2 June and other historical data. Define authorized development and independent validation scopes, point-in-time features, fixed cohorts, selection rules and metrics before observing new outcomes. April300 has already informed these hypotheses and is not a fresh independent validation set. Preserve the official final evaluation for its announced use; no tuning on final outcomes.
 5. Freeze the revised protocol and obtain the applicable explicit data-access/execution authorization. Repository access, source merge, draft feedback or previous local historical authorization alone do not grant new execution or sharing rights.
 
