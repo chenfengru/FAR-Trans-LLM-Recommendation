@@ -58,6 +58,12 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(before, list(self.request.feature_rows))
         self.assertNotIn("fallback", prompt)
 
+    def test_cutoff_is_strict(self):
+        rows = [dict(row) for row in self.request.feature_rows]
+        rows[0]['as_of'] = self.request.cutoff
+        with self.assertRaisesRegex(ValueError, 'pre-cutoff'):
+            replace(self.request, feature_rows=tuple(rows)).validate()
+
     def test_csv(self):
         rows = list(csv.reader(io.StringIO(submission_csv(
             self.request.user_id, self.ranking, self.request.candidate_ids))))
