@@ -112,3 +112,22 @@ checks). Retained fake-worker evidence confirmed timeout -> terminate -> kill ->
 exit -9 with fallback disabled, and partial-stream error -> confirmed exit with
 partial text retained and fallback disabled. Both failed attempts produced receipts
 and no prediction CSV.
+
+
+## Startup boundary and local re-verification (29 November 2026)
+
+The follow-up patch enforces `as_of < cutoff` in the synthetic contract and records
+SHA-256 of **raw source bytes**, not JSON-fingerprinted decoded source text.
+During `multiprocessing` spawn startup, the main thread uses a POSIX `SIGALRM`
+wall-clock deadline. An interrupted startup without a published PID is treated
+as **termination-unconfirmed**, poisoning the executor; no replacement worker
+is launched. This is intentionally conservative: Python signal handlers cannot
+recover from every possible uninterruptible native/OS operation. The startup
+guard requires the main thread, POSIX `setitimer`, and no pre-existing active
+`ITIMER_REAL` alarm; otherwise execution fails closed. It does not claim an
+unconditionally hard real-time guarantee.
+
+New regression tests cover equality at the cutoff, byte-accurate source hashes,
+and startup deadline interruption/poisoning. **These follow-up changes were
+published to the Draft PR without executing tests on the author's macOS system**;
+re-run the complete offline suite and one synthetic MLX smoke before accepting.
