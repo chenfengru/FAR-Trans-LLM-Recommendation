@@ -57,6 +57,28 @@ class ReliabilityTests(unittest.TestCase):
             pass
         return output, json.loads((output / 'receipt.json').read_text())
 
+    def test_startup_deadline_interrupt_and_poison(self):
+        import threading
+        from final.inference.executor import start_with_deadline
+        class BlockingStart:
+            pid = None
+            def start(self):
+                time.sleep(.3)
+        if threading.current_thread() is not threading.main_thread():
+            self.skipTest('SIGALRM only supported from main thread')
+        began = time.monotonic()
+        with self.assertRaisesRegex(TimeoutError, 'worker_start_deadline'):
+            start_with_deadline(BlockingStart(), began + .03)
+        self.assertLess(time.monotonic() - began, .25)
+        process = SimpleNamespace(start=lambda: time.sleep(.3), pid=None)
+        executor = Executor(SimpleNamespace(Process=lambda **kwargs: process))
+        with tempfile.TemporaryDirectory() as directory:
+            result = executor.run(Path(directory)/'state', 'id', 'snapshot', 'prompt', .03)
+        self.assertEqual(result['status'], 'error')
+        self.assertEqual(result['failure_reason'], 'worker_termination_unconfirmed')
+        self.assertFalse(result['termination_confirmed'])
+        self.assertTrue(executor.blocked)
+
     def test_model_loading_failure_receipt(self):
         output, receipt = self.execute('load_error')
         attempt = receipt['attempts'][0]
@@ -106,6 +128,15 @@ class ReliabilityTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 _, receipt = self.execute(mode)
                 self.assertEqual(receipt['attempts'][0]['failure_reason'], reason)
+
+    def test_source_hash_uses_raw_bytes(self):
+        import hashlib
+        from final.inference.smoke import discover
+        root = Path(__file__).resolve().parents[3]
+        found = discover(root, 'fixture')['source_sha256']
+        source = root / 'final/inference/core.py'
+        self.assertEqual(found['final/inference/core.py'],
+                         hashlib.sha256(source.read_bytes()).hexdigest())
 
     def test_discovery_failure_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
