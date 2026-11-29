@@ -4,6 +4,8 @@ import json
 import math
 import multiprocessing
 import os
+import signal
+import threading
 from pathlib import Path
 import time
 
@@ -21,6 +23,35 @@ def atomic_json(path, value):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(temporary, path)
+
+
+def start_with_deadline(process, deadline):
+    """Bound Python's spawn startup on the main thread (macOS/POSIX).
+
+    An interrupted start with no PID is ambiguous: the caller must poison the
+    executor rather than assume that no child was created. This does not
+    promise recovery from an uninterruptible native kernel operation.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        raise RuntimeError('spawn_start_requires_main_thread')
+    if not hasattr(signal, 'setitimer'):
+        raise RuntimeError('spawn_start_deadline_unsupported')
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError('worker_start_deadline')
+    old_timer = signal.getitimer(signal.ITIMER_REAL)
+    if old_timer[0] > 0 or old_timer[1] > 0:
+        raise RuntimeError('active_sigalrm_timer_conflict')
+    old_handler = signal.getsignal(signal.SIGALRM)
+    def alarm_handler(_signum, _frame):
+        raise TimeoutError('worker_start_deadline')
+    signal.signal(signal.SIGALRM, alarm_handler)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, remaining)
+        process.start()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old_handler)
 
 
 def model_worker(state_path, identity, snapshot, prompt):
@@ -56,20 +87,27 @@ class Executor:
             args=(str(state_path), identity, snapshot, prompt))
         status, reason, escalation = 'error', None, []
         started = False
+        uncertain_start = False
+        deadline = began + timeout
         try:
-            process.start()
+            start_with_deadline(process, deadline)
             started = True
-            remaining = max(0, timeout - (time.monotonic() - began))
+            remaining = max(0, deadline - time.monotonic())
             process.join(remaining)
-            if process.is_alive():
+            if process.is_alive() or time.monotonic() > deadline:
                 status, reason = 'timeout', 'hard_wall_clock_deadline'
             elif process.exitcode != 0:
                 reason = 'abnormal_worker_exit'
             else:
                 status = 'exited'
+        except TimeoutError as exc:
+            status, reason = 'timeout', str(exc)
+            started = started or process.pid is not None
+            # A startup interrupted before PID publication may still have
+            # created a child. Do not mark termination as confirmed.
+            uncertain_start = not started
         except BaseException as exc:
             reason = 'worker_start_or_supervision_error: ' + type(exc).__name__ + ': ' + str(exc)
-            # start() can fail after allocating a child.
             started = started or process.pid is not None
         finally:
             for action in ('terminate', 'kill'):
@@ -81,7 +119,7 @@ class Executor:
                     process.join(2)
                 except Exception as exc:
                     escalation.append(action + '_error: ' + type(exc).__name__ + ': ' + str(exc))
-            confirmed = not started or not process.is_alive()
+            confirmed = (not started or not process.is_alive()) and not uncertain_start
             self.blocked = not confirmed
         state = {}
         if confirmed and Path(state_path).exists():
