@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import asdict, replace
 import importlib.metadata
+import hashlib
 import json
 from pathlib import Path
 import platform
@@ -39,7 +40,7 @@ def discover(root, backend):
                                           text=True, timeout=5).strip(),
         git_status=subprocess.check_output(["git", "status", "--porcelain"], cwd=root,
                                           text=True, timeout=5),
-        source_sha256={str(p.relative_to(root)): fingerprint(p.read_text()) for p in
+        source_sha256={str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in
                       list(Path(__file__).parent.glob("*.py")) +
                       [root / "hw2/inference/output_validation.py",
                        root / "hw2/inference/format_recovery.py"]})
