@@ -5,10 +5,10 @@ real users, labels, April300 artifacts, downloads or dataset readers are involve
 Run from the repository root. No dependency installation is required.
 
 ```sh
-PY=/Users/chenfengru/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python
+PY="$MLX_PYTHON"  # Set MLX_PYTHON locally to the existing MLX environment interpreter
 $PY -m unittest discover -s final/inference/tests -v
 $PY -m final.inference.smoke --backend fixture --diagnostic
-HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $PY -m final.inference.smoke --backend mlx
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $PY -m final.inference.smoke --backend mlx --timeout-seconds 180
 # Optional two-generation display-order diagnostic:
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $PY -m final.inference.smoke --backend mlx --diagnostic
 ```
@@ -33,12 +33,19 @@ or generation exceptions fail the run with an error receipt; they do not masquer
 as successful predictions.
 
 The isolated lazy MLX adapter follows HW2/HW3 greedy generation, seed and fresh cache
-patterns. Their frozen workers enforce historical protocols and are not repurposed.
+patterns. Each attempt uses a fresh macOS-compatible spawned process; the parent
+never imports MLX. The configurable hard deadline covers child startup, model loading
+and generation. On expiry the parent terminates, waits up to two seconds, then kills
+and waits up to two more seconds. Cleanup grace is additional to the deadline.
+Only a confirmed child exit allows reading its atomic evidence snapshot. An
+unconfirmed termination poisons the executor and stops the run; no retries occur. Their frozen workers enforce historical protocols and are not repurposed.
 The local Qwen3 snapshot is loaded with remote code disabled and offline flags;
 its chat template is rendered with enable_thinking=False. The receipt records local
 snapshot path/revision, template/config hashes, source hashes, Python/packages,
 generation settings, git commit/dirty status, input/config/prompt fingerprints,
-raw output, validity, fallback, EOS status and runtime. Weights are not hashed;
+raw output, validity, fallback, EOS status and runtime. Requested and resolved model
+paths are included in configuration identity. Tokenizer identity and EOS IDs are
+recorded when loading succeeds. Source hashes include the reused HW2 helpers. Weights are not hashed;
 revision provenance assumes the local snapshot has not been tampered with.
 
 The controlled diagnostic shuffles display rows with seed 17 while retaining
@@ -47,9 +54,11 @@ Top10 overlap and exact-order equality, including validity/fallback for each arm
 One permutation cannot establish feature use or robustness. Fixture diagnostics
 exercise plumbing only. No relevance metrics or quality claims are produced.
 
-Limitations: no watchdog/process isolation, full-cohort runner, retry/resume,
-quantization, official validation or hardware-independent determinism guarantee.
-The smoke is bounded by 512 generated tokens, not a wall-clock deadline. Pre-cutoff
+Limitations: no full-cohort runner, retry/resume, quantization, official validation
+or hardware-independent determinism guarantee. The worker snapshots cumulative
+partial text after each yielded event; a forced kill can lose the current event.
+Atomic receipts use flush/fsync and replacement, but cannot guarantee persistence
+on disk failure, host power loss or a parent SIGKILL. Pre-cutoff
 metadata is checked, but data lineage cannot be proved by a timestamp assertion.
 
 Required next integration step: Yuqi must supply and confirm the official Final
@@ -66,3 +75,40 @@ fallback=false (load 3.19 s; generation 4.49 s). The initial attempt failed beca
 this installed MLX-LM accepts trust_remote_code through tokenizer_config, not as
 a top-level load argument; the adapter was corrected and its error receipt retained.
 These results establish synthetic integration only, not recommendation quality.
+
+
+Reliability receipts are created before Git/package discovery and updated atomically.
+Each attempt is identified and persisted before spawn, including input/prompt/config
+fingerprints, requested/resolved snapshot, start time, null unavailable generation
+metadata and explicit fallback flags. Inputs are fingerprinted rather than copied
+into the receipt. Worker snapshots preserve partial text and last observed EOS/finish
+metadata. Loading, streaming, timeout, abnormal exit and missing-final-response
+failures stop execution without CSV or fallback for the failed attempt. Completed
+invalid/incomplete outputs retain the existing frozen-fallback policy. In a diagnostic
+run, an earlier successful arm's CSV may remain when the second arm fails; the run
+receipt remains authoritative. Discovery failures produce an error receipt; initial
+storage failure raises immediately because no receipt can be guaranteed.
+
+All receipts and worker snapshots are local ignored artifacts and may contain raw
+text, local paths and environment details. Never upload them unredacted to a PR.
+Only sanitized summaries belong in GitHub. Snapshot directory names are local
+identity assertions; config/template hashes do not verify all weights or tokenizer
+bytes. Generation latency includes per-event evidence writes; total elapsed time
+also includes load and process lifecycle overhead.
+
+Offline reliability tests use fake spawned workers and mocked MLX modules: startup,
+load, partial stream, abnormal/empty exit, discovery, timeout with SIGTERM ignored
+and confirmed SIGKILL, poisoned-executor refusal, fallback policy, snapshot binding,
+chat-template/non-thinking/EOS and cleanup-error preservation. No real-data adapter
+or new ranking behavior is introduced.
+
+
+Verified November 29, 2026: the isolated offline Qwen3 smoke completed with EOS,
+strict raw validity, no fallback and confirmed child exit code 0. Observed load
+latency was 3.28 s, generation 4.42 s, and attempt lifecycle 8.96 s. Local receipt
+contains full provenance; these timings are one synthetic run, not a benchmark.
+The final offline suite passed 19 tests (the original seven plus twelve reliability
+checks). Retained fake-worker evidence confirmed timeout -> terminate -> kill ->
+exit -9 with fallback disabled, and partial-stream error -> confirmed exit with
+partial text retained and fallback disabled. Both failed attempts produced receipts
+and no prediction CSV.

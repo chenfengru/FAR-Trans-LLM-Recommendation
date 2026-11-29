@@ -10,7 +10,8 @@ import subprocess
 import time
 
 from .core import Request, build_prompt, fingerprint, select, submission_csv
-from .model import Model, SETTINGS
+from .model import SETTINGS
+from .executor import Executor, atomic_json, utc_now
 
 DEFAULT_SNAPSHOT = "~/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
 
@@ -29,59 +30,111 @@ def permute(request, seed=17):
                    feature_rows=tuple(request.feature_rows[i] for i in indices)).validate()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default=DEFAULT_SNAPSHOT)
-    parser.add_argument("--backend", choices=("fixture", "mlx"), default="fixture")
-    parser.add_argument("--diagnostic", action="store_true")
-    args = parser.parse_args()
+def discover(root, backend):
+    return dict(python=platform.python_version(), platform=platform.platform(),
+        packages={p: importlib.metadata.version(p) for p in
+                  ("mlx", "mlx-lm", "transformers", "tokenizers", "numpy")}
+                 if backend == "mlx" else {},
+        git_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
+                                          text=True, timeout=5).strip(),
+        git_status=subprocess.check_output(["git", "status", "--porcelain"], cwd=root,
+                                          text=True, timeout=5),
+        source_sha256={str(p.relative_to(root)): fingerprint(p.read_text()) for p in
+                      list(Path(__file__).parent.glob("*.py")) +
+                      [root / "hw2/inference/output_validation.py",
+                       root / "hw2/inference/format_recovery.py"]})
+
+
+def run(output, backend="fixture", snapshot=DEFAULT_SNAPSHOT, timeout=180,
+        diagnostic=False, executor=None, worker=None, discovery=discover):
+    """Persist identity before discovery/spawn; operational failures never select fallback."""
     root = Path(__file__).resolve().parents[2]
-    output = root / "final/inference/outputs" / (str(time.time_ns()) + "-" + args.backend)
+    output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    config = dict(backend=args.backend, settings=SETTINGS, diagnostic=args.diagnostic,
-                  permutation_seed=17, synthetic_only=True, contract="proposed-v1")
-    receipt = dict(config=config, config_sha256=fingerprint(config),
-        python=platform.python_version(), platform=platform.platform(),
-        packages={p: importlib.metadata.version(p) for p in ("mlx", "mlx-lm", "transformers")}
-                 if args.backend == "mlx" else {},
-        git_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
-        git_status=subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True),
-        source_sha256={p.name: fingerprint(p.read_text()) for p in Path(__file__).parent.glob("*.py")},
-        attempts=[])
-    began = time.perf_counter()
+    receipt_path = output / "receipt.json"
+    receipt = dict(run_id=output.name, started_at=utc_now(), status="initializing",
+                   requested_snapshot=snapshot, attempts=[])
+    atomic_json(receipt_path, receipt)
+    began = time.monotonic()
+    executor = executor or Executor()
     try:
-        model = Model(args.model) if args.backend == "mlx" else None
-        receipt["model"] = model.provenance if model else {"backend": "fixture", "model_loaded": False}
+        resolved = str(Path(snapshot).expanduser().resolve())
+        config = dict(backend=backend, settings=dict(SETTINGS), diagnostic=diagnostic,
+                      timeout_seconds=timeout, permutation_seed=17, synthetic_only=True,
+                      contract="proposed-v1", requested_snapshot=snapshot,
+                      resolved_snapshot=resolved)
+        receipt.update(config=config, config_sha256=fingerprint(config))
+        atomic_json(receipt_path, receipt)
+        receipt.update(discovery(root, backend))
         requests = [fixture()]
-        if args.diagnostic:
+        if diagnostic:
             requests.append(permute(requests[0]))
         for index, request in enumerate(requests):
             prompt = build_prompt(request)
-            result = model.generate(prompt) if model else dict(
-                raw=json.dumps(list(request.candidate_ids[:10])), complete=True,
-                runtime_seconds=0, finish_reason="fixture")
-            ranking, valid, reason = select(request, result["raw"], result["complete"])
-            record = dict(input=asdict(request), input_sha256=fingerprint(asdict(request)),
-                          prompt_sha256=fingerprint(prompt), **result, ranking=ranking,
-                          raw_output_valid=valid, fallback_used=not valid, invalid_reason=reason,
-                          repaired=False)
+            record = dict(attempt_id=f"{output.name}:{index}", started_at=utc_now(),
+                input_sha256=fingerprint(asdict(request)), prompt_sha256=fingerprint(prompt),
+                config_sha256=receipt["config_sha256"], requested_snapshot=snapshot,
+                resolved_snapshot=resolved, raw="", complete=None, finish_reason=None,
+                eos_observed=None, generated_tokens=None, runtime_seconds=None,
+                elapsed_seconds=None, raw_output_valid=None,
+                fallback_attempted=False, fallback_used=False, failure_reason=None,
+                repaired=False, status="starting")
             receipt["attempts"].append(record)
-            method = "synthetic_qwen3_mlx" if model else "synthetic_fixture"
+            atomic_json(receipt_path, receipt)
+            if backend == "mlx":
+                kwargs = dict(worker=worker) if worker is not None else {}
+                attempt_began = time.monotonic()
+                try:
+                    outcome = executor.run(output / f"worker_{index}.json", record["attempt_id"],
+                                           resolved, prompt, timeout, **kwargs)
+                except BaseException as exc:
+                    record.update(status="error", elapsed_seconds=time.monotonic()-attempt_began,
+                                  failure_reason=type(exc).__name__ + ": " + str(exc))
+                    raise
+                record.update(outcome["state"])
+                record.update({k: v for k, v in outcome.items() if k != "state"})
+                atomic_json(receipt_path, receipt)
+                if outcome["status"] != "completed":
+                    raise RuntimeError(outcome["failure_reason"])
+            else:
+                record.update(raw=json.dumps(list(request.candidate_ids[:10])), complete=True,
+                              runtime_seconds=0, elapsed_seconds=0, finish_reason="fixture",
+                              status="completed", termination_confirmed=True)
+            ranking, valid, reason = select(request, record["raw"], record["complete"])
+            record.update(ranking=ranking, raw_output_valid=valid,
+                          fallback_attempted=not valid, fallback_used=not valid,
+                          invalid_reason=reason)
+            atomic_json(receipt_path, receipt)
+            method = "synthetic_qwen3_mlx" if backend == "mlx" else "synthetic_fixture"
             (output / f"synthetic_predictions_{index}.csv").write_text(
                 submission_csv(request.user_id, ranking, request.candidate_ids, method))
-        if args.diagnostic:
+        if diagnostic:
             a, b = receipt["attempts"]
             receipt["diagnostic"] = dict(
                 top10_overlap=len(set(a["ranking"]) & set(b["ranking"])),
                 identical_order=a["ranking"] == b["ranking"],
                 interpretation="One controlled permutation is descriptive only; no evidence of robustness or feature use.")
         receipt["status"] = "completed"
-    except Exception as exc:
+    except BaseException as exc:
         receipt.update(status="error", error=type(exc).__name__ + ": " + str(exc))
         raise
     finally:
-        receipt["total_runtime_seconds"] = time.perf_counter()-began
-        (output / "receipt.json").write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n")
+        receipt["total_runtime_seconds"] = time.monotonic()-began
+        atomic_json(receipt_path, receipt)
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=DEFAULT_SNAPSHOT)
+    parser.add_argument("--backend", choices=("fixture", "mlx"), default="fixture")
+    parser.add_argument("--diagnostic", action="store_true")
+    parser.add_argument("--timeout-seconds", type=float, default=180)
+    args = parser.parse_args()
+    output = Path(__file__).parent / "outputs" / (str(time.time_ns()) + "-" + args.backend)
+    try:
+        run(output, args.backend, args.model, args.timeout_seconds, args.diagnostic)
+    finally:
         print(output)
 
 
