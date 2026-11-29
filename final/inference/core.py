@@ -44,7 +44,7 @@ class Request:
             if set(row) != {"candidate_id", "as_of", "affinity", "popularity"}:
                 raise ValueError("Unexpected proposed feature schema")
             date.fromisoformat(row["as_of"])
-            if row["candidate_id"] != cid or row["as_of"] > self.cutoff:
+            if row["candidate_id"] != cid or row["as_of"] >= self.cutoff:
                 raise ValueError("Row order or pre-cutoff timestamp violated")
             for key in ("affinity", "popularity"):
                 if type(row[key]) not in (int, float) or not 0 <= row[key] <= 1:
