@@ -19,8 +19,8 @@ from .three_feature_adapter import prepare, project
 
 def run(output, snapshot=DEFAULT_SNAPSHOT, timeout=180, executor=None,
         worker=None, discovery=discover, user_index=0):
-    if user_index != 0:
-        raise ValueError("Only one invented user (index 0) is enabled in this smoke")
+    if type(user_index) is not int or not 0 <= user_index < 5:
+        raise ValueError("Only the five invented fixture users (indices 0..4) are supported")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     receipt_file = output / "receipt.json"
