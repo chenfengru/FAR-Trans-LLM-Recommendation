@@ -40,7 +40,13 @@ class Model:
         mx.random.seed(SETTINGS["seed"])
         began = time.perf_counter()
         chunks, last = [], None
-        progress(dict(input_tokens=len(tokens)))
+        # Bind the actual child-side token IDs after Qwen's chat template,
+        # without publishing the potentially sensitive rendered prompt.
+        import json
+        rendered_token_ids = [int(token) for token in tokens]
+        token_sha256 = hashlib.sha256(json.dumps(
+            rendered_token_ids, separators=(",", ":")).encode("utf-8")).hexdigest()
+        progress(dict(input_tokens=len(tokens), rendered_token_ids_sha256=token_sha256))
         stream = stream_generate(self.model, self.tokenizer, tokens,
             max_tokens=SETTINGS["max_tokens"], sampler=make_sampler(temp=0.0),
             prompt_cache=make_prompt_cache(self.model), kv_bits=None, max_kv_size=None,
