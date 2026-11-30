@@ -221,3 +221,43 @@ model output and local paths; keep ignored/private. Source revisions can only
 be accepted after running the tests and smoke locally. The model executes
 one load/one generation with the standard hard deadline; do not treat these
 results as statistical ranking evidence.
+
+## November 30 — five-user synthetic Top50 batch runner
+
+`final/inference/five_user_smoke.py` runs all **five invented** Yuqi fixture
+users sequentially using the already verified one-user pipeline and one
+shared `Executor` instance. It does **not** load labels, actual FAR-Trans
+users, or evaluation data; it performs zero scoring and no retries. Each
+user gets an isolated `user_00` ... `user_04` directory with a complete
+one-user receipt and CSV, and the batch has a durable `batch_receipt.json`.
+
+A complete batch writes `synthetic_five_user_predictions.csv` with the exact
+header, five distinct synthetic user IDs, 50 predictions (10 per user),
+in-pool distinct original `SYN_ASSET_` IDs, and a combined file SHA-256.
+Returned invalid JSON/absent EOS may be served using fixture-only original-ID
+Control, but are recorded as `fallback_users`, **not** model acceptances.
+An operational failure or invalid resulting CSV **stops the batch** and
+retains a `partial_failed` receipt; it does not retry, continue dispatch,
+or emit an official-looking combined file. Unknown process termination
+poisons the shared executor.
+
+Local Mac run — first update your branch safely using a normal merge if
+your local merge of `main` created divergence (never reset --hard):
+
+```sh
+PY="/Users/chenfengru/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python"
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest individual.xiayuqi.final_integration.test_fixture -v
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest discover -s final/inference/tests -v
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -m final.inference.five_user_smoke --timeout-seconds 180
+```
+
+Check `batch_receipt.json` for `status=completed`, `completed_users=5`,
+`prediction_rows=50`, `accepted_users`, and `fallback_users`.
+Each user's receipt still records native completion/EOS and generated tokens.
+A completed batch with fallback is a **plumbing success only**; never
+report all five as accepted by Qwen3 in that case.
+
+The current five-user path uses the *invented* rotations/aliases, not official
+candidate-policy decisions. No claim is made about 500-user execution or
+nDCG performance. The latest five-user code was committed via GitHub and
+requires the Mac regression suite and real MLX batch verification.
