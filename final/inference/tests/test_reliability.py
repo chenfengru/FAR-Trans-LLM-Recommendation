@@ -112,6 +112,30 @@ class ReliabilityTests(unittest.TestCase):
         self.assertFalse(attempt['fallback_attempted'])
         self.assertFalse(list(output.glob('*.csv')))
 
+    def test_non_timeout_ambiguous_startup_poisoned(self):
+        process = SimpleNamespace(start=lambda: (_ for _ in ()).throw(OSError('after-create error')),
+                                  pid=None, is_alive=lambda: False, exitcode=None)
+        executor = Executor(SimpleNamespace(Process=lambda **kwargs: process))
+        with tempfile.TemporaryDirectory() as directory:
+            outcome = executor.run(Path(directory)/'state', 'id', 'snapshot', 'prompt', 1)
+            self.assertFalse(outcome['termination_confirmed'])
+            self.assertEqual(outcome['failure_reason'], 'worker_termination_unconfirmed')
+            self.assertTrue(executor.blocked)
+            with self.assertRaisesRegex(RuntimeError, 'termination_unconfirmed'):
+                executor.run(Path(directory)/'state2', 'id2', 'snapshot', 'prompt', 1)
+
+    def test_known_prestart_refusal_is_safe(self):
+        from final.inference.executor import PreStartRefusal
+        class Context:
+            def Process(self, **kwargs):
+                return SimpleNamespace(start=lambda: self.fail(), pid=None,
+                                       is_alive=lambda: False, exitcode=None)
+            def fail(self):
+                raise PreStartRefusal('preflight rejected')
+        outcome = Executor(Context()).run('unused', 'id', 'snapshot', 'prompt', 1)
+        self.assertTrue(outcome['termination_confirmed'])
+        self.assertIn('worker_start_refused', outcome['failure_reason'])
+
     def test_startup_failure(self):
         process = SimpleNamespace(start=lambda: (_ for _ in ()).throw(OSError('fake start')),
                                   pid=None)
@@ -119,7 +143,7 @@ class ReliabilityTests(unittest.TestCase):
         _, receipt = self.execute('load_error', executor=Executor(context))
         attempt = receipt['attempts'][0]
         self.assertIn('worker_start_or_supervision_error', attempt['failure_reason'])
-        self.assertTrue(attempt['termination_confirmed'])
+        self.assertFalse(attempt['termination_confirmed'])
         self.assertFalse(attempt['fallback_used'])
 
     def test_abnormal_and_missing_response(self):
@@ -153,6 +177,16 @@ class ReliabilityTests(unittest.TestCase):
         output, receipt = self.execute('invalid')
         self.assertEqual(receipt['status'], 'completed')
         self.assertTrue(receipt['attempts'][0]['fallback_used'])
+        self.assertTrue(list(output.glob('*.csv')))
+
+    def test_raw_validity_is_separate_from_eos_acceptance(self):
+        output, receipt = self.execute('invalid')
+        attempt = receipt['attempts'][0]
+        self.assertFalse(attempt['strict_raw_valid'])
+        self.assertTrue(attempt['native_complete'])
+        self.assertFalse(attempt['method_accepted'])
+        self.assertFalse(attempt['operational_failure'])
+        self.assertTrue(attempt['fallback_used'])
         self.assertTrue(list(output.glob('*.csv')))
 
     def test_config_binds_snapshot(self):
