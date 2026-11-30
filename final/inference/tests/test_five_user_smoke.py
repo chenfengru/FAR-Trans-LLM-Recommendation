@@ -52,7 +52,9 @@ class FiveUserSmokeTests(unittest.TestCase):
             error = None
             try:
                 run(out, snapshot="invented", timeout=1, run_one_user=fake, executor=object())
-            except RuntimeError as exc:
+            except (RuntimeError, ValueError) as exc:
+                # Both operational failures and rejected prediction CSVs are
+                # expected fail-closed paths; assert their persisted receipts.
                 error = str(exc)
             batch = json.loads((out / "batch_receipt.json").read_text())
             combined = out / "synthetic_five_user_predictions.csv"
