@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
-
 from final.inference.three_feature_smoke import run as actual_single_user_run
 
 from final.inference.five_user_smoke import run
@@ -76,10 +74,10 @@ class FiveUserSmokeTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "batch"
-            with patch("final.inference.three_feature_smoke.discover",
-                       side_effect=lambda root, backend: {}):
-                receipt = run(output, snapshot="synthetic_model", timeout=1,
-                              executor=MockExecutor(), run_one_user=actual_single_user_run)
+            def single_user(*args, **kwargs):
+                return actual_single_user_run(*args, discovery=lambda root, backend: {}, **kwargs)
+            receipt = run(output, snapshot="synthetic_model", timeout=1,
+                          executor=MockExecutor(), run_one_user=single_user)
             self.assertEqual(receipt["status"], "completed")
             self.assertEqual(receipt["completed_users"], 5)
             self.assertEqual(receipt["accepted_users"], 5)
