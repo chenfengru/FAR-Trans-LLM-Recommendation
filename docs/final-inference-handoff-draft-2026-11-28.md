@@ -1,8 +1,22 @@
 # Final inference handoff — proposal for Chen's confirmation
 
-**28 November 2026. Draft interface; no candidate policy, model, final method or new execution agreed.** [PR #33](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/33) records Yuqi's candidate/feature/interface preparation and independent verification, Chen's deployment/inference responsibility and joint design/final selection. PR #32 scientific extensions remain pending.
+**Updated 29 November 2026. Draft interface; no candidate policy, model, final method or inference execution agreed.** [PR #33](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/33) records Yuqi's candidate/feature/interface preparation and independent verification, Chen's deployment/inference responsibility and joint design/final selection. PR #32 scientific extensions remain pending.
 
-This shareable version contains interface descriptions only. No actual user/asset records, predictions, labels, responses or private files are attached. The earlier local English reply draft was reviewed but is not included as a deliverable; the PR #33 reply will request the confirmations below.
+This shareable version contains interface descriptions and links to executable **invented** examples. No real user/asset records, predictions, labels, model responses or private files are attached. Delivery initially uses the generator/tests only; no ignored bundle is uploaded before a private channel is agreed.
+
+## Executable fixture delivery and latest reply
+
+The [three-feature Top50 generator, validator, tests and README](../individual/xiayuqi/final_integration/README.md) are ready for review. They retain reviewed `prior_asset_buys`, `category_affinity`, `normalized_popularity` arithmetic/precision; check strict cutoff, mapping round-trips and deterministic Control; and cover valid/malformed/duplicate/out-of-pool/operational cases. Five invented users × 50 candidates yield 250 aligned rows. Candidate rotations and cyclic aliases are fixture examples, not a Final policy choice.
+
+Reused evidence: **13/13 synthetic tests PASS**, generator/pinned validator PASS. All 10 source files in that evidence match this publication's bytes exactly, so no additional execution was needed. The generated bundle remains local. The recipient can generate/validate a fresh local example using the README commands and its own printed inventory hash; do not assume our ignored bundle exists on their machine.
+
+Reviewed [Chen's PR #35 reply](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/35#issuecomment-7255221222), updated `2026-11-29T11:35:58Z`; pre-fixture PR #35 head `6806df6c58ed96130516f63bcc7cf7f5f28d9d37`. PR #34 was inspected and delivery-rechecked at **`159bffa8304ae572b915ee65bde44ba763a1d155`**, base `8658e30e887c25e2a33ad3a989cf468988de4f0b`; its latest startup/cutoff/source-hash fixes explicitly require retesting. The earlier `656aca2` smoke is not current-head acceptance evidence.
+
+**Not directly compatible with #34:** its current Request has only `candidate_id,as_of,affinity,popularity`, a 15-item toy sample, explicit fallback permutation and no asset/alias mapping. This fixture has exactly 50 rows, all three reviewed features, historical lineage, full deterministic Control order and a verifiable original/alias bijection. Do not silently drop prior buys or rename affinity without confirming semantics. A three-feature adapter and method/original-ISIN serialization require joint confirmation; Chen's code is not modified by this PR.
+
+The fixture's invalid-returned cases demonstrate an explicit Control fallback, but operational failures stay **unserved**, with Control only available. It does not independently choose EOS, native completion, recovery or final failure policy. Chen's proposed Qwen3-4B/MLX/M4 Pro/greedy/non-thinking route remains a proposal, not a model selection here.
+
+**Deadline status:** Chen reports extension to **15 December 2026**, pending written instructor/course source and **exact deadline time/time zone and scope**. The package still states 1 December, 18:00 MSK. Do not infer that its old time carries over; request the announcement before treating the extended date/time as confirmed.
 
 ## Official fixed rules and reused evidence
 
@@ -65,14 +79,14 @@ Preserve existing hash recipes; for genuinely new JSON only, jointly agree UTF-8
 
 **Later independent acceptance:** verify byte/source/configuration bindings, exact ordered payloads, coverage/ranks/eligibility, raw parser outcome, repair/retry/fallback consistency and timing/accounting. No new label access or scoring is requested here. Existing baseline evidence is reused.
 
-## Schematic illustration — field descriptions only
+## Invented examples and private delivery
 
-An invented routing label such as `TOY_USER` and an invented asset label such as `TOY_ASSET` may be used when discussing schema fields. An input record consists of a routing ID, ordered identifiers and aligned feature rows. A return record binds that input to an attempt identity, observed status, parser outcome and declared fallback source, with separate configuration/timing references. This PR contains no sample prediction rows, response text, real identifiers or actual input bundle. A reduced schematic is not an executable fixture for the existing 50-row loaders.
+Use `make_fixture()` and `test_fixture.py` in the linked module for executable invented input/output cases; these include fabricated parser/error strings, not real model outputs. No generated JSON/CSV bundle is included in Git. A real input record and native return mapping remain subject to schema/Control/policy review, a private channel and separately permitted data/execution scope.
 
 ## Chen's confirmation requested
 
 1. **Candidate/information scope:** generator/count/order, information in each path, matched control and original-ID/alias policy. Same pool alone does not establish same-information comparison.
 2. **Configuration/policy:** comparator route/fidelity, model/backend/revisions, Final adapter and team completion/parser/repair/retry/fallback behaviour; distinguish historical HW2/HW3 completion rules.
-3. **Evidence and schedule:** native formats plus missing sidecars, private storage and timing/cache boundaries. Provide explicit **input acceptance** and **complete results/evidence delivery** date/time/time zone, leaving independent validation time before **1 December, 18:00 MSK**.
+3. **Evidence, retesting and schedule:** agree native formats/sidecars, private storage and timing/cache boundaries; adapt the interface and rerun latest-head offline tests plus one small permitted synthetic MLX check, returning revision/environment and receipts. Provide explicit **interface acceptance** and **complete results/evidence delivery** date/time/time zone, leaving independent-validation time. Supply the **written extension announcement and exact deadline time/time zone**, rather than assuming the old package clock time.
 
 This Draft PR requests **interface agreement**, not experiment execution, scientific-extension approval or final-method selection. No pending configuration is selected on Chen's behalf.
