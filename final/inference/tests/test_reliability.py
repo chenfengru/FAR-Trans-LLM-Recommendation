@@ -142,7 +142,7 @@ class ReliabilityTests(unittest.TestCase):
         context = SimpleNamespace(Process=lambda **kwargs: process)
         _, receipt = self.execute('load_error', executor=Executor(context))
         attempt = receipt['attempts'][0]
-        self.assertIn('worker_start_or_supervision_error', attempt['failure_reason'])
+        self.assertEqual(attempt['failure_reason'], 'worker_termination_unconfirmed')
         self.assertFalse(attempt['termination_confirmed'])
         self.assertFalse(attempt['fallback_used'])
 
