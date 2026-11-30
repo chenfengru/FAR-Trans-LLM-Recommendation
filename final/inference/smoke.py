@@ -13,6 +13,7 @@ import time
 from .core import Request, build_prompt, fingerprint, select, submission_csv
 from .model import SETTINGS
 from .executor import Executor, atomic_json, utc_now
+from hw2.inference.output_validation import parse_ranking
 
 DEFAULT_SNAPSHOT = "~/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
 
@@ -79,7 +80,9 @@ def run(output, backend="fixture", snapshot=DEFAULT_SNAPSHOT, timeout=180,
                 eos_observed=None, generated_tokens=None, runtime_seconds=None,
                 elapsed_seconds=None, raw_output_valid=None,
                 fallback_attempted=False, fallback_used=False, failure_reason=None,
-                repaired=False, status="starting")
+                repaired=False, status="starting", strict_raw_valid=None,
+                native_complete=None, method_accepted=None,
+                operational_failure=None)
             receipt["attempts"].append(record)
             atomic_json(receipt_path, receipt)
             if backend == "mlx":
@@ -90,19 +93,29 @@ def run(output, backend="fixture", snapshot=DEFAULT_SNAPSHOT, timeout=180,
                                            resolved, prompt, timeout, **kwargs)
                 except BaseException as exc:
                     record.update(status="error", elapsed_seconds=time.monotonic()-attempt_began,
+                                  operational_failure=True,
                                   failure_reason=type(exc).__name__ + ": " + str(exc))
                     raise
                 record.update(outcome["state"])
                 record.update({k: v for k, v in outcome.items() if k != "state"})
                 atomic_json(receipt_path, receipt)
                 if outcome["status"] != "completed":
+                    record["operational_failure"] = True
+                    atomic_json(receipt_path, receipt)
                     raise RuntimeError(outcome["failure_reason"])
             else:
                 record.update(raw=json.dumps(list(request.candidate_ids[:10])), complete=True,
                               runtime_seconds=0, elapsed_seconds=0, finish_reason="fixture",
                               status="completed", termination_confirmed=True)
+            try:
+                parse_ranking(record["raw"], request.candidate_ids)
+                strict_raw_valid = True
+            except ValueError:
+                strict_raw_valid = False
             ranking, valid, reason = select(request, record["raw"], record["complete"])
-            record.update(ranking=ranking, raw_output_valid=valid,
+            record.update(ranking=ranking, strict_raw_valid=strict_raw_valid,
+                          native_complete=record["complete"], method_accepted=valid,
+                          operational_failure=False, raw_output_valid=valid,
                           fallback_attempted=not valid, fallback_used=not valid,
                           invalid_reason=reason)
             atomic_json(receipt_path, receipt)
