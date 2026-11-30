@@ -131,3 +131,52 @@ New regression tests cover equality at the cutoff, byte-accurate source hashes,
 and startup deadline interruption/poisoning. **These follow-up changes were
 published to the Draft PR without executing tests on the author's macOS system**;
 re-run the complete offline suite and one synthetic MLX smoke before accepting.
+
+## November 30 follow-up: Yuqi interface bridge and fail-closed startup
+
+A non-timeout exception inside `process.start()` without a published PID is
+now treated as **ambiguous startup**, not confirmed termination. The executor
+is poisoned; it refuses any replacement worker. Only explicit `PreStartRefusal`
+from known guard checks (before `process.start()`) is considered safe without
+a child PID. A targeted regression covers the ambiguity.
+
+Attempt receipts now distinguish `strict_raw_valid` (strict JSON and candidate
+membership), `native_complete` (EOS/finish requirement), `method_accepted`,
+`operational_failure`, and `fallback_used`. The legacy
+`raw_output_valid` field still denotes method acceptance for compatibility;
+**do not interpret it as syntax validity**. An operational failure remains
+unserved with no CSV. Completion-but-invalid output uses frozen fallback.
+
+`final/inference/three_feature_adapter.py` is a **separate synthetic-only,
+proposed bridge**, not a change to the original 15-item toy runner.
+It imports Yuqi's merged `individual/xiayuqi/final_integration/fixture.py`
+and first validates the *entire* invented 5-user fixture, before preparing
+50 exact ordered alias rows with all three reviewed features:
+`prior_asset_buys`, `category_affinity`, `normalized_popularity`.
+It never re-quantizes input rows, omits original IDs/Control from the prompt,
+verifies alias bijection via Yuqi's module, and decodes accepted Top10 aliases
+**once** to original synthetic assets. Fallback uses the untouched original
+asset-space Control Top10. Completion without EOS remains syntactically valid
+but is rejected by this prototype's method policy; operational failure is
+unserved. These are not final official servicing decisions.
+
+The adapter requires the already-merged PR #35 module to exist in the local
+worktree. **Update/merge `origin/main` into `final/e2e-predefense` before
+running its new integration tests.** Do not merge this Draft PR into main
+yet. No official data, model run, or score is included in the adapter itself.
+
+Run offline after incorporating main, from repository root:
+
+```sh
+PY="${MLX_PYTHON}"
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest \
+  individual.xiayuqi.final_integration.test_fixture -v
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest discover \
+  -s final/inference/tests -v
+```
+
+These November 30 changes were published through the GitHub connector, **not
+executed on the author's Mac**. Do not claim test or model-pass evidence until
+the full updated suite and synthetic MLX check have been run locally. This
+bridge currently prepares/project results only; it is **not wired to an
+automated multi-user model runner** or an official 500-user submission.
