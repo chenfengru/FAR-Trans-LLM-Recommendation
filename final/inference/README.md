@@ -180,3 +180,8 @@ executed on the author's Mac**. Do not claim test or model-pass evidence until
 the full updated suite and synthetic MLX check have been run locally. This
 bridge currently prepares/project results only; it is **not wired to an
 automated multi-user model runner** or an official 500-user submission.
+
+Child-side MLX progress snapshots now also include
+`rendered_token_ids_sha256`, the SHA-256 of compact JSON of the actual integer
+chat-template token IDs (UTF-8, no spaces). This **does not** cryptographically
+verify tokenizer files or weight tensors. Raw prompts are not committed.
