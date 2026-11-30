@@ -261,3 +261,22 @@ The current five-user path uses the *invented* rotations/aliases, not official
 candidate-policy decisions. No claim is made about 500-user execution or
 nDCG performance. The latest five-user code was committed via GitHub and
 requires the Mac regression suite and real MLX batch verification.
+
+## November 30 — five-user batch operational-status correction
+
+A real five-user MLX attempt after the original 39 offline tests stopped at
+`single_user_operational_failure`. Source review found a **contract mismatch**:
+the completed `three_feature_adapter.project()` path emitted
+`operational_failure=None`, whereas `five_user_smoke.run()` deliberately
+requires the explicit boolean `False` for successfully completed users. The
+adapter now emits `False` for successful projected results, without weakening
+the batch's fail-closed check. A regression now runs the **actual one-user
+runner** (with a mocked executor) through all five batch positions and checks
+the real per-user receipts. The prior failed batch's receipt must remain
+untouched; use a fresh output directory for re-verification. The source-level
+explanation does not replace checking the old child's recorded worker status.
+
+**This follow-up code is committed but not yet retested on macOS.** After
+synchronizing the feature branch, rerun the full offline suite before launching
+a fresh five-user synthetic MLX batch. The previously passed 39-test suite
+did not cover this real single-to-batch state boundary.
