@@ -185,3 +185,39 @@ Child-side MLX progress snapshots now also include
 `rendered_token_ids_sha256`, the SHA-256 of compact JSON of the actual integer
 chat-template token IDs (UTF-8, no spaces). This **does not** cryptographically
 verify tokenizer files or weight tensors. Raw prompts are not committed.
+
+## November 30 — actual one-user Top50/three-feature synthetic MLX smoke
+
+The new `three_feature_smoke.py` invokes Yuqi's **in-memory invented**
+`make_fixture()`, validates all five synthetic fixture users and prepares only
+user index 0. It sends its exact **three-feature Top50 alias prompt** to the
+existing supervised `Executor` (which loads the local Qwen3 snapshot), projects
+a completed strict Top10 alias response *once* to original synthetic asset IDs,
+and writes `synthetic_top50_predictions.csv` plus an atomic `receipt.json`.
+Operational failures stop without CSV, with a retained error receipt; invalid
+but returned text or non-EOS completion uses the fixture-only original-ID
+Control Top10, as documented. This is **not official Final inference** or
+a recommendation-quality/held-out scoring experiment.
+
+Run **only after the merged main containing Yuqi's fixture has been incorporated
+into the local branch**. From repository root, using the existing MLX environment:
+
+```sh
+PY="/Users/chenfengru/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python"
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest discover -s final/inference/tests -v
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -m final.inference.three_feature_smoke --timeout-seconds 180
+```
+
+The runner prints the output path and attempt validation summary. Review its
+`receipt.json` for `status`, `strict_raw_valid`, `native_complete`,
+`method_accepted`, `fallback_used`, `exitcode`,
+`rendered_token_ids_sha256` and `termination_confirmed`. Verify
+`synthetic_top50_predictions.csv` contains ten unique **SYN_ASSET_** IDs.
+A fallback is a completed *synthetic plumbing* run, not successful LLM ranking.
+
+Only one synthetic user is enabled intentionally; five-user model execution
+and all real user/asset bundles are out of scope. Native receipts contain raw
+model output and local paths; keep ignored/private. Source revisions can only
+be accepted after running the tests and smoke locally. The model executes
+one load/one generation with the standard hard deadline; do not treat these
+results as statistical ranking evidence.
