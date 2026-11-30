@@ -25,6 +25,10 @@ def atomic_json(path, value):
     os.replace(temporary, path)
 
 
+class PreStartRefusal(RuntimeError):
+    """The guard rejected execution before invoking process.start()."""
+
+
 def start_with_deadline(process, deadline):
     """Bound Python's spawn startup on the main thread (macOS/POSIX).
 
@@ -33,15 +37,15 @@ def start_with_deadline(process, deadline):
     promise recovery from an uninterruptible native kernel operation.
     """
     if threading.current_thread() is not threading.main_thread():
-        raise RuntimeError('spawn_start_requires_main_thread')
+        raise PreStartRefusal('spawn_start_requires_main_thread')
     if not hasattr(signal, 'setitimer'):
-        raise RuntimeError('spawn_start_deadline_unsupported')
+        raise PreStartRefusal('spawn_start_deadline_unsupported')
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError('worker_start_deadline')
     old_timer = signal.getitimer(signal.ITIMER_REAL)
     if old_timer[0] > 0 or old_timer[1] > 0:
-        raise RuntimeError('active_sigalrm_timer_conflict')
+        raise PreStartRefusal('active_sigalrm_timer_conflict')
     old_handler = signal.getsignal(signal.SIGALRM)
     def alarm_handler(_signum, _frame):
         raise TimeoutError('worker_start_deadline')
@@ -106,9 +110,16 @@ class Executor:
             # A startup interrupted before PID publication may still have
             # created a child. Do not mark termination as confirmed.
             uncertain_start = not started
+        except PreStartRefusal as exc:
+            # This exception occurs only before process.start() was invoked.
+            reason = 'worker_start_refused: ' + str(exc)
         except BaseException as exc:
             reason = 'worker_start_or_supervision_error: ' + type(exc).__name__ + ': ' + str(exc)
             started = started or process.pid is not None
+            # A non-timeout exception can also occur after OS process creation
+            # but before multiprocessing has published its PID. Fail closed.
+            if not started:
+                uncertain_start = True
         finally:
             for action in ('terminate', 'kill'):
                 if not started or not process.is_alive():
