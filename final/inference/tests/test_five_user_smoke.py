@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from final.inference.three_feature_smoke import run as actual_single_user_run
 
 from final.inference.five_user_smoke import run
 from individual.xiayuqi.final_integration.fixture import make_fixture
@@ -61,6 +64,30 @@ class FiveUserSmokeTests(unittest.TestCase):
             rows = list(csv.DictReader(combined.open(newline=""))) if combined.exists() else None
             per_user = [p.is_file() for p in (out / f"user_{i:02d}" / "receipt.json" for i in range(5))]
             return batch, rows, observed, error, per_user
+
+    def test_actual_single_user_projection_accepted_by_batch(self):
+        class MockExecutor:
+            def run(self, state_path, identity, snapshot, prompt, timeout, **kwargs):
+                return {"status": "completed", "failure_reason": None,
+                        "state": {"identity": identity, "phase": "finished",
+                                  "raw": json.dumps([f"C{i:02d}" for i in range(1, 11)]),
+                                  "complete": True, "generated_tokens": 40},
+                        "termination_confirmed": True, "exitcode": 0}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "batch"
+            with patch("final.inference.three_feature_smoke.discover",
+                       side_effect=lambda root, backend: {}):
+                receipt = run(output, snapshot="synthetic_model", timeout=1,
+                              executor=MockExecutor(), run_one_user=actual_single_user_run)
+            self.assertEqual(receipt["status"], "completed")
+            self.assertEqual(receipt["completed_users"], 5)
+            self.assertEqual(receipt["accepted_users"], 5)
+            self.assertEqual(receipt["fallback_users"], 0)
+            self.assertEqual(receipt["prediction_rows"], 50)
+            for i in range(5):
+                child = json.loads((output / f"user_{i:02d}" / "receipt.json").read_text())
+                self.assertIs(child["attempts"][0]["operational_failure"], False)
 
     def test_five_completed_independent_users_and_50_rows(self):
         batch, rows, indices, error, files = self.execute()
