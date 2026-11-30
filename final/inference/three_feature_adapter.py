@@ -63,7 +63,7 @@ def project(prepared, raw, complete, operational_failure=None):
     if len(originals) != 10 or len(set(originals)) != 10:
         raise ValueError("Invalid original-asset Top10 after projection")
     return {"strict_raw_valid": strict_valid, "native_complete": complete,
-            "method_accepted": accepted, "operational_failure": None,
+            "method_accepted": accepted, "operational_failure": False,
             "fallback_used": fallback, "final_asset_ids": originals,
             "failure_reason": parse_error if parse_error else
                               (None if accepted else "native_completion_not_accepted")}
