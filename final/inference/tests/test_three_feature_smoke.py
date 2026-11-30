@@ -68,6 +68,7 @@ class Top50RunnerTests(unittest.TestCase):
                          [prepared["inverse"][f"C{i:02d}"] for i in range(1, 11)])
         self.assertTrue(receipt["attempts"][0]["method_accepted"])
         self.assertFalse(receipt["attempts"][0]["fallback_used"])
+        self.assertIs(receipt["attempts"][0]["operational_failure"], False)
 
     def test_invalid_returned_uses_original_space_control(self):
         receipt, rows, _ = self.execute("invalid")
