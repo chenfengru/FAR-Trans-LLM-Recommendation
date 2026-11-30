@@ -1,5 +1,9 @@
 # Executable synthetic Final interface fixture — proposal only
 
+## Official original-asset preparation/validation (30 November follow-up)
+
+[`official_inputs.py`](official_inputs.py) and [`test_official_inputs.py`](test_official_inputs.py) prepare/validate the separately versioned **outcome-free official input schema**, using sealed baseline user/CBF candidate order and reviewed historical features/Control. See the [shareable summary and private handoff](../../../docs/final-official-input-preparation-2026-11-30.md) for schema and inventory pin. The private bundle is not in Git or transferred with this code; aliases remain `pending_not_assigned`. The module is not an inference launcher, and the real schema must **not** be passed through/bypass the synthetic-only guards described below. Existing 8/8 adapter test evidence is reused after publication source-parity checks; no inputs, tests, models or scoring are rerun for this delivery.
+
 **29 November 2026. Synthetic input/validation engineering; no model, labels, relevance scoring, official-user bundle or baseline rerun.** This module is separate from Chen's code. Candidate/alias policies are invented examples, not accepted Final retrieval or alias selection. EOS, native completion, recovery, operational-failure serving policy and final model remain joint decisions.
 
 ## Source review pins
