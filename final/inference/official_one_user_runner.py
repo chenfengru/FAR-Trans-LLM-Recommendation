@@ -27,10 +27,17 @@ from final.inference.official_saved_projection import (
 from individual.xiayuqi.final_integration import saved_acceptance as independent
 from individual.xiayuqi.final_integration.fixture import strict_load, digest
 
-# Intentionally unset until explicit, reviewable, joint Final execution approval.
-REVIEWED_RUN_AUTHORIZATION_REF = None
-REVIEWED_POLICY_FILE_SHA256 = None
-REVIEWED_SNAPSHOT_FILE_MANIFEST_SHA256 = None
+# The project owner explicitly authorized A0 one-user and 500-user execution
+# in their 2026-12-01 chat instruction. This is OWNER authorization only;
+# Yuqi independently confirmed POLICY, not this source/launch authorization.
+# Never treat a jointly_confirmed policy JSON alone as permission to launch.
+REVIEWED_RUN_AUTHORIZATION_REF = "owner-chat-explicit-a0-one-and-500-2026-12-01"
+REVIEWED_POLICY_FILE_SHA256 = (
+    "25636db10df1c872a3e498227615cb1458046837cda00e4eaf959e62459c5d48"
+)
+REVIEWED_SNAPSHOT_FILE_MANIFEST_SHA256 = (
+    "2e921b0be46c31ba600a76bab4b2a2a030289019d2a8943de6ce4de0b2dcc678"
+)
 
 PINNED_MAPPING_FILE_SHA256 = (
     "6f28c1feb3c00df4e8d9a70fdae6aef7350007a3f194d6bfea972e8cfb0499e6"
