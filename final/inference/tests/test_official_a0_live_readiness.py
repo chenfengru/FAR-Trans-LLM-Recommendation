@@ -25,12 +25,17 @@ class OfficialA0LiveReadinessTests(unittest.TestCase):
         self.assertNotIn("execution_authorized", policy)
 
     def test_single_user_real_gateway_defaults_to_refusal(self):
-        self.assertIsNone(gate.REVIEWED_RUN_AUTHORIZATION_REF)
-        self.assertIsNone(gate.REVIEWED_POLICY_FILE_SHA256)
-        self.assertIsNone(gate.REVIEWED_SNAPSHOT_FILE_MANIFEST_SHA256)
+        self.assertEqual(
+            gate.REVIEWED_RUN_AUTHORIZATION_REF,
+            "owner-chat-explicit-a0-one-and-500-2026-12-01",
+        )
+        self.assertEqual(gate.REVIEWED_POLICY_FILE_SHA256,
+                         live.PINNED_POLICY_FILE_SHA256)
+        self.assertEqual(gate.REVIEWED_SNAPSHOT_FILE_MANIFEST_SHA256,
+                         live.PINNED_MODEL_INVENTORY_SHA256)
         with patch.object(gate, "read_verified_model_view",
                           side_effect=AssertionError("data must not open")) as reader:
-            with self.assertRaisesRegex(PermissionError, "NOT authorized"):
+            with self.assertRaisesRegex(PermissionError, "do not match reviewed authorization"):
                 gate.launch_one_real(
                     bundle_dir="/no-inputs", mappings_path="/no-mapping",
                     policy_path="/no-policy", output_dir="/no-output",
