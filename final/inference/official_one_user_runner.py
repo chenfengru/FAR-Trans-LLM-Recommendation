@@ -102,15 +102,15 @@ def record_one_native_outcome(prepared, saved_mapping, outcome, policy, output_d
     It must stay private and must NEVER be pasted to GitHub. This one-user file is
     NOT a valid complete Final submission and is not a PR37 500-user acceptance.
     """
-    check_declared_policy(policy, synthetic_only=synthetic_test_only)
+    if synthetic_test_only is not True:
+        raise PermissionError("Real saved-output writing awaits reviewed execution approval")
+    check_declared_policy(policy, synthetic_only=True)
     if (synthetic_test_only is True
             and (policy["status"] != "synthetic_test_only"
                  or not prepared["user_id"].startswith("SYN_USER_")
                  or any(not asset.startswith("SYN_ASSET_")
                         for asset in prepared["candidate_ids"]))):
         raise ValueError("Mock-only storage requires invented inputs and policy")
-    if synthetic_test_only is not True:
-        raise PermissionError("Real saved-output writing awaits reviewed execution approval")
     if (policy["method_label"] != "synthetic_acceptance_only"
             or saved_mapping.get("user_id") != prepared["user_id"]
             or saved_mapping.get("mapping_sha256") != prepared["mapping_sha256"]):
