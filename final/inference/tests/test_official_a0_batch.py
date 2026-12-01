@@ -39,6 +39,8 @@ class OfficialA0BatchTests(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        self.snapshot = self.root / batch.MODEL_REVISION
+        self.snapshot.mkdir()
         document, mappings, policy, config, attempts = self.case
         self.policy = dict(policy)
         self.policy["status"] = "jointly_confirmed"
@@ -78,7 +80,7 @@ class OfficialA0BatchTests(unittest.TestCase):
         return batch.run_frozen_a0(
             bundle_dir="/invented", mappings_path="/invented",
             policy_path="/invented", model_inventory_path="/invented",
-            snapshot=(self.root/batch.MODEL_REVISION),
+            snapshot=self.snapshot,
             output_dir=self.root/name,
             authorization_reference=batch.OWNER_APPROVAL_REFERENCE,
             max_users=count, timeout_seconds=1,
