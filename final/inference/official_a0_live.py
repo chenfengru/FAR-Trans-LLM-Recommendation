@@ -25,7 +25,7 @@ from final.inference.official_one_user_runner import (
 from final.inference.official_saved_projection import (
     check_declared_policy, normalize_attempt,
 )
-from individual.xiayuqi.final_integration.fixture import strict_load
+from individual.xiayuqi.final_integration.fixture import canonical, strict_load
 from individual.xiayuqi.final_integration import saved_acceptance as independent
 
 # Independently observed local file-byte pins. None of these authorize a run.
@@ -104,6 +104,22 @@ def verify_snapshot_bytes(snapshot, inventory_path):
     return {"file_count": len(names), "total_bytes": total,
             "snapshot_revision": inventory["snapshot_revision"],
             "inventory_file_sha256": PINNED_MODEL_INVENTORY_SHA256}
+
+
+def save_native_outcome_once(folder, outcome):
+    """Persist exact native Executor result before parsing/policy projection.
+
+    Private JSON is canonical, create-only and fsynced. Nothing is uploaded.
+    The worker's own partial state sidecar is kept separately.
+    """
+    path = Path(folder) / "native_outcome.json"
+    raw = canonical(outcome)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    return hashlib.sha256(raw).hexdigest()
 
 
 def checked_policy_file(path):
@@ -238,55 +254,89 @@ def execute_pinned_one(*, bundle_dir, mappings_path, policy_path, output_dir,
                 "state": {"raw": None, "finish_reason": None,
                           "eos_observed": None, "complete": None},
             }
-        record = normalize_attempt(
-            prepared, outcome, policy, attempt_id, synthetic_only=False
-        )
-        frozen = {"user_id": prepared["user_id"],
-                  "candidate_ids": list(prepared["candidate_ids"])}
-        control = {"user_id": prepared["user_id"],
-                   "control_top10": list(prepared["control_top10"])}
-        independent.check_record(record, frozen, mapping, control, policy)
-        # A frozen run-config must not silently change after a model response.
-        # Observed child metadata and rendered-token bindings are attempt evidence.
+        # Preserve native termination, errors, timings, model provenance and
+        # raw/partial worker output *before* any parsing/independent check.
+        # Never turn a projection rejection into a second inference attempt.
+        native_hash = save_native_outcome_once(destination, outcome)
+        worker_state_path = destination / "worker_state.json"
         receipt.update(
-            child_model_provenance=outcome["state"].get("model"),
-            child_rendered_token_ids_sha256=outcome["state"].get(
-                "rendered_token_ids_sha256"),
-            stage="normalized", finished_at=utc_now(),
-            elapsed_wall_seconds=time.monotonic()-beginning,
-            native_status=outcome["status"],
-            termination_confirmed=outcome["termination_confirmed"],
-            normalized_attempt=record,
+            stage="native_sealed",
+            native_outcome_file_sha256=native_hash,
+            worker_state_file_sha256=(
+                file_sha256(worker_state_path)
+                if worker_state_path.is_file() else None
+            ),
+            native_status=outcome.get("status"),
+            native_failure_reason=outcome.get("failure_reason"),
+            termination_confirmed=outcome.get("termination_confirmed"),
             worker_exitcode=outcome.get("exitcode"),
             worker_termination_actions=outcome.get("termination_actions", []),
         )
         atomic_json(receipt_path, receipt)
-        if record["final_asset_ids"] is not None:
-            csv_bytes = submission_csv(
-                prepared["user_id"], record["final_asset_ids"],
-                prepared["candidate_ids"], policy["method_label"]
-            ).encode("utf-8")
-            csv_path = destination / "a0_one_user_predictions.csv"
-            with csv_path.open("xb") as stream:
-                stream.write(csv_bytes)
-                stream.flush()
-                os.fsync(stream.fileno())
-            receipt["csv_file_sha256"] = hashlib.sha256(csv_bytes).hexdigest()
-            receipt["stage"] = "one_user_served"
-        else:
-            receipt["stage"] = "one_user_unserved_stop_dispatch"
-        atomic_json(receipt_path, receipt)
-        # No raw output, original user/asset IDs or private paths printed.
-        return {"stage": receipt["stage"], "user_index": 0,
-                "worker_attempts": 1,
-                "native_status": outcome["status"],
-                "method_accepted": record["method_accepted"],
-                "fallback_used": record["fallback_used"],
-                "operational_failure": record["operational_failure"],
-                "prediction_rows": 10 if record["final_asset_ids"] is not None else 0,
-                "receipt_present": True, "scoring_performed": False,
-                "full_500_submission": False,
-                "policy_file_sha256": PINNED_POLICY_FILE_SHA256,
-                "model_inventory_file_sha256": PINNED_MODEL_INVENTORY_SHA256}
+        try:
+            record = normalize_attempt(
+                prepared, outcome, policy, attempt_id, synthetic_only=False
+            )
+            frozen = {"user_id": prepared["user_id"],
+                      "candidate_ids": list(prepared["candidate_ids"])}
+            control = {"user_id": prepared["user_id"],
+                       "control_top10": list(prepared["control_top10"])}
+            independent.check_record(record, frozen, mapping, control, policy)
+            # A frozen run-config must not silently change after a model response.
+            # Observed child metadata and rendered-token bindings are attempt evidence.
+            receipt.update(
+                child_model_provenance=outcome["state"].get("model"),
+                child_rendered_token_ids_sha256=outcome["state"].get(
+                    "rendered_token_ids_sha256"),
+                stage="normalized", finished_at=utc_now(),
+                elapsed_wall_seconds=time.monotonic()-beginning,
+                native_status=outcome["status"],
+                termination_confirmed=outcome["termination_confirmed"],
+                normalized_attempt=record,
+                worker_exitcode=outcome.get("exitcode"),
+                worker_termination_actions=outcome.get("termination_actions", []),
+            )
+            atomic_json(receipt_path, receipt)
+            if record["final_asset_ids"] is not None:
+                csv_bytes = submission_csv(
+                    prepared["user_id"], record["final_asset_ids"],
+                    prepared["candidate_ids"], policy["method_label"]
+                ).encode("utf-8")
+                csv_path = destination / "a0_one_user_predictions.csv"
+                with csv_path.open("xb") as stream:
+                    stream.write(csv_bytes)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                receipt["csv_file_sha256"] = hashlib.sha256(csv_bytes).hexdigest()
+                receipt["stage"] = "one_user_served"
+            else:
+                receipt["stage"] = "one_user_unserved_stop_dispatch"
+            atomic_json(receipt_path, receipt)
+            # No raw output, original user/asset IDs or private paths printed.
+            return {"stage": receipt["stage"], "user_index": 0,
+                    "worker_attempts": 1,
+                    "native_status": outcome["status"],
+                    "method_accepted": record["method_accepted"],
+                    "fallback_used": record["fallback_used"],
+                    "operational_failure": record["operational_failure"],
+                    "prediction_rows": 10 if record["final_asset_ids"] is not None else 0,
+                    "receipt_present": True, "scoring_performed": False,
+                    "full_500_submission": False,
+                    "policy_file_sha256": PINNED_POLICY_FILE_SHA256,
+                    "model_inventory_file_sha256": PINNED_MODEL_INVENTORY_SHA256}
+        except BaseException as exc:
+            receipt.update(
+                stage="failed_closed_after_native",
+                failure_type=type(exc).__name__,
+                finished_at=utc_now(),
+                elapsed_wall_seconds=time.monotonic()-beginning,
+                complete_submission=False,
+            )
+            try:
+                atomic_json(receipt_path, receipt)
+            except BaseException:
+                # Preserve the original projection/publication exception.
+                pass
+            raise
     finally:
         os.umask(old_umask)
