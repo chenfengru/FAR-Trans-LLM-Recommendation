@@ -270,47 +270,79 @@ def run_frozen_a0(*, bundle_dir, mappings_path, policy_path,
         ledger["finished_at"] = utc_now()
         ledger["total_elapsed_seconds"] = time.monotonic() - began
         if finished_all and max_users == 500:
-            attempts = {
-                "schema": "fkn-final-saved-attempts-v1",
-                "input_inventory_sha256": INVENTORY_SHA256,
-                "input_manifest_sha256": input_document["input_manifest_sha256"],
-                "mappings_sha256": independent.fingerprint(mappings),
-                "policy_sha256": independent.fingerprint(policy),
-                "run_config_sha256": independent.fingerprint(config),
-                "records": records,
-            }
-            csv_text = csv_buffer.getvalue()
-            result = independent.validate_saved(input_document, mappings, policy,
-                                                config, attempts, csv_text)
-            if (not result["complete_submission"]
-                    or result["users_accounted_for"] != 500
-                    or result["prediction_rows"] != 5000):
-                raise ValueError("Independent 500-user acceptance refused")
-            attempts_sha = save_canonical_new(dest / "attempts.json", attempts)
-            csv_bytes = csv_text.encode("utf-8")
-            fd = os.open(dest / "predictions.csv",
-                         os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "wb") as f:
-                f.write(csv_bytes)
-                f.flush()
-                os.fsync(f.fileno())
-            ledger.update(phase="full_submission_ready",
-                          attempts_sha256=attempts_sha,
-                          predictions_sha256=hashlib.sha256(csv_bytes).hexdigest(),
-                          independent_complete=True)
+            # Distinguish completion of model attempts from final independent
+            # acceptance and publication. Never redraw users after a failure.
+            ledger.update(phase="final_acceptance_in_progress",
+                          terminal_records=len(records), independent_complete=False)
             atomic_json(ledger_path, ledger)
-            return {
-                "phase": ledger["phase"], "users_served": 500,
-                "prediction_rows": 5000, "complete_submission": True,
-                "accepted_users": result["accepted_users"],
-                "fallback_users": result["fallback_users"],
-                "unserved_users": 0,
-                "model_worker_attempts": 500,
-                "source_and_policy_pinned": True,
-                "attempts_file_sha256": attempts_sha,
-                "predictions_file_sha256": ledger["predictions_sha256"],
-                "recommendation_metrics_computed": False,
-            }
+            final_stage = "independent_acceptance"
+            try:
+                attempts = {
+                    "schema": "fkn-final-saved-attempts-v1",
+                    "input_inventory_sha256": INVENTORY_SHA256,
+                    "input_manifest_sha256": input_document["input_manifest_sha256"],
+                    "mappings_sha256": independent.fingerprint(mappings),
+                    "policy_sha256": independent.fingerprint(policy),
+                    "run_config_sha256": independent.fingerprint(config),
+                    "records": records,
+                }
+                csv_text = csv_buffer.getvalue()
+                result = independent.validate_saved(input_document, mappings, policy,
+                                                    config, attempts, csv_text)
+                if (not result["complete_submission"]
+                        or result["users_accounted_for"] != 500
+                        or result["prediction_rows"] != 5000):
+                    raise ValueError("Independent 500-user acceptance refused")
+                final_stage = "attempts_publication"
+                attempts_sha = save_canonical_new(dest / "attempts.json", attempts)
+                csv_bytes = csv_text.encode("utf-8")
+                final_stage = "predictions_publication"
+                fd = os.open(dest / "predictions.csv",
+                             os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as f:
+                    f.write(csv_bytes)
+                    f.flush()
+                    os.fsync(f.fileno())
+                final_stage = "ledger_finalization"
+                ledger.update(phase="full_submission_ready",
+                              attempts_sha256=attempts_sha,
+                              predictions_sha256=hashlib.sha256(csv_bytes).hexdigest(),
+                              independent_complete=True)
+                atomic_json(ledger_path, ledger)
+                return {
+                    "phase": ledger["phase"], "users_served": 500,
+                    "prediction_rows": 5000, "complete_submission": True,
+                    "accepted_users": result["accepted_users"],
+                    "fallback_users": result["fallback_users"],
+                    "unserved_users": 0,
+                    "model_worker_attempts": 500,
+                    "source_and_policy_pinned": True,
+                    "attempts_file_sha256": attempts_sha,
+                    "predictions_file_sha256": ledger["predictions_sha256"],
+                    "recommendation_metrics_computed": False,
+                }
+            except BaseException as exc:
+                # 500 native receipts are immutable evidence. A postrun
+                # rejection must never look like unfinished generation.
+                # Any partial publication stays quarantined in the private
+                # directory, not a valid complete submission.
+                ledger.update(
+                    phase="final_audit_or_publication_failed",
+                    final_failure_stage=final_stage,
+                    last_exception_type=type(exc).__name__,
+                    independent_complete=False,
+                    finished_at=utc_now(),
+                    total_elapsed_seconds=time.monotonic()-began,
+                    attempts_file_present=(dest / "attempts.json").exists(),
+                    predictions_file_present=(dest / "predictions.csv").exists(),
+                )
+                try:
+                    atomic_json(ledger_path, ledger)
+                except BaseException:
+                    # The original validation/I-O error must not be masked
+                    # if the filesystem also refuses to write the ledger.
+                    pass
+                raise
         ledger["phase"] = (
             "one_user_diagnostic_complete" if finished_all else "stopped_incomplete"
         )
