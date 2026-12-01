@@ -1,9 +1,9 @@
-"""Dormant, source-reviewable official A0 single-user MLX execution implementation.
+"""Owner-authorized, source-auditable A0 single-user MLX path.
 
-IMPORTANT: no executable CLI; only callable after the separately reviewed
-official_one_user_runner.require_real_approval gate is explicitly enabled.
-Actual official model execution is NOT authorized by the policy confirmation.
-This file never scores or reads future labels. One user, one attempt, no retry.
+The owner specifically authorized the A0 one-user and 500-user run; Yuqi's
+policy approval is separate, not a claim of her live-code sign-off.
+No executable CLI here; use official_a0_batch for the explicitly invoked run.
+This module never scores or reads future labels. One user, one attempt, no retry.
 """
 import hashlib
 import json
