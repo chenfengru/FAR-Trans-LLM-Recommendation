@@ -1,5 +1,15 @@
 # Official Final outcome-free input preparation — review and private handoff
 
+## Dated status update — 1 December 2026
+
+This update supersedes earlier delivery restrictions **for the explicitly authorized private Release only**, without rewriting the historical preparation record below. The actual immutable bundle is available at [the private verification repository Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-2026-inputs-original-assets-20261130-v1). ZIP: **707,098 bytes**, SHA-256 `9a6c039ed0bcbf57feea5d0b07868c8df24e8e8aa296b8e8277d6f274def445d`; original inventory SHA-256 `d55e7efd0901b93b3853eacbd46dfc8b7e70ebdc54fd02f4fdd131cc094a755d`. Sender-side authenticated download round trip verified all three assets, archive CRC, archived/separate inventory equality and exact bytes/hashes of all seven payloads; input-only validation of the extracted download passed. No records are copied into this main-repository PR.
+
+Chen's [8/8 Mac result at input-validator revision `7f953e460cab086aca7ff706218dbcb04bb9ca72`](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/36#issuecomment-7308433372) is **synthetic code-test evidence only**. It does not validate recipient receipt of the actual 500-user payload or its historical provenance. **Recipient real-bundle input-only validation remains pending.** Please download with authorized private access, verify ZIP/inventory pins, then run `official_inputs validate` from a separate complete checkout of that exact code revision and return exact revision/environment, inventory pin, exit/result summary and counts. Do not post real records or private paths. Documentation changes do not replace the original code/source pins or require bundle regeneration.
+
+Accepted interface direction: preserve original bundle bytes in original ISIN space; use a **separate model-facing view** assigning `C01`…`C50` to preserved candidate positions; seal forward/inverse mappings and ordered mapping hashes; inverse-project accepted outputs exactly once; use Control fallback directly in original ISIN space. No real mappings are generated and the bundle's `pending_not_assigned` remains an immutable historical fact. Proposed method label **`final_qwen3_feature_only` awaits Chen's confirmation**. Exact versioned mapping serialization/hash details belong in the adapter contract. EOS, operational-error, recovery and serving policies remain pending separately. This status/interface reply does not authorize or launch official inference.
+
+---
+
 **30 November 2026. Preparation/validation complete in original-asset space; aliases remain `pending_not_assigned`.** This PR publishes code, invented tests and a shareable summary only. The private bundle is **not uploaded or transferred**. No inference, relevance scoring, baseline rerun, final-method selection or synthetic-guard bypass is authorized by this delivery.
 
 ## Verified preparation results
