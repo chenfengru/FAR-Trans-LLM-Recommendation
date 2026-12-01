@@ -108,9 +108,10 @@ def verify_snapshot_bytes(snapshot, inventory_path):
 
 def checked_policy_file(path):
     path = Path(path).expanduser().resolve(strict=True)
-    if file_sha256(path) != PINNED_POLICY_FILE_SHA256:
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != PINNED_POLICY_FILE_SHA256:
         raise ValueError("Official A0 policy bytes changed")
-    policy = strict_load(path.read_bytes())
+    policy = strict_load(raw)
     check_declared_policy(policy, synthetic_only=False)
     independent.check_policy(policy, synthetic_only=False)
     if (policy["status"] != "jointly_confirmed"
@@ -245,13 +246,12 @@ def execute_pinned_one(*, bundle_dir, mappings_path, policy_path, output_dir,
         control = {"user_id": prepared["user_id"],
                    "control_top10": list(prepared["control_top10"])}
         independent.check_record(record, frozen, mapping, control, policy)
-        config["model_runtime"]["runtime_worker_report"] = (
-            outcome["state"].get("model", "not_observed")
-        )
-        config["model_runtime"]["rendered_token_ids_sha256"] = (
-            outcome["state"].get("rendered_token_ids_sha256")
-        )
+        # A frozen run-config must not silently change after a model response.
+        # Observed child metadata and rendered-token bindings are attempt evidence.
         receipt.update(
+            child_model_provenance=outcome["state"].get("model"),
+            child_rendered_token_ids_sha256=outcome["state"].get(
+                "rendered_token_ids_sha256"),
             stage="normalized", finished_at=utc_now(),
             elapsed_wall_seconds=time.monotonic()-beginning,
             native_status=outcome["status"],
