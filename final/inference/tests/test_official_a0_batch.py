@@ -121,6 +121,50 @@ class OfficialA0BatchTests(unittest.TestCase):
         self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
         self.assertNotIn("SYN_USER_", json.dumps(report))
 
+    def test_final_independent_rejection_preserves_500_receipts(self):
+        FakeExecutor.fail_at = None
+        with patch.object(
+            batch.independent, "validate_saved",
+            side_effect=ValueError("invented independent rejection"),
+        ):
+            with self.assertRaisesRegex(ValueError, "invented independent rejection"):
+                self.run_batch("a0-official-audit-reject", 500)
+        folder = self.root / "a0-official-audit-reject"
+        ledger = json.loads((folder / "ledger.json").read_text())
+        self.assertEqual(ledger["terminal_records"], 500)
+        self.assertEqual(ledger["phase"], "final_audit_or_publication_failed")
+        self.assertEqual(ledger["final_failure_stage"], "independent_acceptance")
+        self.assertEqual(ledger["last_exception_type"], "ValueError")
+        self.assertFalse(ledger["independent_complete"])
+        self.assertIsNotNone(ledger["finished_at"])
+        self.assertFalse((folder / "attempts.json").exists())
+        self.assertFalse((folder / "predictions.csv").exists())
+        self.assertTrue((folder / "user-499" / "native_outcome.json").is_file())
+
+    def test_final_predictions_write_failure_is_not_success_or_rerun(self):
+        FakeExecutor.fail_at = None
+        actual_open = batch.os.open
+
+        def refuse_predictions(path, flags, mode=0o777):
+            if Path(path).name == "predictions.csv":
+                raise OSError("invented output I/O failure")
+            return actual_open(path, flags, mode)
+
+        with patch.object(batch.os, "open", side_effect=refuse_predictions):
+            with self.assertRaisesRegex(OSError, "invented output I/O failure"):
+                self.run_batch("a0-official-publish-fail", 500)
+        folder = self.root / "a0-official-publish-fail"
+        ledger = json.loads((folder / "ledger.json").read_text())
+        self.assertEqual(ledger["terminal_records"], 500)
+        self.assertEqual(ledger["phase"], "final_audit_or_publication_failed")
+        self.assertEqual(ledger["final_failure_stage"], "predictions_publication")
+        self.assertTrue(ledger["attempts_file_present"])
+        self.assertFalse(ledger["predictions_file_present"])
+        self.assertFalse(ledger["independent_complete"])
+        self.assertTrue((folder / "attempts.json").is_file())
+        self.assertFalse((folder / "predictions.csv").exists())
+        self.assertTrue((folder / "user-499" / "receipt.json").is_file())
+
     def test_stop_at_timeout_no_resume_or_fabricated_predictions(self):
         FakeExecutor.fail_at = 2
         report = self.run_batch("a0-official-timeout", 500)
