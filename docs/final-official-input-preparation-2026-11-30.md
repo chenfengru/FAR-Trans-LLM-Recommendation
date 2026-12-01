@@ -1,5 +1,17 @@
 # Official Final outcome-free input preparation — review and private handoff
 
+## Input-only closeout — 1 December 2026
+
+Recipient [real-input acceptance](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/36#issuecomment-7309092510) is now recorded at validator revision `7f953e460cab086aca7ff706218dbcb04bb9ca72`: archive CRC/member checks, separate/extracted inventory equality, 7/7 payload checks and input-only validation for 500 users/25,000 rows/500 Control orders. The recipient explicitly qualified the absence of a separately logged local ZIP SHA command; asset metadata verification is not relabelled as that command. Historical feature recomputation was not independently replayed by the recipient.
+
+Recipient [mapping acceptance](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/37#issuecomment-7310203339) reports independent PR #37 `check_inputs`/`check_mappings` at `5a692448b35a4b43d95fa332fa5e75858321b202`, 500/500 routes, mapping file SHA-256 `6f28c1feb3c00df4e8d9a70fdae6aef7350007a3f194d6bfea972e8cfb0499e6` and ordered mapping hash `bb5a260e50693477c12799736f2d5c2db52757938b7e2f98fb0b64d43c1c0da0`. Model-facing mappings are separate; original bundle bytes and its historical `pending_not_assigned` marker remain unchanged.
+
+[Policy is explicitly confirmed](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/37#issuecomment-7316864768): `method_label=final_qwen3_feature_only`, `require_eos=true`, `invalid_returned=control_top10`, `incomplete_returned=control_top10`, `operational_failure=unserved`, `recovery=single_attempt_no_retry`; strict whole-output JSON/ten unique aliases, no extraction/repair/automatic retry, original-ISIN Control fallback, preserve evidence and stop on operational failure. This does not certify the newly added inference implementation. Owner execution permission is recorded separately in [7317535329](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/37#issuecomment-7317535329); it is not an output-completion or correctness claim.
+
+**PR #36 merge acceptance is limited to input preparation/validation code, unchanged source-reviewed feature/Control definitions, shareable documentation and attributed input/mapping evidence. It does not accept a model run, predictions, #34/live code, real saved-output acceptance, scores, or a completed Final submission.** No new input/model/scoring/baseline run is made for closeout. Existing producer 8/8 and recipient 8/8 unit tests apply to the unchanged code; documentary updates preserve older dated records below. PR #37 remains an independent Draft review, not automatically merged.
+
+---
+
 ## Dated status update — 1 December 2026
 
 This update supersedes earlier delivery restrictions **for the explicitly authorized private Release only**, without rewriting the historical preparation record below. The actual immutable bundle is available at [the private verification repository Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-2026-inputs-original-assets-20261130-v1). ZIP: **707,098 bytes**, SHA-256 `9a6c039ed0bcbf57feea5d0b07868c8df24e8e8aa296b8e8277d6f274def445d`; original inventory SHA-256 `d55e7efd0901b93b3853eacbd46dfc8b7e70ebdc54fd02f4fdd131cc094a755d`. Sender-side authenticated download round trip verified all three assets, archive CRC, archived/separate inventory equality and exact bytes/hashes of all seven payloads; input-only validation of the extracted download passed. No records are copied into this main-repository PR.
