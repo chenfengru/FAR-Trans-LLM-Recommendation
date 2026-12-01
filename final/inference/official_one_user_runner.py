@@ -1,9 +1,10 @@
-"""Review-stage official single-user Runner: closed real-launch gate.
+"""Owner-authorized official A0 single-user API; public CLI remains preflight-only.
 
-No official model execution is enabled in this revision. To launch even one
-real user, the team must separately review and commit an explicit authorization
-reference, the exact policy-byte SHA-256, and an approved model snapshot pin.
-The public CLI is preflight-only. It prints only aggregate/pin evidence.
+Explicit owner A0 single/500 authorization is source-pinned separately from
+Yuqi's policy confirmation. The live API is available only with the correct
+authorization reference and immutable policy/model inventory byte pins.
+The public CLI is still preflight-only; batch execution uses
+final.inference.official_a0_batch as a separate explicit entrypoint.
 
 The core accepts already-provided Executor results so invented-only regression
 tests can verify private journaling, original-ID projection, and Yuqi PR37's
