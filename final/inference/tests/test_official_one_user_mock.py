@@ -15,11 +15,15 @@ from final.inference.tests.test_official_pr37_bridge import prepared_from_case
 
 
 class OfficialOneUserMockTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.invented_template = invented_case()
+
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.private = Path(self.temp.name)
-        self.case = invented_case()
+        self.case = self.invented_template
         self.index = 1  # invented original IDs: SYN_ASSET_*, never aliases
         self.prepared = prepared_from_case(self.case, self.index)
         self.prepared["prompt"] = (
