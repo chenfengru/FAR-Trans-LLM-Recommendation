@@ -60,8 +60,12 @@ def run_mock_one(prepared, output, executor, policy, *, private_root):
             or not prepared["user_id"].startswith("SYN_USER_")
             or type(prepared.get("prompt")) is not str
             or not prepared["prompt"]
-            or any(str(cid) in prepared["prompt"]
-                   for cid in prepared.get("candidate_ids", ()))):
+            or type(prepared.get("candidate_ids")) not in (tuple, list)
+            or len(prepared["candidate_ids"]) != 50
+            or len(set(prepared["candidate_ids"])) != 50
+            or any(type(cid) is not str or not cid.startswith("SYN_ASSET_")
+                   for cid in prepared["candidate_ids"])
+            or any(cid in prepared["prompt"] for cid in prepared["candidate_ids"])):
         raise ValueError("Invented model-only prompt required")
     check_declared_policy(policy, synthetic_only=True)
     if (policy["status"] != "synthetic_test_only"
