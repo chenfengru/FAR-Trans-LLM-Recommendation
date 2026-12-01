@@ -93,7 +93,7 @@ class OfficialOneUserRunnerTests(unittest.TestCase):
         self.assertIsNone(receipt["attempt"]["final_asset_ids"])
 
     def test_real_launch_refused_before_all_inputs(self):
-        with self.assertRaisesRegex(PermissionError, "NOT authorized"):
+        with self.assertRaisesRegex(PermissionError, "do not match reviewed authorization"):
             runner.launch_one_real(
                 bundle_dir="/nonexistent-private", mappings_path="/missing",
                 policy_path="/missing", output_dir=self.root / "official-one-real",
