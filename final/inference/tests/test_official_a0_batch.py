@@ -1,4 +1,5 @@
 """Invented-only tests of single-user/full-500 A0 orchestration; no MLX or labels."""
+import copy
 import csv
 import hashlib
 import json
@@ -33,15 +34,24 @@ class FakeExecutor:
 class OfficialA0BatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.case = invented_case()
+        cls.invented_template = invented_case()
 
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        self.case = copy.deepcopy(self.invented_template)
         self.snapshot = self.root / batch.MODEL_REVISION
         self.snapshot.mkdir()
         document, mappings, policy, config, attempts = self.case
+        # Yuqi's invented_case() deliberately pins a *synthetic* inventory.
+        # This mocked batch uses the official frozen A0 inventory constant.
+        # Align both sides of the contract without weakening check_config.
+        # No real inventory/data is opened or replaced here.
+        document["input_inventory_sha256"] = batch.INVENTORY_SHA256
+        mappings["input_inventory_sha256"] = batch.INVENTORY_SHA256
+        self.assertEqual(mappings["input_manifest_sha256"],
+                         document["input_manifest_sha256"])
         self.policy = dict(policy)
         self.policy["status"] = "jointly_confirmed"
         self.policy["method_label"] = "final_qwen3_feature_only"
