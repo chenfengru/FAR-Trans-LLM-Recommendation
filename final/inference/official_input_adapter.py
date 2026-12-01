@@ -14,7 +14,7 @@ from individual.xiayuqi.final_integration import official_inputs
 from individual.xiayuqi.final_integration.fixture import digest, strict_load
 
 INVENTORY_SHA256 = "d55e7efd0901b93b3853eacbd46dfc8b7e70ebdc54fd02f4fdd131cc094a755d"
-METHOD_PROPOSED = "qwen3_4b_mlx_three_feature_top50"
+METHOD_PROPOSED = "final_qwen3_feature_only"
 EXPECTED_FIELDS = {"candidate_id", "prior_asset_buys", "category_affinity", "normalized_popularity"}
 
 
