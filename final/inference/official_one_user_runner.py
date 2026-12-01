@@ -170,21 +170,29 @@ def record_one_native_outcome(prepared, saved_mapping, outcome, policy, output_d
 
 def launch_one_real(*, bundle_dir, mappings_path, policy_path, output_dir,
                     snapshot, snapshot_manifest_sha256, authorization_reference,
-                    user_index=0, timeout_seconds=180):
-    """Prepared live path. Unconditionally refuses until constants are reviewed.
+                    model_inventory_path=None, user_index=0, timeout_seconds=180):
+    """Live native wiring is implemented, but the default approval gate is shut.
 
-    No attempts at inference can start in the committed default state.
-    Future approval patch must bind exact policy bytes, user range, snapshot
-    bytes and PR37-compatible saving protocol BEFORE enabling this function.
+    A reviewed source patch must supply a distinct real-execution approval
+    reference and exact policy/model inventory file-byte pins. The PR37 *policy*
+    confirmation is NOT a live-execution authorization. No --execute CLI exists.
     """
     require_real_approval(
         authorization_reference=authorization_reference,
         policy_file_sha256=REVIEWED_POLICY_FILE_SHA256,
         snapshot_manifest_sha256=snapshot_manifest_sha256,
     )
-    # Intentionally no Executor.run() here: enabling the gate alone must
-    # never be sufficient to start a real worker before a separate review.
-    raise PermissionError("Real MLX worker and private receipt writer are not wired in this revision")
+    from .official_a0_live import execute_pinned_one
+    return execute_pinned_one(
+        bundle_dir=bundle_dir,
+        mappings_path=mappings_path,
+        policy_path=policy_path,
+        output_dir=output_dir,
+        snapshot=snapshot,
+        model_inventory_path=model_inventory_path,
+        authorization_reference=authorization_reference,
+        user_index=user_index, timeout_seconds=timeout_seconds,
+    )
 
 
 def main():
