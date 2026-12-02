@@ -3,6 +3,7 @@
 **Date:** 2 December 2026  
 **Status:** PROPOSED TEAM TASK ALLOCATION — **awaiting Yuqi's explicit acceptance**, course-instructor feedback and applicable execution/data-access authorization. This document records a plan; it does not approve new data access, model inference or release of private artifacts.  
 **Repository:** `chenfengru/FAR-Trans-LLM-Recommendation`  
+**Repository cleanup (2 Dec 2026):** PR #38 (frozen A0 scored evidence) was squash-merged into `main` at `a785a691b0c87de04ff27879a7e91c1862b7ac95`; PR #37 (independent acceptance source) was squash-merged at `f81872eeb0ef89c5d3c2f4c7fd5e8ea84f3baa46`. The older PR #32 was **closed without merging as superseded**, not deleted; its NO-GO scientific/authorization cautions still apply until explicitly resolved. PRs #40/#41 remain Draft source handoffs awaiting Yuqi's review. No A0/G0/G1 frozen run has been modified.  
 **Related:** [agreed hardware-aware division](final-team-workflow-proposal-2026-11-27.md), [extension proposal still awaiting feedback](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/32), [official frozen A0 evaluation](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/38).
 
 ## 1. Why split the work?
@@ -88,7 +89,7 @@ A preliminary report/feedback request is targeted for **2 Dec 2026, 17:00 MSK (u
 Before selecting a final extension:
 - Ask the instructor whether a stronger purely conventional recommender may be the submitted final method when the LLM intervention underperforms, while reporting A0 fairly.
 - Ask whether the proposed chronological development-only retrieval/recency/LambdaMART extension and ID-factorial are appropriate and permitted.
-- Reconcile **PR #32's pending-feedback/NO-GO extension status**, already executed G0/G1 development audits, and any new training/inference authorization with the team's actual decisions.
+- Reconcile **the unresolved feedback/authorization gates in the superseded PR #32**, already executed G0/G1 development audits, and any new training/inference authorization with the team's actual decisions.
 - Require explicit Yuqi acceptance for the new work assignment; a merged coordination document does not equal acceptance or approve execution.
 - Only one frozen final method/configuration and compliant output should be submitted, with independently reviewed evidence. Never use officially revealed labels to tune on the final cohort.
 
