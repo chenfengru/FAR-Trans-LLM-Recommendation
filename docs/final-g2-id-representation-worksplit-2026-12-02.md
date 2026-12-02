@@ -3,8 +3,8 @@
 **Date:** 2 December 2026  
 **Status:** PROPOSED TEAM TASK ALLOCATION — **awaiting Yuqi's explicit acceptance**, course-instructor feedback and applicable execution/data-access authorization. This document records a plan; it does not approve new data access, model inference or release of private artifacts.  
 **Repository:** `chenfengru/FAR-Trans-LLM-Recommendation`  
-**Repository cleanup (2 Dec 2026):** PR #38 (frozen A0 scored evidence) was squash-merged into `main` at `a785a691b0c87de04ff27879a7e91c1862b7ac95`; PR #37 (independent acceptance source) was squash-merged at `f81872eeb0ef89c5d3c2f4c7fd5e8ea84f3baa46`. The older PR #32 was **closed without merging as superseded**, not deleted; its NO-GO scientific/authorization cautions still apply until explicitly resolved. PRs #40/#41 remain Draft source handoffs awaiting Yuqi's review. No A0/G0/G1 frozen run has been modified.  
-**Related:** [agreed hardware-aware division](final-team-workflow-proposal-2026-11-27.md), [extension proposal still awaiting feedback](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/32), [official frozen A0 evaluation](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/38).
+**Repository cleanup (2 Dec 2026):** PR #38 (frozen A0 scored evidence) was squash-merged into `main` at `a785a691b0c87de04ff27879a7e91c1862b7ac95`; PR #37 (independent acceptance source) was squash-merged at `f81872eeb0ef89c5d3c2f4c7fd5e8ea84f3baa46`. The older PR #32 was **closed without merging as superseded**, not deleted; its NO-GO scientific/authorization cautions still apply until explicitly resolved. PRs #40/#41 remain Draft source handoffs. Yuqi has now independently inspected their code and passed 9 G0 + 8 G1 synthetic tests (PR #42), but **has not independently reproduced the private historical aggregate results or approved the merges**. No A0/G0/G1 frozen run has been modified.  
+**Related:** [agreed hardware-aware division](final-team-workflow-proposal-2026-11-27.md), [historical extension proposal, closed unmerged](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/32), [official frozen A0 evaluation](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/38).
 
 ## 1. Why split the work?
 
@@ -12,7 +12,7 @@ The completed **official frozen A0** zero-shot Qwen3-4B feature-only reranker sc
 
 A separate label-free A0 diagnosis reported a **5.6613/10** mean Top10 set intersection among **499 model-accepted** users, and A0 choices had a mean original candidate position **19.9970**, compared with Control **11.9030**. Such associations do *not* establish causal position bias.
 
-Recent local **development-only** candidate and ranking audits (G0/G1, *owner-reported local results; not yet independently source-reviewed*) motivate improving retrieval and recency-aware ranking rather than assuming ID remapping improves nDCG:
+Recent local **development-only** candidate and ranking audits (G0/G1, *owner-reported historical aggregate results; source logic and 17 invented-only synthetic tests independently reviewed in PR #42, historical metrics not independently replayed*) motivate improving retrieval and recency-aware ranking rather than assuming ID remapping improves nDCG:
 
 - **G0 local branch** `codex/final-g0-retrieval-audit`, reported commit `0e4a46d9f66eb33e0124de4da56af788bc9c6ec7`; nine synthetic tests; local aggregate SHA-256 `003b76b696c89d51ac5b238b9174402e526deb8dae5a7634db24889f21b1c96b`.
 - **G1 local branch** `codex/final-g1-matched-ablation`, reported commit `2a6db06bd1b1e7a073f13a42def8699733d7ac28`; 17 synthetic tests and 116,300 matched-pool checks; local aggregate SHA-256 `98b3fde0473efd7a4ce6ac6f68c4809b480daad742a4c045eab519f8ad094d0d`; reported G1 implementation SHA-256 `348cc8154f6480f9024f1c55ca1df676110246189a508d9b8d4ffbb765e56c85`.
@@ -36,7 +36,7 @@ Recent local **development-only** candidate and ranking audits (G0/G1, *owner-re
 
 ## 3. Source-only G0/G1 handoff requirements
 
-The G0 and G1 source trees exist on **Chen's Mac only** until independently pushed. Do not reconstruct those files from aggregate numbers, claim they have already been transferred, or push an arbitrary checkout.
+G0 and G1 **source-only** trees were safely published as Draft PRs [#40](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/40) and [#41](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/41) after removing unrelated private-path-containing history. Yuqi reviewed both source trees and all 17 synthetic tests ([PR #42](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/42)); neither the historical private aggregates nor their full run/source maps have been handed off. The following is a preserved **historical source-only publication gate**, now fulfilled, not a new push instruction.
 
 For each local branch:
 
@@ -46,6 +46,18 @@ For each local branch:
 4. Push the **existing exact local commits** to isolated namespaced branches *only after checks*, **without force**, and open two Draft PRs against main. If either branch contains unrelated history, private evidence, conflicting commits or inaccessible dependencies, stop that push and prepare a reviewed clean source-only branch instead. **Never push a private commit then try to delete it.**
 5. Do **not** upload private `REPORT.md`, `aggregate.json` or `DECISION.md` wholesale without a line-by-line disclosure review. Source and authorized aggregate-only descriptions are sufficient.
 6. Record actual new remote PR URLs, exact HEADs, tests, module entry points, dependencies, and provenance in a follow-up comment.
+
+
+### Private G0/G1 historical-evidence handoff (pending bytes)
+
+Independent source review is **not** independent historical-results verification. The user's Mac has the original pinned private G0/G1 runs; this GitHub-connected session does not possess their bytes. Do not regenerate or copy their private contents into repository history. After byte-level audit, deliver only the minimally required **original** historical aggregate artifacts/source maps and non-sensitive metadata via a **new, private Release asset** in `chenfengru/FAR-Trans-April300-Independent-Verification`, which was verified private with `Uuu-7` holding write access. Use a new unique tag and no overwrites; verify the round-trip downloaded bytes and file inventory before publishing or announcing completion.
+
+Expected original SHA-256 checks:
+- G0 aggregate JSON: `003b76b696c89d51ac5b238b9174402e526deb8dae5a7634db24889f21b1c96b`.
+- G1 aggregate JSON: `98b3fde0473efd7a4ce6ac6f68c4809b480daad742a4c045eab519f8ad094d0d`.
+- G1 source implementation: `348cc8154f6480f9024f1c55ca1df676110246189a508d9b8d4ffbb765e56c85` (source pin, **not** an aggregate or archive checksum).
+
+Fail closed if any required original does not match its pin. Avoid raw user IDs/asset IDs, historical label arrays, per-user scores, official 500-user predictions/truth, machine-local absolute paths, credentials, original April300 files and unnecessary execution byproducts in uploaded assets. A manifest may be generated now but must be labeled *post-run packaging metadata*. No new historical reruns, scoring or inference. Yuqi should independently download and verify the files before claiming historical aggregate reproduction; **release transfer alone is not a completed independent replay**.
 
 ## 4. G2 ranking experiment — proposed for Yuqi
 
@@ -84,7 +96,7 @@ On a predeclared **historical development-only**, outcome-blind user set (e.g. 5
 
 ## 6. Instructor feedback and decision gates
 
-A preliminary report/feedback request is targeted for **2 Dec 2026, 17:00 MSK (user plan)**; do not misrepresent this as the official final submission deadline. The course Final instructions distinguish the team paper/submission from the individual defense on 15 December.
+A preliminary report/feedback request is targeted for **2 Dec 2026, 17:00 MSK (user plan)**; this is NOT a team submission deadline. **Written course-source conflict (awaiting instructor clarification):** the instructor's `FKN_Final_Defence_Instructions.md` inside the 27 Nov 2026 Final ZIP says **team submission 1 Dec 2026 at 18:00 MSK**. The separate provided `LLM4Rec. Final Project Defence(1).pdf`, **slide 1**, explicitly says **team submission 14 Dec 2026 at 24:00 MSK** and **defense Tue 15 Dec 2026** (also slide 15). Both are authentic supplied files but no explicit supersession announcement was verified. Do not silently rewrite the original ZIP or claim the extension is confirmed; ask the instructor which written deadline governs. Note that `14 Dec, 24:00 MSK` is the boundary immediately after that day ends, equivalent to `15 Dec, 00:00 MSK`.
 
 Before selecting a final extension:
 - Ask the instructor whether a stronger purely conventional recommender may be the submitted final method when the LLM intervention underperforms, while reporting A0 fairly.
@@ -95,8 +107,10 @@ Before selecting a final extension:
 
 ## 7. Immediate handoff checklist
 
-- [ ] Chen pushes G0 source-only Draft PR after full private-content audit.
-- [ ] Chen pushes G1 source-only Draft PR after full private-content audit.
+- [x] Chen safely pushed source-only G0 Draft PR #40, exact HEAD `fb73d3219462f6074e40c7853f66ac5f26e05765`.
+- [x] Chen safely pushed stacked source-only G1 Draft PR #41, exact HEAD `8b196d23a448b2c83c575fe6cdd88b2e26330813`.
+- [x] Yuqi independently reviewed both source trees and passed 17 invented-only synthetic tests; review report Draft PR #42.
+- [ ] Privately transfer the **exact existing G0 and G1 aggregate JSONs, historical source maps and provenance** to Yuqi; independently verify hashes/receipt. **Not completed by this document update**.
 - [ ] Yuqi acknowledges/adjusts the proposed G2 lead/CPU scope.
 - [ ] Chen builds **synthetic-only** ID-factorial harness; Yuqi reviews mapping/output contract.
 - [ ] Both review teacher feedback and freeze subsequent execution/metric protocol.
