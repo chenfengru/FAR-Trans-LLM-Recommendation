@@ -1,0 +1,76 @@
+{
+  "schema": "fkn-final-evaluation-shareable-provenance-v1",
+  "date": "2026-12-02",
+  "execution_sources": {
+    "inference_application_revision": "ba948798cc9293bb6b1746144ff686e25564792d",
+    "acceptance_dependency_revision": "5a692448b35a4b43d95fa332fa5e75858321b202",
+    "scoring_source_status": "Uncommitted historical script; byte-exact publication of executed source. Publication commit is not the execution revision.",
+    "scoring_source_sha256": "1ebca3cd692b9c38c6f0cb3f0e98e8906a5c296afd09991839c53072949e64f2",
+    "delivered_source_pins": {
+      "final/inference/core.py": "05610a802dcda4120058d52e006211199454988408d53ef63d9a9e3777a3acfe",
+      "final/inference/executor.py": "1cd1c970e03758f792f26fe221d7ca442f2323570e1e6f46f4c8fe1c59521e71",
+      "final/inference/model.py": "f0e107d48d8fd9f29411b12bc854a52d49abbef0e14995c802f516a1a145e361",
+      "final/inference/official_a0_batch.py": "2de88d19862647682d8bc22597ca2a69e6c19b3411547fc7fde2c5febdf8283b",
+      "final/inference/official_a0_live.py": "a30ccec4dac21f9cd49b840821cdfd222ee802cd378efa18dda4bc5558af87fb",
+      "final/inference/official_input_adapter.py": "b0345bf03aa580eb2a1876f39ce603e6e676bdc2ab93740a046954058b9465bd",
+      "final/inference/official_one_user_runner.py": "8f1bca956e56255ce258246e82a18b348a97e3432709a4f1f4d1446d991d317e",
+      "final/inference/official_saved_projection.py": "884fdf09b4b94ccd2384d448b68f468221ffe1aeaba90e3d504d3804ca6ec04c",
+      "hw2/inference/format_recovery.py": "03c1137cb712e54b74fd918904237f57755233a3c9d7abd2f2662aad10f02724",
+      "hw2/inference/output_validation.py": "908afceba0b419ee8c090bf405194ced50243fe28158eda9ad2caaf6848d6510",
+      "individual/xiayuqi/final_integration/saved_acceptance.py": "dcd86daf94d435b8a0378ef88d897c993e15c51f4c776e28c6740cdb1a3aa35b"
+    }
+  },
+  "artifact_sha256": {
+    "predictions": "ede798712ca54bb17e845c758f356561b4028f32dedc5347edef353a2b16dcfb",
+    "attempts": "8cba80657c7cfaa00019582036195e9a55adc6dbfc76dffc6905f11b6849be00",
+    "input_inventory": "d55e7efd0901b93b3853eacbd46dfc8b7e70ebdc54fd02f4fdd131cc094a755d",
+    "input_manifest_canonical": "ee316485aa64f1ac3c0c1eca6eb8918a3d6a74f466726e27730a035ecb8ccc4a",
+    "mappings_file": "6f28c1feb3c00df4e8d9a70fdae6aef7350007a3f194d6bfea972e8cfb0499e6",
+    "policy_file": "25636db10df1c872a3e498227615cb1458046837cda00e4eaf959e62459c5d48",
+    "run_config": "46deed8b0a0f720fe67e71c9c513a4125b781e6b4ce46b56c1228ca36d460dbb",
+    "control_csv": "327ae6d8cef44f666cbebdd34b9fd0d69d4f5d43725f86b12bf7e4e02049a50d",
+    "delivery_archive": "1da6aa01786fc14a2cf1769a1d3d44290656ac47b2eba0c75460c014d5e96285",
+    "delivery_inventory": "40e620a2999b0b4c37d46aa6a7343c0381f51e88dab0857163990713649f2cb7",
+    "private_audit_inventory": "c7b5d2ec8dfe588b4c539e5c315af35a40f94cccfcaa6fdca37c67fef7078bc6",
+    "aggregate-comparison.json": "41ffbd069710d5c8c927ef9e8ccad43655088213a1069650236a1287109efdd3",
+    "independent-metrics.json": "9cb3d7cf8914ee1ab555b7dc26913eb61ff959a3361cd389204c91943f04f6d0",
+    "acceptance-receipt.json": "a65f9f7f5405eb4049323de7726695cd4a26831b15ba36a101dd0a58e6f3248e",
+    "scoring-receipt.json": "592e63d2c0b4504545268cfac643546bba2a13fa4689ab384c8bf4e07c8712e4",
+    "supplemental-evidence.json": "a8d623e2a0b375e9c54482677369f505698fca4b0e25dcd6c4d0ec59a1a3c5c5",
+    "delivery-receipt.json": "bf0e646593259dc2efc9af2f8ef637d175be695e1ed1ceb9ee678b10fe4ac57d",
+    "scoring-started.json": "e8614c93bf7bc52897174280c3fcb09cdda251d1016b8591ddbae50ce15f4bd7",
+    "final_qwen3_feature_only-official-evaluator.json": "69cbf77ca5e78743fb9e26346b46965a5adbe834858d717637f480bae6274e29",
+    "frozen_control-official-evaluator.json": "71c52a09742955cb5fc5491749d83bcaf968d979fd26d73dae38bdc7d3a417f2",
+    "accept_delivery.py": "bb6f7dc09ed37d7a62cd5ce00ff37398d3fc38533a2750b0eb358177c77602cc",
+    "verify_delivery.py": "1d5d81eec47b16149da16e2601aef5e4d1654c4b6215f1f00b731663715638bf",
+    "finalize_audit.py": "7a6fd324ed4988f9808a524179e94896f38440810672490424e950fefadb5262"
+  },
+  "official_package_sha256": {
+    "protocol.json": "350165674ae34fbc8cad25051ee86eeae5930690bd96b4f6c65b6ef0af8e629d",
+    "users.txt": "22e733966f672916d07dcdf84820c68638419240c9ceab35b8fae146610d9393",
+    "fkn_final_evaluate.py": "f1d0db35c230da6630ed66a3005d1c8efd47f5bc0c5c2a2b41cbace205f76e1e",
+    "far_trans_starter/starter.py": "c19b21adeb824737d09835fb5b8818e2d310fee83e5af909eaf8897ea1705b24"
+  },
+  "official_data_sha256": {
+    "transactions.csv": "358871fa1311a802799df86e56c3d633513566965b01412d058e0f8fbe6cd54b",
+    "asset_information.csv": "33f9897b14087068fba53a0bc9e24a0031b096bd3ad3e977e534153f29b7a590",
+    "customer_information.csv": "c4ad52ebca90e32bf3df5eb64f362b7a3437b77d978b22627cc46927fe7064af",
+    "close_prices.csv": "6ba1fe8390b31dfb3ab4e3e824910f9e8da4684cb6074cdb82eb6422a323656d"
+  },
+  "verification_counts": {
+    "archived_files": 1527,
+    "delivery_inventory_entries": 1526,
+    "additional_archived_inventory_copy": 1,
+    "native_triplets": 500,
+    "prompt_byte_seals": 500,
+    "private_audit_inventory_entries": 1551
+  },
+  "scope": "Saved bytes, independent raw-parser/mapping/Control/policy consistency, delivered source pins and native evidence. Not independent attestation of historical model execution.",
+  "limitations": [
+    "Historical invocation transcript and historical package/environment captures were not delivered.",
+    "Model weights/cache contents were not delivered or independently rehashed here.",
+    "Instructor Ranker references are aggregates, not our reproduction; no paired inference against them.",
+    "No inference/baseline/scoring rerun for publication; publication only reverified the existing audit file inventory."
+  ],
+  "privacy": "No truth, per-user records/scores, raw responses, private receipt bodies, IDs or absolute machine paths published."
+}
