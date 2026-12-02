@@ -50,14 +50,14 @@ For each local branch:
 
 ### Private G0/G1 historical-evidence handoff (pending bytes)
 
-Independent source review is **not** independent historical-results verification. The user's Mac has the original pinned private G0/G1 runs; this GitHub-connected session does not possess their bytes. Do not regenerate or copy their private contents into repository history. After byte-level audit, deliver only the minimally required **original** historical aggregate artifacts/source maps and non-sensitive metadata via a **new, private Release asset** in `chenfengru/FAR-Trans-April300-Independent-Verification`, which was verified private with `Uuu-7` holding write access. Use a new unique tag and no overwrites; verify the round-trip downloaded bytes and file inventory before publishing or announcing completion.
+Independent source review is **not** independent historical-results verification. **Owner-local handoff completed on 2 Dec 2026:** [published private Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-g0-g1-original-aggregates-20261202-private-v1), tag `final-g0-g1-original-aggregates-20261202-private-v1`. GitHub independently confirms the Release is published, repository private and attachments present (ZIP, `post-run-file-inventory.json`, `SHA256SUMS`). Owner-local Codex reports allowlisted original aggregates, exact pin matching and three uploaded-asset round-trip byte checks. The GitHub connector did **not** independently inspect the ZIP binary; do not misrepresent this as a second download verification. Neither original file was changed and none was inserted into Git commit history.
 
 Expected original SHA-256 checks:
 - G0 aggregate JSON: `003b76b696c89d51ac5b238b9174402e526deb8dae5a7634db24889f21b1c96b`.
 - G1 aggregate JSON: `98b3fde0473efd7a4ce6ac6f68c4809b480daad742a4c045eab519f8ad094d0d`.
 - G1 source implementation: `348cc8154f6480f9024f1c55ca1df676110246189a508d9b8d4ffbb765e56c85` (source pin, **not** an aggregate or archive checksum).
 
-Fail closed if any required original does not match its pin. Avoid raw user IDs/asset IDs, historical label arrays, per-user scores, official 500-user predictions/truth, machine-local absolute paths, credentials, original April300 files and unnecessary execution byproducts in uploaded assets. A manifest may be generated now but must be labeled *post-run packaging metadata*. No new historical reruns, scoring or inference. Yuqi should independently download and verify the files before claiming historical aggregate reproduction; **release transfer alone is not a completed independent replay**.
+Archive reported SHA-256: `d1fd9026cebe1055c177ecf13f28f53351d52ff62d31ee9b6f28fe37bf2900b5`; post-run inventory reported SHA-256: `7a3e68608147de928a59a26a7eb144d8e1a7a71b8940bc721633a599079b6bfa`. File allowlist reported: `original/g0/aggregate.json`, `original/g1/aggregate.json`, `post-run/provenance.json`, `post-run/file-inventory.json`. If Yuqi observes any mismatch, stop without weakening pins or reconstructing originals. No new historical reruns, scoring, model training or inference is authorized by this handoff. **Release transfer alone is not a completed independent replay**.
 
 ## 4. G2 ranking experiment — proposed for Yuqi
 
@@ -110,7 +110,8 @@ Before selecting a final extension:
 - [x] Chen safely pushed source-only G0 Draft PR #40, exact HEAD `fb73d3219462f6074e40c7853f66ac5f26e05765`.
 - [x] Chen safely pushed stacked source-only G1 Draft PR #41, exact HEAD `8b196d23a448b2c83c575fe6cdd88b2e26330813`.
 - [x] Yuqi independently reviewed both source trees and passed 17 invented-only synthetic tests; review report Draft PR #42.
-- [ ] Privately transfer the **exact existing G0 and G1 aggregate JSONs, historical source maps and provenance** to Yuqi; independently verify hashes/receipt. **Not completed by this document update**.
+- [x] Publish and hand off the **exact original G0/G1 aggregate JSONs and historical source-map provenance** via the [published private Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-g0-g1-original-aggregates-20261202-private-v1), tag `final-g0-g1-original-aggregates-20261202-private-v1`; owner reports exact hash verification and uploaded-asset download round-trip checks, with handoff recorded in [PR #42 comment #7346363539](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/42#issuecomment-7346363539). This is **delivery, not Yuqi's independent historical replay**.
+- [ ] Yuqi independently downloads the private Release, verifies ZIP/inventory and source pins, and reconciles the original March/May/July aggregate results; report success or any discrepancy without rerunning unauthorized experiments.
 - [ ] Yuqi acknowledges/adjusts the proposed G2 lead/CPU scope.
 - [ ] Chen builds **synthetic-only** ID-factorial harness; Yuqi reviews mapping/output contract.
 - [ ] Both review teacher feedback and freeze subsequent execution/metric protocol.
