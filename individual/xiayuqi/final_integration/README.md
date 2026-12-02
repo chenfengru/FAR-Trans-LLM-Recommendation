@@ -1,5 +1,9 @@
 # Executable synthetic Final interface fixture — proposal only
 
+## Independent saved-output acceptance proposal (1 December)
+
+[`saved_acceptance.py`](saved_acceptance.py), [`test_saved_acceptance.py`](test_saved_acceptance.py) and [the explicit normalized contract](SAVED_ACCEPTANCE.md) add independent saved-prediction structure/parser/mapping/Control/status checks. The module reuses PR #36 input validation, imports no Chen inference implementation, rejects unknown schemas/missing mappings and requires an explicitly confirmed policy for real inputs; pending EOS/serving/recovery rules are not inferred. Only 11 necessary tests with invented 500-user saved-output examples ran (11/11 PASS); no real bundle or prediction was processed. This is a separate stacked Draft proposal, not acceptance of current native receipt schemas or permission to launch inference/score.
+
 ## Official original-asset preparation/validation (30 November follow-up)
 
 [`official_inputs.py`](official_inputs.py) and [`test_official_inputs.py`](test_official_inputs.py) prepare/validate the separately versioned **outcome-free official input schema**, using sealed baseline user/CBF candidate order and reviewed historical features/Control. See the [shareable summary and private handoff](../../../docs/final-official-input-preparation-2026-11-30.md) for schema and inventory pin. The private bundle is not in Git or transferred with this code; aliases remain `pending_not_assigned`. The module is not an inference launcher, and the real schema must **not** be passed through/bypass the synthetic-only guards described below. Existing 8/8 adapter test evidence is reused after publication source-parity checks; no inputs, tests, models or scoring are rerun for this delivery.
