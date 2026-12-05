@@ -1,10 +1,9 @@
-# Final project: G0/G1 source handoff, G2 ranker, and ID-representation study
+# Final project: LLM value, strong baselines, and robustness (revised two-track plan)
 
-**Date:** 2 December 2026  
-**Status:** PROPOSED TEAM TASK ALLOCATION — **awaiting Yuqi's explicit acceptance**, course-instructor feedback and applicable execution/data-access authorization. This document records a plan; it does not approve new data access, model inference or release of private artifacts.  
-**Repository:** `chenfengru/FAR-Trans-LLM-Recommendation`  
-**Repository cleanup (2 Dec 2026):** PR #38 (frozen A0 scored evidence) was squash-merged into `main` at `a785a691b0c87de04ff27879a7e91c1862b7ac95`; PR #37 (independent acceptance source) was squash-merged at `f81872eeb0ef89c5d3c2f4c7fd5e8ea84f3baa46`. The older PR #32 was **closed without merging as superseded**, not deleted; its NO-GO scientific/authorization cautions still apply until explicitly resolved. PRs #40/#41 remain Draft source handoffs. Yuqi has now independently inspected their code and passed 9 G0 + 8 G1 synthetic tests (PR #42), but **has not independently reproduced the private historical aggregate results or approved the merges**. No A0/G0/G1 frozen run has been modified.  
-**Related:** [agreed hardware-aware division](final-team-workflow-proposal-2026-11-27.md), [historical extension proposal, closed unmerged](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/32), [official frozen A0 evaluation](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/38).
+**Updated:** 5 December 2026 (supersedes earlier *proposed* G2-first strategy within this Draft PR)  
+**Status:** **Team proposal, not an authorization to run experiments.** General instructor feedback received 5 December; the specific new experimental protocol and Yuqi's revised task acceptance are still pending.  
+**Confirmed constraints from course/team:** the Final system **must include a substantive LLM component**. Team submission is **14 December 2026, 24:00 MSK**, with defense **15 December 2026**; do not ask again about these confirmed matters. Fine-tuning is optional, and **no future test-period data may be used for fine-tuning**.  
+**Repo:** `chenfengru/FAR-Trans-LLM-Recommendation`. This PR changes **documentation only**, not private artifacts or prior experiments.
 
 ## 1. Why split the work?
 
@@ -21,100 +20,95 @@ Recent local **development-only** candidate and ranking audits (G0/G1, *owner-re
 - **G0/G1 arithmetic distinction:** G0's original token-CBF ranking gave identical Top10 for CBF50 and Union50 on all three development populations; G1 uses a distinct *three-feature* scorer, for which this identity does not hold. G0 and G1 numeric values must never be conflated.
 - **Validation limits:** March/May/July cohorts overlap; July results have been observed and are reused *development* evidence, not an untouched independent test. No September–October official labels are permitted for extension model selection.
 
-## 2. Proposed owner-by-workstream split
+## 2. Instructor-feedback response: one paper, two complementary tracks
 
-| Workstream | Proposed lead | Scope and handoff |
+**Teacher's general guidance:** Explore more than one LLM application, consider non-CBF classical methods (collaborative filtering, association rules, matrix factorization, two-tower and PageRank are examples, **not a checklist to implement everything**), then fairly test **one falsifiable claim**. Think as consultants to an investment firm: *where does the LLM add value, which users benefit, and what are the latency/compute costs?* Negative outcomes of a single zero-shot method do not establish that LLMs are universally unhelpful.
+
+### Proposed ownership
+
+| Workstream | Lead (pending acceptance) | Deliverable |
 | --- | --- | --- |
-| G0/G1 **source-only** publication and reproducibility handoff | **Chen, via local Codex** | Carefully inspect and selectively publish source, invented-only tests and shareable documentation from the two **local** branches as separate Draft PRs. Nothing private in Git. This plan PR does **not** contain their code. |
-| G0/G1 independent source and protocol review | **Yuqi** | Verify candidate construction, point-in-time date gates, reference parity, tie policies and aggregates in an authorized local environment. No official test-label access. |
-| **G2 CPU**: recency/frequency ranker and optional grouped LightGBM LambdaMART | **Yuqi, subject to acceptance** | Fixed Recent-Buy50 and ranking-only ablation; predeclared chronological training/validation; test deterministic recency first; only then optionally train learning-to-rank and compare with *same-pool* Latest Buy and three-feature Control. |
-| **ID representation/position factorial** | **Chen** | Design/test 2×2 A0/A1/A2/A3 alias-binding versus input-row-order perturbations on development-only data; MLX inference only under applicable authorization, explicit compute budget and frozen policy; independently decode to original asset IDs. |
-| ID/mapping validity and independent saved-prediction checks | **Yuqi** | Check bijective mapping, decoded asset parity, raw response validity, EOS/fallback and label-free overlap against predeclared protocol; do not infer causal position bias from uncontrolled results. |
-| Paper, final model selection and defense | **Both** | Agree methodological claims and constraints. Prefer defensible non-LLM retrieval/ranker if score is stronger; retain negative A0 LLM study, its official comparator distinctions and interpretability/robustness evidence. |
+| **Track A — Strong non-LLM recommendation and score screening** | **Yuqi**, CPU only | Independently reconcile G0/G1 historical aggregates. Compare the four frozen classical references and **one or two** feasible alternative CPU methods beyond CBF (e.g., item-based collaborative filtering or buy co-occurrence/association). Recency/frequency G2 remains **tentative**, LightGBM optional. Produce one as-of, source-pinned strong **same-information** pool/ranker reference for matched LLM testing. |
+| **Track B — LLM's incremental value and robustness** | **Chen**, Mac MLX if separately approved | Inspect encoder/ranker literature and the instructor's examples. Screen at most **two** meaningfully distinct LLM integrations on approved historical development inputs: an asset-text encoder using LLM-derived views **or** a sequential/history-aware LLM ranker with richer pre-cutoff information. Compare to a baseline receiving the *same facts and candidates*. Preserve the 2x2 ID-binding × row-order study as an **explanatory robustness diagnostic**, not a replacement for evaluating recommendation benefit. |
+| **Integration, method selection, short paper, defense** | **Both** | Freeze **one** primary intervention/comparator/cohort/metric before an authorized confirmatory comparison; report overall and outcome-blind predeclared user segments, nDCG@10, coverage, invalidity, latency and costs. Attribute negative results narrowly and clearly. |
 
-**Hardware boundary:** Yuqi has stated her computer cannot support GPU-dependent experiments; her planned work must remain CPU-feasible. Chen owns all Qwen/MLX inference and model environment. Yuqi has not yet accepted the *specific* G2 request in this document.
+**Why this division?** Track A ensures the LLM is not compared against an artificially weak CBF reference; Track B tests a meaningful LLM contribution. The final submission must contain an LLM component that **actually contributes a testable feature, retrieval signal or ranking decision**. A purely traditional recommender is not an eligible final method, even when it performs better. Neither G2 nor ID-factorial automatically becomes the final claim.
 
-## 3. Source-only G0/G1 handoff requirements
+### Verified instructor examples
 
-G0 and G1 **source-only** trees were safely published as Draft PRs [#40](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/40) and [#41](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/41) after removing unrelated private-path-containing history. Yuqi reviewed both source trees and all 17 synthetic tests ([PR #42](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/42)); neither the historical private aggregates nor their full run/source maps have been handed off. The following is a preserved **historical source-only publication gate**, now fulfilled, not a new push instruction.
+The instructor's [FAR-Trans LLM examples](https://github.com/dryjins/RecSys-LLMs/tree/main/project/far-trans-llm) include an **LLM paraphrased-asset-text / TF-IDF encoder** and a **purchase-history/recency LLM ranker**. These are teaching *adaptations*, not guaranteed superior methods or direct official-500-user comparisons. The instructor also mentioned encoder RAG using news: **locate the exact dataset/code and verify source timestamps before claiming it is available or time-valid**. The inspected `encoder.py` paraphrase implementation is **not RAG**.
 
-For each local branch:
+Keep breadth small and deliberate: first inspect examples and literature; then compare a few inexpensive baselines; then choose one controlled claim. Do **not** spend the submission window implementing full two-tower, MF, PageRank and LambdaMART pipelines simultaneously.
 
-1. Verify `git rev-parse HEAD` against its reported local SHA and `git remote -v` against this repository; check `git status --porcelain`.
-2. Audit `git diff --name-status origin/main...HEAD`, `git ls-files` and the full file list/patch for sensitive user/asset records, future/official labels, private paths, run receipts, raw predictions, environment/keys, model weights and other restricted artifacts. Ensure the diff to main contains **only** intended public-safe source, invented-only tests and documentation. Note that a previously committed file cannot be hidden by `.gitignore` alone.
-3. Run synthetic tests again from the exact candidate head. Preserve test commands and results; cross-check advertised G0/G1 source and aggregate hashes against the author's local outputs.
-4. Push the **existing exact local commits** to isolated namespaced branches *only after checks*, **without force**, and open two Draft PRs against main. If either branch contains unrelated history, private evidence, conflicting commits or inaccessible dependencies, stop that push and prepare a reviewed clean source-only branch instead. **Never push a private commit then try to delete it.**
-5. Do **not** upload private `REPORT.md`, `aggregate.json` or `DECISION.md` wholesale without a line-by-line disclosure review. Source and authorized aggregate-only descriptions are sufficient.
-6. Record actual new remote PR URLs, exact HEADs, tests, module entry points, dependencies, and provenance in a follow-up comment.
+## 3. Evidence status: original experiments are frozen, independent audit is bounded
 
+- **Official Final A0:** feature-only zero-shot Qwen3-4B on the frozen 500-user official cohort: all-user nDCG@10 **0.026427406589756088** vs matched same-candidate/same-three-feature Control **0.04009407540839295**. This establishes a narrow negative result **for this model/prompt/data configuration**, *not* "LLMs do not help recommendation". Official Latest Buy **0.06422460274011026** is a different-candidate classical benchmark, not a matched LLM ablation. [Independent frozen report — merged PR #38](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/38).
+- **April300:** historical **Qwen2.5-7B** single ID-alias permutation study, distinct from Final Qwen3 A0. Decoded asset Top10 Overlap@10 reported **0.323411**; identical ordered Top10 in **1/299** both-valid pairs. This is an *alias-sensitivity observation* with one permutation, not evidence of causal position bias, accuracy improvement, or proof of the mechanism behind Final A0's score.
+- **G0/G1:** source-only Draft [G0 #40](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/40) and stacked [G1 #41](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/41) safely pushed; Yuqi independently inspected sources and passed **9+8 invented-only tests** in [Draft PR #42](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/42). Original aggregate and provenance bytes were transferred via [approved private Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-g0-g1-original-aggregates-20261202-private-v1) with owner-reported round-trip verification. **Yuqi's independent historical-aggregate download/reconciliation is still pending.** No merge approval or new study permission follows from source review.
+- **July G1:** Recent-Buy50 + restricted Latest Buy was reported as **0.080627** on *exposed development users*, **not official Final**; ~92.64% of its candidate slots were popularity fill. Comparisons need to account for pool-relative normalization/tie order. July results do not select the final LLM method.
+- **Immutability:** original frozen A0, April300, G0/G1 receipts and historical code/source pins stay intact. No old commits with private paths, private aggregate JSON, per-user scores, prompts, labels or model weights enter Git history. The closed-unmerged PR #32's scientific/exposure gates are **not automatically waived**.
 
-### Private G0/G1 historical-evidence handoff (pending bytes)
+## 4. Track A detailed proposal — CPU baselines and candidate/ranking reference
 
-Independent source review is **not** independent historical-results verification. **Owner-local handoff completed on 2 Dec 2026:** [published private Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-g0-g1-original-aggregates-20261202-private-v1), tag `final-g0-g1-original-aggregates-20261202-private-v1`. GitHub independently confirms the Release is published, repository private and attachments present (ZIP, `post-run-file-inventory.json`, `SHA256SUMS`). Owner-local Codex reports allowlisted original aggregates, exact pin matching and three uploaded-asset round-trip byte checks. The GitHub connector did **not** independently inspect the ZIP binary; do not misrepresent this as a second download verification. Neither original file was changed and none was inserted into Git commit history.
+**Question:** Which strong, low-cost recommender is the appropriate non-LLM comparator, given only permissible information before each prediction date?
 
-Expected original SHA-256 checks:
-- G0 aggregate JSON: `003b76b696c89d51ac5b238b9174402e526deb8dae5a7634db24889f21b1c96b`.
-- G1 aggregate JSON: `98b3fde0473efd7a4ce6ac6f68c4809b480daad742a4c045eab519f8ad094d0d`.
-- G1 source implementation: `348cc8154f6480f9024f1c55ca1df676110246189a508d9b8d4ffbb765e56c85` (source pin, **not** an aggregate or archive checksum).
+1. Retain **Popularity, CBF, Latest Buy and Latest Buy-or-Sell** under the identical development protocol, plus the existing G1 fixed-pool three-feature Control and within-pool Latest Buy. Do not confuse unrestricted and restricted candidate universes.
+2. Consider **one** additional CPU candidate, preferably *item-based CF* or *co-purchase/association ranking*. A second method (simple MF/graph ranking) is optional only if data density and time support it. Other algorithms mentioned by the instructor are research possibilities, not mandatory implementations.
+3. Freeze cohort, cutoff, eligible items, candidate budget, full-universe IDCG, empty-truth handling, repeat-buy policy and normalizations. Distinguish *retrieval* from *reranking* by matching candidate sets/ranking inputs whenever claiming an isolated effect. Log popularity-fill composition and source/feature pins.
+4. Produce all-user and nonempty-user nDCG@10, recall, oracle upper bound **separately**, stability, CPU runtime and methodology/limitations. No tuned selection based on official September–October results.
+5. **G2 recency/frequency remains provisional.** A deterministic rule with predeclared weights/ties may be a cheap option. LightGBM grouped LambdaMART requires an independently reviewed chronological training/validation design and separate permission, not a default task.
+6. Once permitted, provide Chen a **sealed strong matched baseline**, candidate universe/ordered pool and as-of inputs for Track B. Historical raw data and individual output arrays stay only in the approved private workflow.
 
-Archive reported SHA-256: `d1fd9026cebe1055c177ecf13f28f53351d52ff62d31ee9b6f28fe37bf2900b5`; post-run inventory reported SHA-256: `7a3e68608147de928a59a26a7eb144d8e1a7a71b8940bc721633a599079b6bfa`. File allowlist reported: `original/g0/aggregate.json`, `original/g1/aggregate.json`, `post-run/provenance.json`, `post-run/file-inventory.json`. If Yuqi observes any mismatch, stop without weakening pins or reconstructing originals. No new historical reruns, scoring, model training or inference is authorized by this handoff. **Release transfer alone is not a completed independent replay**.
+**Current execution status:** these extra baseline comparisons and G2 are **not yet run or authorized by this document**. Yuqi must accept or adjust this revised scope.
 
-## 4. G2 ranking experiment — proposed for Yuqi
+## 5. Track B detailed proposal — test one LLM benefit, diagnose robustness
 
-**Primary purpose:** test whether recency/frequency ordering adds value *within a fixed 50-candidate pool*, followed by optional trainable ranking with a strict chronological protocol.
+### B1. Small LLM-role screen, then one controlled claim
 
-- **Freeze candidate pool:** Recent-Buy50, exactly 50 unique eligible assets per user at each historical cutoff. Explicitly preserve the popularity-fill source flag and counts.
-- **G2-A deterministic ranking:** pool-restricted Latest Buy; three-feature Control; one *predeclared* recency/frequency rule with documented caps, decay, missing-history defaults and stable tie-breaks. Use identical pools, eligible universes and point-in-time data.
-- **G2-B optional LightGBM LambdaMART:** grouped user-query training on earlier development windows only; carefully ensure no train/validation overlap in target outcome windows and no future data leakage. Normalize features at each historical cutoff; avoid fitting popularity or other statistics on future transactions. Ranker evaluation with full-eligible IDCG and zero-scored empty-truth users.
-- **Metrics:** all-user and nonempty-user nDCG@10, candidate recall and oracle distinctly labeled; user-grouped uncertainties where feasible; rate of missing features, fallback, timing, CPU and memory, reproducibility hashes and source/test status.
-- **Gates:** do not choose a model by revealed Sep–Oct official 500-user scores; July has already been observed and must be described as reused development validation. If no genuinely new validation interval is available, transparently report the selection/uncertainty limit instead of inventing an independent test.
-- **Baseline:** July G1 `Recent-Buy50 + Latest Buy` **0.080627** (all users) is the key *development* ranker reference. Oracle **0.135362** is not an expected attainable improvement.
-- Any model training or new label access needs team agreement and applicable instructor/experiment authorization, distinct from this documentation-only PR.
+The existing **feature-only Qwen3-4B** is our negative reference for *one* intervention. Before ruling out LLM usefulness, inspect two distinct ways of using one:
 
-**Proposed branch:** `feature/xiayuqi-final-g2-recency-ltr`.
+- **Encoder option:** generate compact, fact-preserving asset descriptions from **pre-cutoff metadata** and incorporate them into the representation/retrieval pipeline. Matched reference: same original metadata/text without LLM-generated rewriting, with identical eligible universe and historical user context. The teacher's LLM paraphrase+TF-IDF code is a reference *implementation*, not RAG or a full paper reproduction. News-based RAG is **optional only after** verifying the exact teacher example and as-of article availability.
+- **Reranker option:** include permitted **chronological purchases/recency and asset metadata** in a zero-shot LLM ranking prompt. Compare on **exactly the same users, candidate pool and supplied features** with a conventional history/recency scorer that has access to the same information. Do not compare a history-rich LLM only with a weaker three-feature Control and call the difference an LLM effect.
+- Choose **one** feasible primary claim *before* the planned scored comparison, e.g.: "Given identical candidate sets and pre-cutoff history, a sequential-context LLM changes nDCG@10 versus a time-aware conventional ranker, and the incremental performance/cost differs across predeclared history-activity strata." This can fail; **do not assume improvement**.
+- Measure **overall nDCG@10**, nonempty-truth count/subset, original-candidate recall, strict output validity, confirmed EOS, fallback/unserved rates, per-user inference calls/tokens/latency and a defensible cost proxy. History strata are defined from **past data only**, fixed before outcomes are inspected. Include LLM generation amortization (per asset for encoder vs per user for reranker) when relevant.
+- Avoid a sham LLM step. The submitted system must genuinely use LLM-derived signals or decisions, and its contribution should be isolated by an ablation. If a bounded attempt does not improve ranking, say so without a universal negative generalization.
+- Optional fine-tuning is **not required**. Do not train/fine-tune on future September–October test-period data or select new variants from observed official labels.
 
-## 5. ID representation × input-position factorial — proposed for Chen
+### B2. Supporting 2×2 ID-binding × row-order diagnostic (still proposed)
 
-**Research question:** Does an LLM's decoded original-asset Top10 change when arbitrary aliases are reassigned, when presentation order changes, or both, while candidate membership and numerical rows are held fixed?
+For a predeclared, outcome-blind historical development cohort and **one exact frozen prompt/MLX configuration**, use:
+- **I0:** original alias-to-asset mapping M0, original row order P0;
+- **I1:** shuffled alias labels M1, original P0;
+- **I2:** **M0 unchanged**, shuffled row order P1 (moving a row must never renumber its alias);
+- **I3:** **same M1**, **same P1**.
 
-On a predeclared **historical development-only**, outcome-blind user set (e.g. 50 users; sample and seed selected *before* new outcome inspection), define a fixed 2×2 design:
+Preserve the canonical 50 assets and per-asset numeric values; seal bijection/inverse, independent alias/presentation/prompt/token hashes, EOS/status/fallback and asset-space Control Top10. HW3 prompt format and official Final A0 prompt format are **not byte-identical**: select one versioned new format for this experiment; **I0 is not an official A0 replay**. Invented-only invariance tests precede any authorized private cohort selection. Report paired decoded Top10 overlap/order/rank movement plus a prespecified factorial effect, clear incomplete/fallback denominators and limited repeat-run noise. ID stability is a reliability question, **not automatically a relevance gain**.
 
-| Condition | ID-to-asset alias assignment | Input row order |
-| --- | --- | --- |
-| I0 | original positional mapping | original order |
-| I1 | seeded independent random **bijection** | original order |
-| I2 | **same original ID-to-asset mapping**, no renumbering | seeded independent row permutation |
-| I3 | seeded independent ID bijection | seeded independent row permutation |
+The earlier 50×4+10-repeat budget (210 calls maximum) is a **proposal, not an approved run**; postpone if the main LLM value comparison needs the limited compute budget. The prior April300 300 users and official 500 must not be reused for adaptive prompt/seed tuning.
 
-**Essential isolation:** In I2, moving rows must *not* reassign the `C01..C50` aliases to new assets; otherwise alias and position are conflated. For each condition, separately seal mapping, presentation permutation and inverse mapping; recompute matching prompt hashes; freeze source/model/chat template, decoding, EOS, fallback and candidate/feature data. Test exact inverse mapping and per-asset feature equivalence on synthetic examples before any inference.
+## 6. Authorization, evidence, and short-paper scope
 
-**Endpoints:** strict format/EOS/operational coverage; paired Top10 asset intersection, order consistency, rank displacement and stable shared-asset Kendall correlation; feature-selection gaps; matched development-only nDCG if authorized. Include repeated original-condition runs when feasible to quantify nondeterministic generation separately from induced alias/position changes. Compare all four conditions on exactly the same users. Do not describe observed position association as causal until an actual intervention is tested.
+**Teacher's 5 Dec message is instructor-wide guidance, not a specific execution authorization.** Before new private-data access, label scoring, training, or model calls, both owners must review the proposal and obtain applicable approval under the still-unresolved scientific/exposure gates recorded in the closed-unmerged #32 and Draft #39. Source/documentation editing does not itself grant permission.
 
-**Do not** reuse the prior April300's sealed 300 users or the official 500 held-out A0 to select mapping methods or prompt tweaks. The March/May/July history may overlap earlier exposure, and should be disclosed as development-only.
+- **No official holdout reuse:** the September–October official cohort has already been scored, so those disclosed outcomes cannot guide LLM prompt choice, new methods, hyperparameters, or selective subgroup claims. March/May/July are overlapping, previously inspected development windows, not pristine validation. If no authorized independent split is available, report this limitation rather than claiming unseen generalization.
+- **Fair comparison:** predeclare a *small* exploration screen, then the **single primary claim**, cohorts, same-information classical comparator, pool size, evaluation and stop rules; separate exploration from confirmation. Always distinguish official Final 500 scores from historical July development scores.
+- **Scientific narrative:** financial-firm motivation → brief literature/teacher examples → a few grounded CPU/LLM method alternatives → one carefully matched LLM intervention → subgroup/cost analysis → ID robustness as limitation/mechanism → bounded deployment recommendation.
+- **Time:** user-confirmed submission **14 December 2026, 24:00 MSK**; defense **15 December**. The earlier ambiguity and the 2 Dec preliminary feedback checkpoint are historical, resolved for team planning; do not ask the teacher to choose the final method for us.
+- **Instructor feedback questions (if needed):** is *LLM incremental value + controlled robustness* the right short-paper scope, and what one separately permitted, predeclared experiment is realistic before submission? No need to ask again whether LLM is mandatory or what the deadline is.
+- **Fallback if no approval in time:** publish only already completed authorized findings, describe unfinished experiments as proposed, and do not manufacture a fresh "official" benchmark score.
 
-**Suggested branch:** `feature/chenfengru-final-id-factorial`. First deliver a synthetic-only protocol, mapping generator and test suite; **no MLX runs before agreed authority**.
+**Not claimed:** no additional CF/MF/graph experiment, G2 ranking optimization, new LLM encoder/ranker inference, ID-position factorial run or teacher-specific approval has happened as a result of this doc revision.
 
-## 6. Instructor feedback and decision gates
+## 7. Immediate action list (pending = not authorized/completed)
 
-A preliminary report/feedback request is targeted for **2 Dec 2026, 17:00 MSK (user plan)**; this is NOT a team submission deadline. **Written course-source conflict (awaiting instructor clarification):** the instructor's `FKN_Final_Defence_Instructions.md` inside the 27 Nov 2026 Final ZIP says **team submission 1 Dec 2026 at 18:00 MSK**. The separate provided `LLM4Rec. Final Project Defence(1).pdf`, **slide 1**, explicitly says **team submission 14 Dec 2026 at 24:00 MSK** and **defense Tue 15 Dec 2026** (also slide 15). Both are authentic supplied files but no explicit supersession announcement was verified. Do not silently rewrite the original ZIP or claim the extension is confirmed; ask the instructor which written deadline governs. Note that `14 Dec, 24:00 MSK` is the boundary immediately after that day ends, equivalent to `15 Dec, 00:00 MSK`.
+- [x] Original A0 saved-output acceptance/scoring archived on `main` via PRs #37/#38.
+- [x] G0/G1 source-only PRs #40/#41 pushed; Yuqi's independent source/synthetic review 9+8 PASS in Draft #42.
+- [x] Original G0/G1 aggregate/provenance evidence handed off in a private Release, owner download-byte verified.
+- [ ] Yuqi independently downloads, verifies original private G0/G1 aggregates and source maps, reconciles historical result claims; no pin relaxation or fabricated replacement.
+- [ ] Yuqi **explicitly accepts or revises** Track A's CPU non-CBF screening and independent review of LLM/ID contracts; Chen agrees Track B's LLM role screen and scope.
+- [ ] Both inspect 2–4 representative research papers and the instructor's **actual** encoder/ranker examples; check whether there is a separate properly timestamped news/RAG example before proposing it.
+- [ ] Under appropriate data/execution approval, predeclare and freeze one tiny historical development comparison matrix and the eventual single paper claim; new experiments remain NO-GO until then.
+- [ ] If approved, complete **one** robust matched LLM-vs-strong-baseline contrast, not five uncontrolled alternatives; defer costly LightGBM and the 210-call ID factorial if necessary.
+- [ ] Independent result validation, paper, presentation and final checklist for **14 Dec, 24:00 MSK** and defense on **15 Dec**.
 
-Before selecting a final extension:
-- Ask the instructor whether a stronger purely conventional recommender may be the submitted final method when the LLM intervention underperforms, while reporting A0 fairly.
-- Ask whether the proposed chronological development-only retrieval/recency/LambdaMART extension and ID-factorial are appropriate and permitted.
-- Reconcile **the unresolved feedback/authorization gates in the superseded PR #32**, already executed G0/G1 development audits, and any new training/inference authorization with the team's actual decisions.
-- Require explicit Yuqi acceptance for the new work assignment; a merged coordination document does not equal acceptance or approve execution.
-- Only one frozen final method/configuration and compliant output should be submitted, with independently reviewed evidence. Never use officially revealed labels to tune on the final cohort.
-
-## 7. Immediate handoff checklist
-
-- [x] Chen safely pushed source-only G0 Draft PR #40, exact HEAD `fb73d3219462f6074e40c7853f66ac5f26e05765`.
-- [x] Chen safely pushed stacked source-only G1 Draft PR #41, exact HEAD `8b196d23a448b2c83c575fe6cdd88b2e26330813`.
-- [x] Yuqi independently reviewed both source trees and passed 17 invented-only synthetic tests; review report Draft PR #42.
-- [x] Publish and hand off the **exact original G0/G1 aggregate JSONs and historical source-map provenance** via the [published private Release](https://github.com/chenfengru/FAR-Trans-April300-Independent-Verification/releases/tag/final-g0-g1-original-aggregates-20261202-private-v1), tag `final-g0-g1-original-aggregates-20261202-private-v1`; owner reports exact hash verification and uploaded-asset download round-trip checks, with handoff recorded in [PR #42 comment #7346363539](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/42#issuecomment-7346363539). This is **delivery, not Yuqi's independent historical replay**.
-- [ ] Yuqi independently downloads the private Release, verifies ZIP/inventory and source pins, and reconciles the original March/May/July aggregate results; report success or any discrepancy without rerunning unauthorized experiments.
-- [ ] Yuqi acknowledges/adjusts the proposed G2 lead/CPU scope.
-- [ ] Chen builds **synthetic-only** ID-factorial harness; Yuqi reviews mapping/output contract.
-- [ ] Both review teacher feedback and freeze subsequent execution/metric protocol.
-- [ ] Both co-author the short paper, final selection and defense.
-
-**Security:** Private data, original run zip, purchased-label truth, individual output text, per-user scores, private native receipts, confidential data paths and credentials remain outside Git commit history. Share only explicitly authorized aggregates and synthetic code. AI-assisted drafting disclosed.
+**Privacy:** Never publish official labels, per-user scores/outputs, real user/asset records, private absolute paths, native receipts, weights or credentials in Git commit history. AI-assisted planning disclosed.
