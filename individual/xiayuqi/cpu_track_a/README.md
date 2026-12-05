@@ -1,0 +1,25 @@
+# Bounded CPU Track A: item-based CF implementation
+
+Status: source and synthetic tests only. Proposed algorithm choice, ready for Chen's review; shared real-data protocol is not yet frozen. No dependency on unmerged G0/G1 source, GPU, MLX, pandas or scikit-learn. Python 3.10+ standard library.
+
+## Fixed algorithm (v1)
+
+Binary user/item Buy incidence over the authorized full historical population and the as-of eligible universe. Each user contributes once per asset irrespective of purchase count. Similarity is distinct co-buyers divided by the square root of the two distinct-buyer counts; self-similarity is zero. A user's candidate score is the sum of similarities to their distinct historically purchased eligible assets. Previously purchased candidates remain allowed. No neighbor-count search, smoothing, count weighting, fitted parameters or score rounding.
+
+Rank descending by score, then distinct historical buyers, then ascending original asset string. Cold users and all-zero scores therefore receive a popularity ranking. Tie handling does not inherit input row order. Similarities and sums have deterministic sorted traversal; presentation permutations leave original-asset recommendations unchanged within the tested Python runtime. Cross-platform floating point identity is not claimed.
+
+Fit rejects every event on/after cutoff before ignoring ineligible assets. Canonical binary-history SHA-256 binds cutoff, eligible universe and incidence. It does NOT replace raw source hashes, transaction preprocessing receipts, candidate inventories or execution provenance. Model dictionaries are read-only.
+
+## API and verification
+
+```powershell
+python -B -m unittest individual.xiayuqi.cpu_track_a.test_item_cf -v
+```
+
+`fit(Purchase records, eligible_assets, cutoff=...)` requires an upstream audited Buy-only reader: exact-row deduplication, negative transaction-ID exclusion, canonical IDs, as-of metadata/positive-price eligibility, and chronological cohort/history must match the agreed protocol. This module does not load source CSVs or labels, or assert that those upstream checks happened.
+
+`model.rank(user_id, ordered_candidates)` requires exactly 50 unique eligible original assets and returns ten scored assets. Smaller explicit sizes are supported for unit tests. Do not mix candidate generators or claim a same-pool comparison if any pool member differs.
+
+Complexity is proportional to the sum of squared distinct per-user history lengths for pair construction, with at most U(U-1)/2 eligible-asset pair keys. No real-data runtime or peak-memory claim has been measured.
+
+See `docs/cpu-track-a-matched-protocol-proposal.md` before connecting real data. Scores, buyer counts and original IDs are private user-level features; never publish them in this PR.
