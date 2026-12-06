@@ -182,3 +182,46 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -B \
 The user should run the **tokenizer command first** and only run the generation command after it passes, so an unexpected quantized model tokenizer/template difference is caught without allocating weights. This is a fixed **single synthetic attempt**. The parent starts one timeout-supervised child; tokenizer SHA/IDs must match child before generation; failed timeouts do not retry or auto-fallback. Local receipt under a fresh OS temp directory, no user-level May/official records. A syntactically complete JSON Top10 **without native EOS stop** still fails model acceptance.
 
 **Pending observations before the team can freeze a method:** real quantized tokenizer input_tokens, full chat template/token ID hash, exact checkpoint config and quantization settings, MLX-LM version, verified model/native EOS, strict JSON Top10, original-asset inverse mapping, latency, max memory observation and owner source/manifest execution gates. All remain unknown until the Mac user supplies the actual run receipt. Qwen's model guidance suggests non-greedy decoding for non-thinking mode, whereas this engineering preflight deliberately keeps the existing deterministic greedy setting; this is a design constraint, not evidence that greedy is quality-optimal.
+
+
+## 9. Eight-case synthetic-only stability and resource stress (6 Dec)
+
+Source: individual/chenfengru/final_llm_v1/synthetic_stress.py and test_synthetic_stress.py.
+
+**Why:** The first actual Mac synthetic Qwen3-4B-MLX-4bit one-user generation was accepted (strict JSON Top10, native EOS true, 2546 input tokens, 42 generated tokens, 1.95s load, 5.00s generation). This **one sample** does not determine operational reliability, variability across prompts, memory stability or a valid 200-user budget.
+
+**Exactly eight invented-only cases:** 0, 1, 5, 19, 20, 21, 60 and 300 candidate Buy events per invented user. The transmitted sequence is capped at last 20; 0 is an explicit synthetic edge control, **not** a claim that the real warm cohort contains cold users. Full source events remain invented, validated prior to truncation, and no real May source is read.
+
+**A single supervised child process** loads the pinned official 4-bit model once and issues one deterministic, independent model generation per invented user, with a new KV cache and no cross-user conversation/history. Parent validates all eight exact System+User rendered token ID hashes prior to launching child; the child validates the exact same per-user tokens against its loaded model tokenizer. No retries, fallback, model download, real scoring, retraining or artifact publication. Results are saved as **local-only synthetic receipts**, including each raw synthetic output. Invalid completed responses are counted as failures, not replaced by a baseline. The parent deadline is **600 seconds for the entire 8-user child**.
+
+**Memory:** record MLX get_active_memory(), get_cache_memory() and get_peak_memory() (official MLX 0.32.4 interfaces), plus process RSS. All are allocator/process views, **not a measurement of total system-wide unified-memory use or swap pressure**. Avoid describing the earlier 807 MiB worker RSS as total model RAM.
+
+**From the isolated preflight worktree** (no shell comments to avoid zsh interactive # warning):
+
+```bash
+git fetch origin feature/chen-final-historyaware-prompt-v1
+git switch --detach origin/feature/chen-final-historyaware-prompt-v1
+
+PY="$HOME/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python"
+MODEL="$HOME/.cache/huggingface/hub/models--Qwen--Qwen3-4B-MLX-4bit/snapshots/52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495"
+
+PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest \
+  individual.chenfengru.final_llm_v1.test_prompt_contract \
+  individual.chenfengru.final_llm_v1.test_preflight \
+  individual.chenfengru.final_llm_v1.test_synthetic_stress -q
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -B \
+  -m individual.chenfengru.final_llm_v1.synthetic_stress \
+  --phase tokens --model "$MODEL" --max-input-tokens 8192
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -B \
+  -m individual.chenfengru.final_llm_v1.synthetic_stress \
+  --phase mlx --model "$MODEL" --max-input-tokens 8192 \
+  --max-output-tokens 256 --timeout-seconds 600
+```
+
+Run the three commands sequentially and **stop if the previous step fails**; don't use the earlier one-user output as proof that the 8-case test has passed. Only --phase mlx loads weights, with one supervised child. A nonzero exit means at least one generation was not accepted or an operational error occurred; the local receipt (path in output) contains per-case detail. Store per-case metrics for all eight, not only valid generations.
+
+Before a matched real historical experiment, review input-token distribution, EOS and strict JSON success rate over the eight scenarios, median and worst-case latency separated from model load, allocator peaks versus RSS and any invalid outputs. The 20-event cap and tentative 200-user sample remain unapproved. No original user IDs, official labels, future truth, or May evaluation were accessed in this synthetic stress design.
+
+The new stress suite has been committed as source and invented-only tests, **not yet run on the author's Mac**. This section does not claim eight real model results or remove any data/execution authorization condition.
