@@ -1,0 +1,277 @@
+{
+  "allowlisted_file_count": 37,
+  "base": "f81872eeb0ef89c5d3c2f4c7fd5e8ea84f3baa46",
+  "exclusions": [
+    "private receipts and original aggregate/report files",
+    "real or sensitive records and truth",
+    "real per-user results and official predictions",
+    "model weights, checkpoints and caches",
+    "credentials and machine-private absolute paths",
+    "unrelated files"
+  ],
+  "files": [
+    {
+      "bytes": 6293,
+      "path": "docs/final-constrained-method-freeze-2026-12-07.md",
+      "role": "proposed new source/documentation",
+      "sha256": "3ff2072ba0bd15807ccbc2fd7d1e92cb96cdb93fb62c05fdbc58dd3c6dcbc0e7"
+    },
+    {
+      "bytes": 21901,
+      "path": "docs/final-llm-historyaware-prompt-v1-proposal.md",
+      "role": "frozen historical payload",
+      "sha256": "f8ac22804c52b683207ad5759071b1dfb29d98082ceebc97173315855e67184d"
+    },
+    {
+      "bytes": 14575,
+      "path": "docs/final-matched-real-cohort-protocol-2026-12-07.md",
+      "role": "proposed new source/documentation",
+      "sha256": "50ed8b5e35d6ab981b2392dfdf5fcb544f1cc1f36128a0873668d77bf0fabee4"
+    },
+    {
+      "bytes": 11637,
+      "path": "docs/final-native-source-handoff-2026-12-07.md",
+      "role": "proposed new source/documentation",
+      "sha256": "f862c10becf1af6caa83af1d35866dbbe36b19d1f381a1aac96f3bf7ad73a8ba"
+    },
+    {
+      "bytes": null,
+      "path": "docs/final-source-handoff-allowlist-2026-12-07.json",
+      "role": "self-listed; recursive self hash explicitly omitted",
+      "sha256": null
+    },
+    {
+      "bytes": 2722,
+      "path": "docs/final-synthetic-engineering-summary-2026-12-07.md",
+      "role": "proposed new source/documentation",
+      "sha256": "9a3b1e87e774bef82575e0a829ab7595abc3de22c6ef0508aae14c8b91ead433"
+    },
+    {
+      "bytes": 7333,
+      "path": "individual/chenfengru/final_llm_constrained_v1/README.md",
+      "role": "frozen historical payload",
+      "sha256": "1ef2ba6c09b7903079793e9cc98b9e0336acd6b39316c9a2c542711cfa04fb3b"
+    },
+    {
+      "bytes": 70,
+      "path": "individual/chenfengru/final_llm_constrained_v1/__init__.py",
+      "role": "frozen historical payload",
+      "sha256": "8a5b5310a41a36a39487fff890004cee72bb1687a0431810123e7665c6c448db"
+    },
+    {
+      "bytes": 7323,
+      "path": "individual/chenfengru/final_llm_constrained_v1/constraint.py",
+      "role": "frozen historical payload",
+      "sha256": "c0ac3973c9973e4bdca6a28bc305d76b10b77c17a29611a3acf15ffa3982a1b1"
+    },
+    {
+      "bytes": 13224,
+      "path": "individual/chenfengru/final_llm_constrained_v1/runner.py",
+      "role": "frozen historical payload",
+      "sha256": "5146d0f5f9aedd03f443e9aeac00445910ae0f9efcf8989af4d97eb7db8f1613"
+    },
+    {
+      "bytes": 8014,
+      "path": "individual/chenfengru/final_llm_constrained_v1/test_constraint.py",
+      "role": "frozen historical payload",
+      "sha256": "6bc4afe42d26066aeceda660652acf500033ba6fece3ba65fed56b9f358b63f0"
+    },
+    {
+      "bytes": 6552,
+      "path": "individual/chenfengru/final_llm_constrained_v1/test_worker.py",
+      "role": "frozen historical payload",
+      "sha256": "a5e66ac2683f3596326f555c56f40f8f20f1b1376be9bfbad405636b263a58f4"
+    },
+    {
+      "bytes": 6332,
+      "path": "individual/chenfengru/final_llm_independent_v1/README.md",
+      "role": "frozen historical payload",
+      "sha256": "350fca53095c2f5ad3f8b79fc10cdd24af684b10707e2a0fd32243ab079d7e47"
+    },
+    {
+      "bytes": 84,
+      "path": "individual/chenfengru/final_llm_independent_v1/__init__.py",
+      "role": "frozen historical payload",
+      "sha256": "8b5a14ac314b136940f22dfaf3a1e055a00adee4f5c5aeb52dc852f76c0c1b41"
+    },
+    {
+      "bytes": 27499,
+      "path": "individual/chenfengru/final_llm_independent_v1/fixture-manifest.json",
+      "role": "frozen historical payload",
+      "sha256": "6d3d808c0de51082ed85a3e0d1e1eb5b428b450ef2517cbff77990ef1cc32914"
+    },
+    {
+      "bytes": 14557,
+      "path": "individual/chenfengru/final_llm_independent_v1/runner.py",
+      "role": "frozen historical payload",
+      "sha256": "9937f6a7b83d3659434fea38c8333fa012dbd65f0528dbdd06c0d57f196e95a2"
+    },
+    {
+      "bytes": 4193,
+      "path": "individual/chenfengru/final_llm_independent_v1/suite.py",
+      "role": "frozen historical payload",
+      "sha256": "a3c950149c289a508d19910f25dc842dca9739a4f4ee2264a6b95ff3104fe0c8"
+    },
+    {
+      "bytes": 5283,
+      "path": "individual/chenfengru/final_llm_independent_v1/test_suite.py",
+      "role": "frozen historical payload",
+      "sha256": "5b22334ea5cee0e501a42730cd3a0ecf6574a3e211d69cd734f50ced2ff1bb3e"
+    },
+    {
+      "bytes": 74,
+      "path": "individual/chenfengru/final_llm_v1/__init__.py",
+      "role": "frozen historical payload",
+      "sha256": "dc987e5f4122a6d7e15928c9197a84bf761a30c6151c9954fcdca4d0e312081c"
+    },
+    {
+      "bytes": 15373,
+      "path": "individual/chenfengru/final_llm_v1/preflight.py",
+      "role": "frozen historical payload",
+      "sha256": "af71a23125944bc755990cc29c7cc2e2f8ca2788629b584199007ed9d0eae380"
+    },
+    {
+      "bytes": 12814,
+      "path": "individual/chenfengru/final_llm_v1/prompt_contract.py",
+      "role": "frozen historical payload",
+      "sha256": "625950307dcdc6321d980925b4ed892402666da704529c2f932f939f4fc0df99"
+    },
+    {
+      "bytes": 15587,
+      "path": "individual/chenfengru/final_llm_v1/synthetic_stress.py",
+      "role": "frozen historical payload",
+      "sha256": "4906dce649f2fccb8835e8a26232a95466bb9655eed2a049df788fdd1f14bfa0"
+    },
+    {
+      "bytes": 8938,
+      "path": "individual/chenfengru/final_llm_v1/test_preflight.py",
+      "role": "frozen historical payload",
+      "sha256": "3236a30cdbfff67424515c7d7e1494f8735186903044bbc7090caaf572da2d53"
+    },
+    {
+      "bytes": 7187,
+      "path": "individual/chenfengru/final_llm_v1/test_prompt_contract.py",
+      "role": "frozen historical payload",
+      "sha256": "c5642ff0b41253a64826edaae7f9bdcff9d8166fa606248648b117ed14e715f6"
+    },
+    {
+      "bytes": 6334,
+      "path": "individual/chenfengru/final_llm_v1/test_synthetic_stress.py",
+      "role": "frozen historical payload",
+      "sha256": "82831f4d0458ef65ccbdb7c2e010fa08ea2e31020dfc18276d527dde37f0e14a"
+    },
+    {
+      "bytes": 6758,
+      "path": "individual/chenfengru/final_llm_v2/README.md",
+      "role": "frozen historical payload",
+      "sha256": "cfa642e5975b89b84bd3b49b3f151c8d787bd8a80f3df388b61f3d40c6c6c5da"
+    },
+    {
+      "bytes": 75,
+      "path": "individual/chenfengru/final_llm_v2/__init__.py",
+      "role": "frozen historical payload",
+      "sha256": "65083157a2de9fdb048f283b98d5623fd3e5f1a287f60c1964e74add775c2910"
+    },
+    {
+      "bytes": 5202,
+      "path": "individual/chenfengru/final_llm_v2/diagnosis.py",
+      "role": "frozen historical payload",
+      "sha256": "6b3ca5a7f866e0623f15b0f13ce559b1c5fffb36b6a474be81a82827174e5458"
+    },
+    {
+      "bytes": 17570,
+      "path": "individual/chenfengru/final_llm_v2/paired_stress.py",
+      "role": "frozen historical payload",
+      "sha256": "5fd49e5d3fc9817cb66dc2f3a62c2cffc609f2f13b002ed8d6c4fb32c1d0f32f"
+    },
+    {
+      "bytes": 3947,
+      "path": "individual/chenfengru/final_llm_v2/prompt_variant.py",
+      "role": "frozen historical payload",
+      "sha256": "6c90b624be200dfb8ebe66f8c3ffaae08bf1cd593232948b66a0f38c53c8f3a8"
+    },
+    {
+      "bytes": 14230,
+      "path": "individual/chenfengru/final_llm_v2/test_paired_stress.py",
+      "role": "frozen historical payload",
+      "sha256": "a051413b30a2482968c66c8f34209b9caf212bd9e6ebdf9d9f7e827c61baf02b"
+    },
+    {
+      "bytes": 8185,
+      "path": "individual/chenfengru/final_native_v1/README.md",
+      "role": "proposed new source/documentation",
+      "sha256": "51475981fdca086c705b183cc3be1e931a486101b4ef18efcd244cd2b75569aa"
+    },
+    {
+      "bytes": 86,
+      "path": "individual/chenfengru/final_native_v1/__init__.py",
+      "role": "proposed new source/documentation",
+      "sha256": "674059e942f8777512295b527fb8b98875d57f0215cce56472ab629b55447983"
+    },
+    {
+      "bytes": 20177,
+      "path": "individual/chenfengru/final_native_v1/native.py",
+      "role": "proposed new source/documentation",
+      "sha256": "947543bbd252054543115470c7b0a4268ad6b1095d0a7dc698dbac3ab3189705"
+    },
+    {
+      "bytes": 5653,
+      "path": "individual/chenfengru/final_native_v1/status_scoring.py",
+      "role": "proposed new source/documentation",
+      "sha256": "e893c6983e722c4d311d32e50752a561a165ab5c54918475a28b79f10415929e"
+    },
+    {
+      "bytes": 1962,
+      "path": "individual/chenfengru/final_native_v1/team_api.py",
+      "role": "proposed new source/documentation",
+      "sha256": "9adbeea53bd3b8bc8da9b677ecd0ec7de7efa2a9423795b9bade3813b189dff9"
+    },
+    {
+      "bytes": 18340,
+      "path": "individual/chenfengru/final_native_v1/test_integration.py",
+      "role": "proposed new source/documentation",
+      "sha256": "ec751d9d4e19a816daebc24ceb3cb6281075003955fb1ef9c1ac694df44e783c"
+    }
+  ],
+  "historical_changed_blob_versions": 31,
+  "historical_commits": [
+    "477ba814ca55ab54b5137d16eb06716ff3dd6592",
+    "8531af293d5c31fddf4464824d8949238dea1acb",
+    "08c8a71f0bd1ded8000d3c27f3ecdc2b61db907b",
+    "da5dc6fc846483401d902ac1216332ce9a4d41ed",
+    "fee6bb5e87ec5306f4922651d4919daedf14936f",
+    "4de4bb4ca2722a6e5640fa62333b86e99115435d",
+    "0d5b74ca93dfa74588b6cd6842f7f3e55cfa4a9b",
+    "f10888f60a43f010f3192bd9f5add0bedfb3d71a",
+    "3318705ad2db5bddcd1a0def109ec1daf5b61711",
+    "4042c527fd2ec25e151e975333a85fa7fc025fa9",
+    "ecafbb6237a0f0151a3fb245614135abc0b0af78",
+    "d6baa748bb948c75b69270c562f2f6f064a132fb",
+    "f682ccf155748a90b83cc9be3624adb20a5bb108",
+    "99751ed6e405a0ee48e6ae6cee2e4642d564499c",
+    "1edf6022f98562ab05d7d6fcbb7e3f7cb92fd1fd",
+    "d6ac447dd489fed24412d4409d6954c3b77e7baf"
+  ],
+  "historical_patch_sha256": "e21e99916a894d19de7d5c879187a50ef2694654fbdadf3a105e389aed107292",
+  "history_scan_matches": 0,
+  "local_head": "d6ac447dd489fed24412d4409d6954c3b77e7baf",
+  "new_file_count": 11,
+  "proposed_new_commit_paths": [
+    "docs/final-constrained-method-freeze-2026-12-07.md",
+    "docs/final-matched-real-cohort-protocol-2026-12-07.md",
+    "docs/final-native-source-handoff-2026-12-07.md",
+    "docs/final-source-handoff-allowlist-2026-12-07.json",
+    "docs/final-synthetic-engineering-summary-2026-12-07.md",
+    "individual/chenfengru/final_native_v1/README.md",
+    "individual/chenfengru/final_native_v1/__init__.py",
+    "individual/chenfengru/final_native_v1/native.py",
+    "individual/chenfengru/final_native_v1/status_scoring.py",
+    "individual/chenfengru/final_native_v1/team_api.py",
+    "individual/chenfengru/final_native_v1/test_integration.py"
+  ],
+  "remote_pr43_head": "4f24637ab9ce45d14526eb31a39869bea795aa67",
+  "remote_pr44_head": "f682ccf155748a90b83cc9be3624adb20a5bb108",
+  "schema": "final-source-only-handoff-allowlist-v1",
+  "self_hash_rule": "This exact file is allowlisted; its recursive self SHA-256/size are intentionally null. Obtain its file-byte hash separately at review.",
+  "status": "prepared_not_committed_or_pushed"
+}
