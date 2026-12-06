@@ -15,6 +15,8 @@ import hashlib
 import importlib.metadata
 import json
 import os
+from collections.abc import Mapping
+from numbers import Integral
 from pathlib import Path
 import platform
 import resource
@@ -70,16 +72,35 @@ def synthetic_prompt():
 
 
 def rendered_ids(tokenizer, messages) -> list[int]:
-    """The actual model's Qwen chat template; never flatten into one user message."""
-    tokens = tokenizer.apply_chat_template(
+    """Normalize Transformers v5 BatchEncoding (or older list) into 1D IDs.
+
+    Preserve exact System+User roles; fail closed on multiple sequences, malformed
+    tokens or unexpected types. Do not silently flatten arbitrary batches.
+    """
+    result = tokenizer.apply_chat_template(
         messages, tokenize=True, add_generation_prompt=True,
-        enable_thinking=False,
+        enable_thinking=False, return_dict=True, return_tensors=None,
     )
+    # Transformers v5 returns BatchEncoding with input_ids; older tokenizer
+    # wrappers may still return an unbatched list of integers.
+    if isinstance(result, Mapping):
+        if "input_ids" not in result:
+            raise ValueError("Chat-template BatchEncoding has no input_ids")
+        tokens = result["input_ids"]
+    else:
+        tokens = result
     if hasattr(tokens, "tolist"):
         tokens = tokens.tolist()
-    if type(tokens) is not list or not tokens or any(type(t) is not int or t < 0 for t in tokens):
+    # Accept only one batch row if returned as [[...]].
+    if isinstance(tokens, list) and tokens and isinstance(tokens[0], list):
+        if len(tokens) != 1:
+            raise ValueError("Expected exactly one chat-template sequence")
+        tokens = tokens[0]
+    if (not isinstance(tokens, list) or not tokens or
+            any(isinstance(t, bool) or not isinstance(t, Integral) or int(t) < 0
+                for t in tokens)):
         raise ValueError("Unexpected tokenizer-rendered token IDs")
-    return tokens
+    return [int(t) for t in tokens]
 
 
 def token_summary(tokenizer, messages, *, limit: int) -> dict:
