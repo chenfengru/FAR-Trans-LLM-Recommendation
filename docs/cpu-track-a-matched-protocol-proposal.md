@@ -42,3 +42,13 @@ Seal source/config/raw input hashes, as-of preprocessing receipts, full user/poo
 3. Which current private source/input receipts establish the bridge's historical provenance and private delivery location.
 
 Once these are concrete, Yuqi can connect the CPU reader, seal/run the single development comparison and provide saved-output acceptance. User authorization to progress CPU work is already recorded; outstanding items are scientific/interface dependencies, not a request for repeated permission.
+
+## Follow-up to Chen's PR #43 protocol proposal
+
+Support the proposed primary direction: zero-shot history/sequence-aware LLM vs **restricted Latest Buy** on identical Recent-Buy50 and the same frozen user subset; Item-CF remains exploratory. The earlier options above are retained as history, not a frozen choice of CF as primary. Full-May CPU summaries and a smaller matched LLM subset must remain separate comparisons.
+
+Input-only bridge, strict reconstruction validator and detailed candidate/feature manifest are now implemented/proposed in `docs/cpu-track-a-input-manifest-contract.md`; no actual real-data run occurred. The bridge does not call G0 snapshot or construct truth, and does not provide the old three-feature Control's category rows. That optional comparator requires its own compatible historical adapter.
+
+**Window correction:** Chen's [2021-05-01, 2021-07-01) is 61 days, not 60. Original G0/G1 uses [2021-05-01, 2021-06-30), exactly 60 days. Keep the original as the compatibility proposal unless both explicitly freeze a changed window. The input bridge has no outcome-window parameter.
+
+Features, exact sequence/truncation, primary contrast, outcome-blind sample size/rule, model/prompt and compute ceilings remain joint decisions. Proposed 200 users is not a frozen budget. No new baseline score, sample, method selection, inference authorization or real input artifact is claimed.

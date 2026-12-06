@@ -23,3 +23,7 @@ python -B -m unittest individual.xiayuqi.cpu_track_a.test_item_cf -v
 Complexity is proportional to the sum of squared distinct per-user history lengths for pair construction, with at most U(U-1)/2 eligible-asset pair keys. No real-data runtime or peak-memory claim has been measured.
 
 See `docs/cpu-track-a-matched-protocol-proposal.md` before connecting real data. Scores, buyer counts and original IDs are private user-level features; never publish them in this PR.
+
+## Input-only bridge follow-up
+
+Proposed input bridge and manifest validation now exist in `input_bridge.py`, with invented-only tests in `test_input_bridge.py`. See `docs/cpu-track-a-input-manifest-contract.md` for source gates, exact field/sequence/hash rules and limitations. The whole CPU suite passes 32/32 synthetic tests. This is a preparation API, not a real-data scoring or inference runner. No real dataset has been processed by it. The original algorithm above is unchanged.
