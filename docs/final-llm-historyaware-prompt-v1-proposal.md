@@ -118,3 +118,67 @@ Phase mlx first repeats the tokenizer gate, then starts one supervised child usi
 5. Owner and Yuqi independently review compatibility between the tokenized two-role contract and the still-Draft #43 input manifest/native acceptance adapter.
 
 **Not covered:** full May user cohort, any labels, stochastic repeatability, actual production fallback, multi-user memory scaling, the final 200-user call/time budget, official Final CSV, and any accuracy improvement. This preflight does **not** unlock the prior #32/#39 data/execution gates by itself.
+
+
+## 8. Pinned official Qwen3-4B MLX 4-bit synthetic generation trial (6 Dec)
+
+**Choice:** Official Qwen MLX quantization repository, not a third-party conversion: `Qwen/Qwen3-4B-MLX-4bit`, **immutable revision** `52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495` (official verified commit, tokenizer_config.json updated with Qwen3 non-thinking switch). The public model repository lists ~2.15 GB of model+tokenizer files (one model.safetensors ~2.14 GB). The owner has 24GB unified memory, but sufficient available disk/RAM is still a local precondition, not an observed successful inference.
+
+Source references:
+- https://huggingface.co/Qwen/Qwen3-4B-MLX-4bit/tree/main
+- https://huggingface.co/Qwen/Qwen3-4B-MLX-4bit/commit/52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495
+
+Do NOT reuse the previously reported original Qwen3-4B `input_tokens=2546` or chat-template SHA as if they were measured for this quantized checkpoint. Token counts and template/token hashes must be recorded anew from its **own** tokenizer. Quantized vs unquantized are distinct method configs.
+
+**Run from the existing detached `far-trans-qwen-preflight` worktree on the user's Mac:**
+
+```bash
+PY="$HOME/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python"
+
+"$PY" - <<'PY'
+from pathlib import Path
+import hashlib, json, shutil
+from huggingface_hub import snapshot_download
+
+repo = "Qwen/Qwen3-4B-MLX-4bit"
+rev = "52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495"
+free_gib = shutil.disk_usage(Path.home()).free / (1024**3)
+print(f"Available disk: {free_gib:.2f} GiB")
+if free_gib < 5:
+    raise SystemExit("Insufficient disk headroom (<5 GiB); no download attempted")
+path = Path(snapshot_download(
+    repo_id=repo, revision=rev,
+    allow_patterns=["config.json", "model.safetensors", "model.safetensors.index.json",
+                    "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt",
+                    "special_tokens_map.json", "added_tokens.json", "*.jinja"],
+    max_workers=2,
+))
+config = json.loads((path / "config.json").read_text())
+q = config.get("quantization") or config.get("quantization_config") or {}
+bits = q.get("bits")
+if bits != 4:
+    raise SystemExit(f"Quantization config not verified as 4-bit: {q!r}")
+weights = list(path.glob("*.safetensors"))
+if not weights or any(p.stat().st_size == 0 for p in weights):
+    raise SystemExit("Missing or empty local MLX weight file")
+print("Local pinned snapshot:", path)
+print("Quantization:", q)
+print("Weights:", [(p.name, p.stat().st_size) for p in weights])
+print("config_sha256:", hashlib.sha256((path/"config.json").read_bytes()).hexdigest())
+PY
+
+MODEL="$HOME/.cache/huggingface/hub/models--Qwen--Qwen3-4B-MLX-4bit/snapshots/52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495"
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -B \
+  -m individual.chenfengru.final_llm_v1.preflight \
+  --phase tokens --model "$MODEL" --max-input-tokens 8192
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$PY" -B \
+  -m individual.chenfengru.final_llm_v1.preflight \
+  --phase mlx --model "$MODEL" --max-input-tokens 8192 \
+  --max-output-tokens 256 --timeout-seconds 180
+```
+
+The user should run the **tokenizer command first** and only run the generation command after it passes, so an unexpected quantized model tokenizer/template difference is caught without allocating weights. This is a fixed **single synthetic attempt**. The parent starts one timeout-supervised child; tokenizer SHA/IDs must match child before generation; failed timeouts do not retry or auto-fallback. Local receipt under a fresh OS temp directory, no user-level May/official records. A syntactically complete JSON Top10 **without native EOS stop** still fails model acceptance.
+
+**Pending observations before the team can freeze a method:** real quantized tokenizer input_tokens, full chat template/token ID hash, exact checkpoint config and quantization settings, MLX-LM version, verified model/native EOS, strict JSON Top10, original-asset inverse mapping, latency, max memory observation and owner source/manifest execution gates. All remain unknown until the Mac user supplies the actual run receipt. Qwen's model guidance suggests non-greedy decoding for non-thinking mode, whereas this engineering preflight deliberately keeps the existing deterministic greedy setting; this is a design constraint, not evidence that greedy is quality-optimal.
