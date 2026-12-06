@@ -73,3 +73,9 @@ python -B -m unittest individual.xiayuqi.cpu_track_a.test_input_bridge individua
 ```
 
 32/32 synthetic tests passed on Windows/Python 3.13.14. Includes cutoff poison fields, source pins, exact dedup/negative order, repeats/sales, historical eligibility/cohort, population popularity, integer age, sequence ties, external pins, wrong pools/features, unknown-field/receipt rejection and independently reconstructed validation. No real CSV, truth, model, scoring or historical experiment was run.
+
+## 6 December confirmed boundary and CPU sidecar
+
+The date discrepancy above is resolved by Chen: **[2021-05-01, 2021-06-30)**, 60 days. July 1 is superseded. The bridge remains source/synthetic-only pending joint prompt, sampling and feature freeze; no actual May manifest has been generated.
+
+`cpu_references.py` now supplies the separate source-pinned category/Control adapter and all three declared CPU references. It does not modify the minimal LLM feature payload or claim that Control category/CF information is available to the LLM. See the dated source-readiness report for exact source/quantization/tie semantics, 40 passing unit tests and 360 additional synthetic G0/G1 compatibility checks. No real-data parity is claimed from those checks.

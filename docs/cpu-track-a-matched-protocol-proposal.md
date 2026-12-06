@@ -52,3 +52,9 @@ Input-only bridge, strict reconstruction validator and detailed candidate/featur
 **Window correction:** Chen's [2021-05-01, 2021-07-01) is 61 days, not 60. Original G0/G1 uses [2021-05-01, 2021-06-30), exactly 60 days. Keep the original as the compatibility proposal unless both explicitly freeze a changed window. The input bridge has no outcome-window parameter.
 
 Features, exact sequence/truncation, primary contrast, outcome-blind sample size/rule, model/prompt and compute ceilings remain joint decisions. Proposed 200 users is not a frozen budget. No new baseline score, sample, method selection, inference authorization or real input artifact is claimed.
+
+## 6 December confirmation and source readiness
+
+Chen confirmed the original **[2021-05-01, 2021-06-30)** 60-day window; July 1 was a typo and is superseded. Primary comparator: restricted Latest Buy; Item-CF and existing Control are exploratory. Keep the bridge source/synthetic-only until joint prompt/selection/feature approval and execution-gate checks. The unapproved 200-user target remains provisional.
+
+The three CPU reference adapters are now implemented and synthetically checked (40/40 unit tests; 360 additional pinned-source compatibility checks). See `docs/cpu-track-a-may-source-readiness-2026-12-06.md`. Actual May cohort/pools/features, real CPU results and LLM output validation are still outstanding; no real records were processed.
