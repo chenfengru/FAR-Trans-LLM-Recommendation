@@ -64,3 +64,57 @@ From repository root:
 **Evidence:** The exact uploaded Python module and 14-test file were run locally in a separate standard-library synthetic test directory, using a local test-only copy of main's strict parse helper. **14/14 invented-only tests passed**, checking no reference/IDs in prompt, hashes, permutation independence, counts/dates, 20-event truncation, cutoff poison, strict completion and outcome-blind deterministic sample. The GitHub uploaded files were verified byte-for-byte against the locally tested versions via Git blob SHAs. This is **not** a full repository CI run, not the combined PR #43 bridge test, not a Qwen/MLX smoke, and not a real-data test.
 
 **Yuqi review requested:** verify that this v1 contract matches the new input-only PR #43 records, especially sequence count/date consistency, private manifest handoff, candidate/alias/display hashes, no unintended reference leakage, and native acceptance requirements. **No May real-data preparation/scoring, model calls, merged PRs or modification of April300/A0/G0/G1 are requested by this document.** AI-assisted implementation and disclosure recorded.
+
+
+## 7. Offline synthetic Qwen3 preflight — commands and interpretation (6 Dec)
+
+Source: individual/chenfengru/final_llm_v1/preflight.py
+Mock/stdlib tests: individual/chenfengru/final_llm_v1/test_preflight.py
+
+**Cannot be executed on this assistant's Linux host as a genuine Apple MLX run.** The author's Mac with its locally cached Qwen3-4B snapshot is required. This addition prepares an explicit, one-attempt synthetic model preflight, and it has NOT completed the Mac execution gate. GitHub-side publication is not independent test execution.
+
+From the local FAR-Trans repository root, avoid altering your working tree by creating a separate worktree:
+
+    git fetch origin feature/chen-final-historyaware-prompt-v1
+    git worktree add --detach ../far-trans-qwen-preflight origin/feature/chen-final-historyaware-prompt-v1
+    cd ../far-trans-qwen-preflight
+
+    PY="$HOME/Practical-DeepLearning/week09_llm/.venv-mlx/bin/python"
+    MODEL="$HOME/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+    test -x "$PY" && test -f "$MODEL/config.json" || { echo "Local MLX Python or offline Qwen snapshot missing"; exit 1; }
+
+    # Source/synthetic contract tests; no model.
+    PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest \
+      individual.chenfengru.final_llm_v1.test_prompt_contract \
+      individual.chenfengru.final_llm_v1.test_preflight -v
+
+    # Phase 1 — only fake inputs; standard library; emits hashes and byte size.
+    PYTHONDONTWRITEBYTECODE=1 "$PY" -m individual.chenfengru.final_llm_v1.preflight \
+      --phase contract
+
+    # Phase 2 — offline local tokenizer only, TWO role messages, thinking disabled.
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 \
+      "$PY" -m individual.chenfengru.final_llm_v1.preflight \
+      --phase tokens --model "$MODEL" --max-input-tokens 8192
+
+    # Phase 3 — opt-in, exactly ONE real Qwen generation on invented assets.
+    # Only after phase 2 passes. A child timeout never retries automatically.
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 \
+      "$PY" -m individual.chenfengru.final_llm_v1.preflight \
+      --phase mlx --model "$MODEL" --max-input-tokens 8192 \
+      --max-output-tokens 256 --timeout-seconds 180
+
+The script uses a single **invented user**, 50 **invented assets**, 60 fabricated Buy events of which the last 20 are shown. It has **no CLI option to read real datasets, labels or private user files**. Offline environment flags and local-files-only tokenizer loading prevent automatic Hugging Face downloads; if the specified model snapshot is absent, STOP and report that blocker rather than downloading a different checkpoint.
+
+Phase tokens does **not** load weights. It renders the exact [system, user] messages with the local Qwen tokenizer and enable_thinking=False, reports actual input_tokens and rendered_token_ids_sha256, and fails if the input exceeds the proposed 8192-token engineering guardrail. Token limits and 20-event cap are **preflight assumptions**, not frozen experiment decisions.
+
+Phase mlx first repeats the tokenizer gate, then starts one supervised child using the same two-message template with thinking disabled, greedy sampling, max 256 new tokens and 180-second ceiling. The child rejects token-ID drift from the parent and records actual EOS/finish reason, strict syntax, model call acceptance, generation tokens, elapsed loading/generation seconds and macOS peak RSS (where supported). Timeout or nonzero child exit is an operational failure **with no accepted prediction and no fallback**, not a successful synthetic test. Complete returned but invalid JSON is separately not accepted. The summary returns exit code **0 only when one generation is natively complete and strictly valid**. A local synthetic-only JSON receipt lives under a freshly created OS temp directory (receipt_dir). Never upload raw user data or model files.
+
+**Pass criteria before any real-data request:**
+1. Local tests pass; both chat roles unchanged and Qwen thinking disabled.
+2. Actual tokenizer renders the two messages; token count within the stated guardrail; child and parent token hashes match.
+3. Exactly one generated JSON list of **10 unique C01–C50 aliases**, native EOS stop, one-time inverse mapping, no fallback/operational error.
+4. Save local exact Python/package versions, config/chat-template/token IDs hashes and measured load/generation time. Weights are not cryptographically attested by this preflight; local cached snapshot identity remains provisional.
+5. Owner and Yuqi independently review compatibility between the tokenized two-role contract and the still-Draft #43 input manifest/native acceptance adapter.
+
+**Not covered:** full May user cohort, any labels, stochastic repeatability, actual production fallback, multi-user memory scaling, the final 200-user call/time budget, official Final CSV, and any accuracy improvement. This preflight does **not** unlock the prior #32/#39 data/execution gates by itself.
