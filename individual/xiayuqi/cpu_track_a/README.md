@@ -31,3 +31,7 @@ Proposed input bridge and manifest validation now exist in `input_bridge.py`, wi
 ## CPU reference preparation (6 December)
 
 `cpu_references.py` prepares restricted Latest Buy (primary), Item-CF and existing Control (exploratory) on the same sealed pools. Control categories/features and reference rankings are kept out of the prompt payload. Full synthetic suite: 40/40 PASS. `synthetic_compatibility.py` additionally compares pinned G0/G1 pure functions on 12 invented cases (84 user/pool pairs; 360 checks PASS). It has no dependency on unmerged sources in normal unit tests; the optional compatibility probe requires a separately supplied exact source snapshot. Real-May processing remains gated on joint prompt/selection/feature freeze. See `docs/cpu-track-a-may-source-readiness-2026-12-06.md`.
+
+## Matched ranking/metric preparation
+
+`matched_scoring.py` checks complete same-user/same-pool accepted rankings and computes all/nonempty binary nDCG using full eligible truth. It is not a native-response/mapping/EOS acceptance adapter and has no truth-file or raw CSV reader. Current full suite: 52/52 invented-only tests; `synthetic_metric_crosscheck.py` additionally passes 2,000 checks across 200 cases against the pinned supplied pure scoring functions. See `docs/cpu-track-a-matched-acceptance-checklist.md` for the pending prompt, presentation/alias shortcut, native contract and real-use gates. No real truth or experiment was processed.

@@ -43,3 +43,7 @@ Historical input-only bridge and candidate/feature manifest validation are now i
 ## 6 December source preparation update
 
 The original 60-day May window is confirmed. Three declared CPU reference adapters and a source-only G0/G1 compatibility probe are ready: 40 unit tests and 360 additional synthetic checks pass. This does not produce new historical scores or establish real-May cohort/pool acceptance. Chen's prompt, truncation, aliases, sampling and budget are pending; real-data execution remains gated on joint freeze. See the dated CPU/input source-readiness report. Existing paper results remain unchanged.
+
+## Matched metrics preparation
+
+A generic same-user/same-pool ranking-check/metric layer is ready; full suite 52/52 synthetic tests, plus 2,000 arithmetic checks against pinned supplied pure functions. This does not establish native-response acceptance or produce real experiment metrics. Chen's exact prompt/sequence/alias/sampling/budget artifact has not yet been available for review. The canonical Recent-Buy50 prefix equals the Latest Buy reference; row/alias order must therefore be reviewed as potential comparator-rank information. See `docs/cpu-track-a-matched-acceptance-checklist.md`. Paper result values remain unchanged.
