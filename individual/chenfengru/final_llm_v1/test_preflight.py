@@ -43,6 +43,53 @@ class PreflightTests(unittest.TestCase):
         self.assertIs(opts["enable_thinking"], False)
         self.assertEqual(summary["message_roles"], ["system", "user"])
 
+    def test_transformers_v5_batchencoding_input_ids(self):
+        class V5Tokenizer(FakeTokenizer):
+            def apply_chat_template(self, messages, **kwargs):
+                self.calls.append((messages, kwargs))
+                return {"input_ids": list(range(self.token_count)),
+                        "attention_mask": [1] * self.token_count}
+        tokenizer = V5Tokenizer(token_count=6)
+        _, messages = pf.synthetic_prompt()
+        ids = pf.rendered_ids(tokenizer, messages)
+        self.assertEqual(ids, list(range(6)))
+        self.assertIs(tokenizer.calls[0][1]["return_dict"], True)
+        self.assertIsNone(tokenizer.calls[0][1]["return_tensors"])
+
+    def test_transformers_v5_single_batch_row(self):
+        class BatchedTokenizer(FakeTokenizer):
+            def apply_chat_template(self, messages, **kwargs):
+                return {"input_ids": [[11, 12, 13]], "attention_mask": [[1, 1, 1]]}
+        self.assertEqual(
+            pf.rendered_ids(BatchedTokenizer(), pf.synthetic_prompt()[1]),
+            [11, 12, 13],
+        )
+
+    def test_transformers_v5_rejects_multiple_sequences(self):
+        class MultiTokenizer(FakeTokenizer):
+            def apply_chat_template(self, messages, **kwargs):
+                return {"input_ids": [[1, 2], [3, 4]]}
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            pf.rendered_ids(MultiTokenizer(), pf.synthetic_prompt()[1])
+
+    def test_transformers_v5_missing_ids_rejected(self):
+        class BadEncodingTokenizer(FakeTokenizer):
+            def apply_chat_template(self, messages, **kwargs):
+                return {"attention_mask": [[1, 1]]}
+        with self.assertRaisesRegex(ValueError, "no input_ids"):
+            pf.rendered_ids(BadEncodingTokenizer(), pf.synthetic_prompt()[1])
+
+    def test_non_integer_and_bool_token_ids_rejected(self):
+        class InvalidTokenizer(FakeTokenizer):
+            def __init__(self, value):
+                self.value = value
+            def apply_chat_template(self, messages, **kwargs):
+                return {"input_ids": [1, self.value, 3]}
+        _, messages = pf.synthetic_prompt()
+        for value in (True, "2", -1, 2.5):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                pf.rendered_ids(InvalidTokenizer(value), messages)
+
     def test_model_input_token_limit_rejects(self):
         prepared, messages = pf.synthetic_prompt()
         with self.assertRaises(ValueError):
