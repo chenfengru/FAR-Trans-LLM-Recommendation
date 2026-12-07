@@ -50,11 +50,13 @@ class MlxEngine:
     Real identifiers also remain blocked independently by published Native V2.
     """
     kind='actual_mlx_native'
+    def _authorize(self):
+        require_real_authorization()
     def __init__(self, model_path):
-        require_real_authorization()  # No imports, discovery or weight reads before this.
+        self._authorize()  # Default real path remains closed; explicit scoped subclasses must validate their permit.
         self.model_path=model_path
     def load(self):
-        require_real_authorization()
+        self._authorize()
         from individual.chenfengru.final_llm_constrained_v1.runner import verify_runtime,snapshot
         from mlx_lm import load
         import mlx.core as mx
@@ -70,7 +72,7 @@ class MlxEngine:
         from individual.chenfengru.final_llm_v1.preflight import rendered_ids
         return rendered_ids(self.tokenizer,prepared.to_messages())
     def stream(self, prepared, ids, arm, index):
-        require_real_authorization()
+        self._authorize()
         import mlx.core as mx
         from mlx_lm import stream_generate
         from mlx_lm.models.cache import make_prompt_cache

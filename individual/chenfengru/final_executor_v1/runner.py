@@ -49,14 +49,16 @@ class InlineFakeDriver:
 
 class ProcessFakeDriver:
     """Actual isolated OS process, hard wait deadline and terminate/kill escalation."""
+    backend='fake'
+    worker_module='individual.chenfengru.final_executor_v1.worker'
     def __init__(self,faults=None,*,fake_deadline=None,popen=subprocess.Popen,preflight=None):
         self.faults=faults or {};self.fake_deadline=fake_deadline;self.popen=popen;self.preflight=preflight;self.calls=[]
     def execute(self,store,wid,deadline):
         self.calls.append(wid);directory=store.root/'workers'/wid
         request=dict(root=str(store.root.resolve()),worker=wid,faults=self.faults,
-                     run_sha256=base.sha(read(store.root/'RUN.json')),backend='fake')
+                     run_sha256=base.sha(read(store.root/'RUN.json')),backend=self.backend)
         write_json(directory/'request.json',request)
-        command=[sys.executable,'-B','-m','individual.chenfengru.final_executor_v1.worker','--request',str(directory/'request.json')]
+        command=[sys.executable,'-B','-m',self.worker_module,'--request',str(directory/'request.json')]
         child=None;reason=None;timed=False;actions=[];began=time.monotonic();cleanup=0.0;factory_entered=False
         limit=min(deadline,self.fake_deadline) if self.fake_deadline is not None else deadline
         with (directory/'stdout').open('xb') as stdout,(directory/'stderr').open('xb') as stderr:
