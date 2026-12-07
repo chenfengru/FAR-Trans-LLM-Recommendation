@@ -205,7 +205,7 @@ class ExecutorTests(unittest.TestCase):
 
     def test_startup_error_is_sealed_without_fallback(self):
         def broken(*a,**k):raise OSError('invented Popen failure')
-        d=runner.ProcessFakeDriver(popen=broken);r=self.pilot(d)
+        d=runner.ProcessFakeDriver(preflight=broken);r=self.pilot(d)
         self.assertEqual(r['started'],0);self.assertEqual(r['not_started'],400)
         self.assertEqual(d.calls,['batch-000'])
 
