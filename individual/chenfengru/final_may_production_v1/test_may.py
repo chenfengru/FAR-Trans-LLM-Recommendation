@@ -40,6 +40,42 @@ class FakeDriver:
         return state
 
 
+class ActualEvidenceDriver(FakeDriver):
+    """Invented generation with production-shaped worker receipts."""
+    actual = True
+
+    def __init__(self, *, faults=None, missing_runtime=False, binding_drift=False,
+                 missing_response=False):
+        super().__init__(faults=faults)
+        self.missing_runtime = missing_runtime
+        self.binding_drift = binding_drift
+        self.missing_response = missing_response
+
+    def execute(self, store, wid, deadline):
+        with patch.object(frozen_producer.FakeEngine, 'kind', 'actual_mlx_native'):
+            result = super().execute(store, wid, deadline)
+        directory = store.root/'workers'/wid
+        if not self.missing_runtime:
+            cfg = json.loads(native.CONFIG_BYTES)
+            write_json(directory/'runtime.json', dict(
+                packages=cfg['packages'], config_sha256=native.CONFIG_SHA256,
+                model_revision=cfg['resolved_revision'], eos_token_ids=cfg['eos_token_ids'],
+                adapter_source_sha256=store.context()[1]['adapter_source_sha256']))
+        if self.binding_drift:
+            binding = directory/'binding.json'
+            evidence = native.strict_json(read(binding))
+            evidence['bindings'][0]['input_tokens'] += 1
+            write_json(binding, evidence)
+        response = directory/'response.json'
+        if self.missing_response:
+            response.unlink()
+        elif result['exitcode'] == 0:
+            evidence = native.strict_json(read(response))
+            evidence['simulated'] = False
+            write_json(response, evidence)
+        return result
+
+
 class MayTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -213,3 +249,57 @@ class MayTests(unittest.TestCase):
         write_json(binding,measured)
         with self.assertRaisesRegex(ValueError,'binding evidence drift'):
             store.verify_worker(wid)
+
+    def assert_authentication_block(self, driver, completed):
+        store = self.store()
+        with patch.object(store, 'seal', wraps=store.seal) as seal_call:
+            result = execute_phase(store, 'full', driver)
+        self.assertEqual(result, dict(status='blocked_actual_worker_evidence_mismatch', sealed=False))
+        seal_call.assert_not_called()
+        self.assertEqual(driver.batches, ['batch-000'])
+        blocker = native.strict_json(read(self.root/'BLOCKED.json'))
+        self.assertEqual(blocker['completed_attempts'], completed)
+        self.assertTrue(blocker['diagnostic'])
+        self.assertTrue(blocker['supervision']['termination_confirmed'])
+        self.assertEqual(native.strict_json(read(self.root/'BUDGET.json'))['workers'], 1)
+        self.assertEqual(len([a for a in store.load()['attempts'] if a['status']=='completed']), completed)
+        self.assertEqual(list((self.root/'seals').iterdir()), [])
+        self.assertEqual(list(self.root.rglob('predictions.csv')), [])
+        self.assertEqual(list(self.root.rglob('outcomes.json')), [])
+        return blocker
+
+    def test_actual_evidence_missing_runtime_blocks(self):
+        self.assert_authentication_block(ActualEvidenceDriver(missing_runtime=True), 40)
+
+    def test_actual_evidence_binding_drift_blocks(self):
+        blocker = self.assert_authentication_block(ActualEvidenceDriver(binding_drift=True), 40)
+        self.assertEqual(blocker['diagnostic'], 'worker binding evidence drift')
+
+    def test_actual_evidence_nonzero_exit_with_unauthenticated_prefix_blocks(self):
+        driver = ActualEvidenceDriver(faults={'1':'generation_error'}, missing_runtime=True,
+                                      missing_response=True)
+        blocker = self.assert_authentication_block(driver, 1)
+        self.assertEqual(blocker['supervision']['exitcode'], 1)
+
+    def test_actual_evidence_normal_completed_worker_seals(self):
+        result = execute_phase(self.store(), 'pilot', ActualEvidenceDriver())
+        self.assertEqual((result['status'], result['started']), ('pilot_boundary', 40))
+        outcomes = native.strict_json(read(self.root/'seals/pilot/outcomes.json'))
+        self.assertEqual(sum(row['accepted'] for row in outcomes), 40)
+
+    def test_actual_evidence_authenticated_prefix_without_response_seals(self):
+        driver = ActualEvidenceDriver(faults={'1':'generation_error'}, missing_response=True)
+        result = execute_phase(self.store(), 'pilot', driver)
+        self.assertEqual((result['status'], result['started']), ('operational_abort', 2))
+        outcomes = native.strict_json(read(self.root/'seals/pilot/outcomes.json'))
+        self.assertTrue(outcomes[0]['accepted'])
+        self.assertEqual(sum(row['accepted'] for row in outcomes), 1)
+        self.assertFalse((self.root/'BLOCKED.json').exists())
+
+    def test_actual_evidence_invalid_free_form_is_unserved(self):
+        result = execute_phase(self.store(), 'pilot', ActualEvidenceDriver(faults={'0':'invalid'}))
+        self.assertEqual((result['status'], result['started']), ('pilot_boundary', 40))
+        outcomes = native.strict_json(read(self.root/'seals/pilot/outcomes.json'))
+        self.assertEqual((outcomes[0]['arm'], outcomes[0]['reason']), ('free', 'invalid_raw'))
+        self.assertFalse(outcomes[0]['accepted'])
+        self.assertEqual(sum(row['accepted'] for row in outcomes), 39)

@@ -34,10 +34,6 @@ def execute_phase(store,phase,driver):
         ledger['workers'][wid].update(status='running',termination_confirmed=False,failure_reason=None)
         store.event(ledger,'worker_start',wid)  # Atomic before launch, including Popen failure.
         result=driver.execute(store,wid,min(600.0,remaining))
-        if getattr(driver, 'actual', False) and result['termination_confirmed'] and result['exitcode']==0:
-            try: store.verify_worker(wid)
-            except (ValueError, KeyError, TypeError, OSError):
-                result['reason']='actual_worker_evidence_mismatch'
         if (result['worker_seconds']-result['cleanup_seconds']>min(600.0,remaining)) and not result['timed_out']:
             result['reason']='worker_budget_overrun'
         budget['worker_seconds']+=result['worker_seconds'];budget['cleanup_seconds']+=result['cleanup_seconds'];budget['workers']+=1
@@ -48,10 +44,24 @@ def execute_phase(store,phase,driver):
                 no_replacement=True,no_final_prediction_seal=True))
             return dict(status='blocked_termination_unconfirmed',sealed=False)
         ledger=store.load()
+        attempts = [a for a in ledger['attempts'] if a['worker_id'] == wid]
+        has_completed = any(a['status'] == 'completed' for a in attempts)
+        normal_exit = result['exitcode'] == 0 and not result['timed_out'] and result['reason'] is None
+        if getattr(driver, 'actual', False) and has_completed:
+            try:
+                # The pre-generation receipts authenticate completed work even
+                # if the worker exits before writing its terminal response.
+                store.verify_worker(wid, require_completion_response=normal_exit)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                write_json(store.root/'BLOCKED.json', dict(
+                    status='actual_worker_evidence_mismatch', worker=wid,
+                    diagnostic=str(exc), supervision=result,
+                    completed_attempts=sum(a['status'] == 'completed' for a in attempts),
+                    no_replacement=True, no_final_prediction_seal=True))
+                return dict(status='blocked_actual_worker_evidence_mismatch', sealed=False)
         response=directory/'response.json'
-        response_ok=response.is_file() and json.loads(read(response)).get('status')=='completed'
-        successful=result['exitcode']==0 and response_ok and not result['timed_out'] and result['reason'] is None and all(
-            a['status']=='completed' for a in ledger['attempts'] if a['worker_id']==wid)
+        response_ok=normal_exit and response.is_file() and json.loads(read(response)).get('status')=='completed'
+        successful=response_ok and all(a['status']=='completed' for a in attempts)
         if not successful:
             reason=result['reason'] or 'abnormal_exit_or_missing_response'
             _failure_attempt(store,ledger,'timeout' if result['timed_out'] else 'abnormal_exit',reason)

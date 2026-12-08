@@ -72,17 +72,20 @@ class Store(FrozenStore):
                          'plan file drift')
         return self._context,manifest
 
-    def verify_worker(self, wid):
+    def verify_worker(self, wid, *, require_completion_response=True):
         directory=self.root/'workers'/wid
-        response=base.strict_json(read(directory/'response.json'))
         cfg=json.loads(base.CONFIG_BYTES)
         runtime=base.strict_json(read(directory/'runtime.json'))
         _,manifest=self.context()
         base.require(runtime==dict(packages=cfg['packages'],config_sha256=base.CONFIG_SHA256,
                      model_revision=cfg['resolved_revision'],eos_token_ids=cfg['eos_token_ids'],
                      adapter_source_sha256=manifest['adapter_source_sha256']), 'worker runtime drift')
-        base.require(response['kind']=='actual_mlx_native' and response['simulated'] is False and
-                     response['token_count_semantics']=='n+1_including_terminal_eos', 'worker backend drift')
+        # Error/absent terminal responses are normal after a failed worker.
+        # The pinned runtime and pre-generation binding authenticate its prefix.
+        if require_completion_response:
+            response=base.strict_json(read(directory/'response.json'))
+            base.require(response['kind']=='actual_mlx_native' and response['simulated'] is False and
+                         response['token_count_semantics']=='n+1_including_terminal_eos', 'worker backend drift')
         ctx,_=self.context()
         _,profiles,_=base.materials(ctx)
         rows=[dict(attempt_id=a['attempt_id'],binding=a['binding'],
