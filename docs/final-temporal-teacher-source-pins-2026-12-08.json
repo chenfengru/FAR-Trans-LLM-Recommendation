@@ -1,0 +1,11 @@
+{
+  "repository": "dryjins/RecSys-LLMs",
+  "revision": "97a6d453ef4de83f18ee2587e2e39b72f3663539",
+  "files": {
+    "README.md": "72888ca084c30ebb4a7bda5ecd36fff15b3528837ac4fe46797d5d6ed35672f3",
+    "encoder.py": "abfc9c9d4f65ede71cbc30d1d13594e33dd27d276103d4577db40809fa90aedd",
+    "ranker.py": "7c6b81794f7da10aab053074d86525b63d64aef10a08ff54ff5b6b8fa5de9f24",
+    "runtime.py": "b807167090355b342bcab54bf39fed6c5a40bf7b74ffd7f1027768490333e5fd",
+    "data_adapter.py": "19958c7ae419dce69d475bb0cf39498eab0510a7f147785a4a10ca5ba67d35c2"
+  }
+}

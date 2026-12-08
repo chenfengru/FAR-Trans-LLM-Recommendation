@@ -1,0 +1,157 @@
+{
+  "schema": "yuqi-temporal-cpu-proposal-v1",
+  "status": "proposal_for_joint_freeze_no_training",
+  "source_plan": {
+    "pr": 46,
+    "revision": "8ac2f86920f669af630fc6aa16d6b3d63a412804"
+  },
+  "training_snapshots": [
+    {
+      "cutoff": "2021-03-01",
+      "end_exclusive": "2021-04-30"
+    },
+    {
+      "cutoff": "2021-05-01",
+      "end_exclusive": "2021-06-30"
+    }
+  ],
+  "validation": {
+    "cutoff": "2021-07-01",
+    "end_exclusive": "2021-08-30",
+    "cpu_cohort": "all_asof_warm",
+    "llm_sample": 200,
+    "seed": 20261208,
+    "sampling": "reuse Chen V1 outcome_blind_sample(full_sorted_warm_users,n=200,seed=20261208); seal ordered users before any labels",
+    "exposed_development": true
+  },
+  "final": {
+    "cutoff": "2021-09-01",
+    "end_exclusive": "2021-10-31",
+    "users": "await_official_package",
+    "refit": "separate freeze/permission; not in first pass"
+  },
+  "excluded_first_pass": [
+    "April augmentation",
+    "June snapshot",
+    "August snapshot",
+    "ItemCF features",
+    "candidate union",
+    "parameter search",
+    "early stopping",
+    "May200 model selection",
+    "LLM rerun"
+  ],
+  "pool": "exact G0/G1 Recent-Buy50 per snapshot with frozen tie/popularity fill; all methods share same ordered pool",
+  "features": [
+    {
+      "name": "days_since_last_buy",
+      "definition": "cutoff date minus latest strictly earlier eligible Buy day; never-bought=3650; clip actual age at3650"
+    },
+    {
+      "name": "has_prior_buy",
+      "definition": "1 iff candidate has any strict pre-cutoff eligible Buy by user, else0"
+    },
+    {
+      "name": "buy_count_7d",
+      "definition": "deduplicated Buy row count in [cutoff-7 days,cutoff), repeats retained"
+    },
+    {
+      "name": "buy_count_30d",
+      "definition": "deduplicated Buy row count in [cutoff-30 days,cutoff), repeats retained"
+    },
+    {
+      "name": "buy_count_90d",
+      "definition": "deduplicated Buy row count in [cutoff-90 days,cutoff), repeats retained"
+    },
+    {
+      "name": "buy_count_lifetime",
+      "definition": "all strict pre-cutoff eligible Buy row count"
+    },
+    {
+      "name": "latest_buy_rank",
+      "definition": "1-based canonical restricted Latest Buy full50 order; latest Buy day descending/ISIN ascending, never-bought popularity fill"
+    },
+    {
+      "name": "category_affinity",
+      "definition": "exact existing G1 category ratio; conflicting/missing category unknown; unknown buys retained in denominator; six-decimal half-even"
+    },
+    {
+      "name": "distinct_buyers",
+      "definition": "cutoff-global distinct pre-cutoff buyers including historical users without current profile"
+    },
+    {
+      "name": "pool_normalized_popularity",
+      "definition": "distinct_buyers / pool maximum, zero if max0; six-decimal half-even"
+    }
+  ],
+  "recency_frequency": {
+    "score": "has_prior_buy/(1+days_since_last_buy)+0.05*log1p(buy_count_30d)",
+    "tie": "latest_buy_rank ascending, original ISIN ascending"
+  },
+  "learner": {
+    "version": "lightgbm==4.6.0",
+    "objective": "lambdarank",
+    "boosting_type": "gbdt",
+    "n_estimators": 100,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 100,
+    "subsample": 1,
+    "subsample_freq": 0,
+    "colsample_bytree": 1,
+    "reg_alpha": 0,
+    "reg_lambda": 1,
+    "max_bin": 63,
+    "random_state": 20261208,
+    "n_jobs": 4,
+    "device_type": "cpu",
+    "deterministic": true,
+    "force_col_wise": true,
+    "label_gain": [
+      0,
+      1
+    ],
+    "lambdarank_truncation_level": 10,
+    "lambdarank_norm": true,
+    "feature_pre_filter": false,
+    "verbosity": -1
+  },
+  "fit": {
+    "group": "contiguous(snapshot,user), exactly50 rows; each row binary eligible future Buy target",
+    "all_zero_groups": "retain, report zero-gradient group counts; never drop evaluation users",
+    "weight": "unit row weights; no balancing/downsampling",
+    "category_types": "all numeric; no inferred future vocabulary",
+    "early_stopping": false,
+    "selection": "external full-universe nDCG10 only; never use candidate-only built-in NDCG for selection"
+  },
+  "selection": {
+    "cpu_order": [
+      "restricted_latest_buy",
+      "recency_frequency",
+      "lightgbm"
+    ],
+    "tolerance": 1e-12,
+    "rule": "start LatestBuy, replace incumbent only on strictly > tolerance July full-cohort mean improvement",
+    "hybrid": "selected CPU full50 plus unchanged H3 positive LLM signal; new variant, not rescored old H3",
+    "primary": "selected protected hybrid minus restricted LatestBuy on fixed July200",
+    "secondary": [
+      "hybrid minus selected CPU same pool",
+      "hybrid versus supplied Encoder exact cohort",
+      "Free historical diagnostics only, no rerun"
+    ],
+    "uncertainty": "10000 paired-user bootstrap, seed20261209; label July exposed; no selection correction"
+  },
+  "budgets": {
+    "cpu_threads": 4,
+    "build_wall_seconds": 900,
+    "fit_wall_seconds": 900,
+    "cpu_validation_wall_seconds": 300,
+    "peak_rss_gib": 4,
+    "fits": 1,
+    "auto_retry": false,
+    "notes": "caps not measured runtimes; stop on cap/error, preserve diagnostics; optional learner omission explicit"
+  },
+  "no_new_llm_calls_authorized": true,
+  "no_raw_data_or_label_reads_authorized_by_this_file": true
+}
