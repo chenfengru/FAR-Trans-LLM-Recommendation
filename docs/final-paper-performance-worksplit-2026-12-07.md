@@ -1,3 +1,5 @@
+> **8 December 2026 closeout — accepted bounded scope.** Yuqi accepted Performance Lead in comment 7498252509: existing restricted Latest Buy, Item-CF and three-feature Control on identical sealed pools, fixed H1/H2/H3 using the same accepted LLM outputs, independent acceptance/metrics and final FKN readiness. No additional recency/frequency baseline, candidate-union search, LightGBM, broad tuning or extra model calls is committed. Chen leads paper/defence and actual Mac LLM execution. Optional work below is historical/proposed, not an accepted obligation. H1/H2/H3 and real execution still require their recorded protocol/data gates. The acceptance supersedes pending-Yuqi wording below; prior text is retained for provenance.
+
 # Final delivery — Paper Lead / Recommendation Performance Lead
 
 7 December 2026 | Team 2: Chen Fengru and Xia Yuqi
