@@ -13,3 +13,7 @@ Smoke receipt delivery and May Route A/B agreement are still pending. No real in
 `fuse_full_record` requires explicit CPU-method choice and externally trusted record/pool hashes. Caller must first accept native LLM output and bind the same user/pool; this function cannot establish native provenance from a bare ranking. No implicit best-method selection, fallback or truth access.
 
 21 relevant invented-only tests PASS (5 full50,8 fusion,8 prior CPU-reference tests),0.189s on Windows/Python3.13.14. Earlier statement about the missing adapter is superseded by this source-only follow-up. No real data, metric or improvement measured.
+
+## End-to-end synthetic check
+
+25 relevant tests now pass (0.259s), including four pipeline checks from invented historical input through full50 and seven methods (three CPU, one stand-in accepted LLM, H1/H2/H3) into the unchanged strict scorer. Full eligible truth/out-of-pool relevance and empty users are retained; missing method users and pool-pin drift fail. No private per-user scores are emitted by the aggregate result. The invented LLM stand-in is not native evidence. No real data, new score or winner was obtained. After this connection, remaining progress requires actual artifact delivery and agreed data scope, not additional infrastructure.
