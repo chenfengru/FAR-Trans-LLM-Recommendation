@@ -1,0 +1,32 @@
+{
+  "schema": "july-fixed-scoring-protocol-v1",
+  "cohort": "frozen July200 order",
+  "cutoff": "2021-07-01",
+  "end_exclusive": "2021-08-30",
+  "users": 200,
+  "nonempty": 38,
+  "truth": "full eligible universe including outside pool; empty zero",
+  "cpu": "saved March+May LightGBM no refit",
+  "H3": "protect CPU Top3; remaining7 by B+0.5L; B=1/(10+CPU full50 rank), L=1/(10+accepted LLM top10 rank) else0; CPU rank then ISIN ties",
+  "variants": [
+    "LatestBuy",
+    "LightGBM",
+    "Constrained",
+    "protected-H3"
+  ],
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261209,
+    "engine": "Python Random",
+    "unit": "paired user",
+    "percentiles": "linear95%",
+    "selection_correction": false
+  },
+  "source_sha256": {
+    "fusion.py": "6109c16a4201b4b3ce2a5146166546c3e16394cd14e73e0a3b9c13081d05f50e",
+    "matched_scoring.py": "985aa9d24cc2bb02954c92798227a9e1dc22bd78884bc2458f035dff9bf6b4ad",
+    "development_comparison.py": "afee450181a8aaa9f3330340ac452f32527d5e9f653085469481af6e3afc8669",
+    "input_bridge.py": "bc7b0de4f2f8ce02516c35055029656be70b0227ed8067b0598d376c4dcb5b04"
+  },
+  "authority": "Yuqi standing chat instructions to execute fixed comparison on delivered results; not a separate Chen scoring permit"
+}
