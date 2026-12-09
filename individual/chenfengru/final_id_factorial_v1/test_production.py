@@ -98,7 +98,7 @@ class ProductionTests(unittest.TestCase):
 
     def start(self):
         raw=self.permit()
-        return run.start(self.root,self.directory,self.directory,self.profile_path,raw,sha(raw))
+        return run.start(self.root,self.directory,self.directory,self.profile_path,raw,sha(raw),synthetic=True)
 
     def test_unauthorized_before_input_or_load(self):
         with patch.object(run,'Engine') as engine,self.assertRaises(ValueError):
@@ -149,6 +149,8 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual((result['status'],result['started'],result['not_started']),('operational_abort',3,207))
         self.assertEqual(driver.engine.calls,[0,1,2])
         self.assertEqual(driver.batches,['batch-000'])
+        with self.assertRaisesRegex(ValueError,'failed run'):
+            run.verify(store,'pilot',result['inventory_sha256'])
 
     def test_evidence_mismatch_blocks_without_seal(self):
         store=self.start()
@@ -247,3 +249,83 @@ class ProductionTests(unittest.TestCase):
         self.assertFalse(result['sealed'])
         self.assertFalse((store.root/'seals/pilot').exists())
         self.assertEqual(store.json('BLOCKED.json')['reason'],'termination_unconfirmed')
+
+    def sealed_pilot(self):
+        store=self.start()
+        result=run.execute_phase(store,'pilot',MockDriver(FakeEngine()))
+        self.assertTrue(result['sealed'])
+        root=store.root/'seals/pilot'
+        for path in [root,*root.rglob('*')]:
+            path.chmod(0o700 if path.is_dir() else 0o600)
+        return store,root
+
+    def repin(self, root):
+        data={str(f.relative_to(root)):dict(bytes=len(raw),sha256=sha(raw))
+              for f in root.rglob('*') if f.is_file() and f.name!='INVENTORY.json'
+              for raw in [f.read_bytes()]}
+        write_json(root/'INVENTORY.json',data)
+        return sha((root/'INVENTORY.json').read_bytes())
+
+    def test_metrics_missing_corrupt_extra_and_swapped_rejected_even_when_repinned(self):
+        store,root=self.sealed_pilot()
+        worker=root/'workers/batch-000'
+        first,second=sorted(worker.glob('metrics-*'))[:2]
+        saved=first.read_bytes()
+        for bad in (None,b'bad JSON',second.read_bytes()):
+            with self.subTest(bad=bad is None):
+                if bad is None:
+                    first.unlink()
+                else:
+                    first.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    run.verify(store,'pilot',self.repin(root))
+                first.write_bytes(saved)
+        (worker/'metrics-unbound.json').write_bytes(saved)
+        with self.assertRaisesRegex(ValueError,'metrics coverage'):
+            run.verify(store,'pilot',self.repin(root))
+
+    def test_budget_and_deadline_reconstructed(self):
+        store,root=self.sealed_pilot()
+        budget=root/'BUDGET.json'
+        for bad in (dict(worker_count=2,worker_seconds=1.0),dict(worker_count=1,worker_seconds=2.0)):
+            write_json(budget,bad)
+            with self.assertRaisesRegex(ValueError,'worker budget'):
+                run.verify(store,'pilot',self.repin(root))
+        supervision=root/'workers/batch-000/supervision.json'
+        process=strict_json(supervision.read_bytes())
+        write_json(supervision,dict(process,worker_seconds=601.0))
+        write_json(budget,dict(worker_count=1,worker_seconds=601.0))
+        with self.assertRaisesRegex(ValueError,'deadline'):
+            run.verify(store,'pilot',self.repin(root))
+        write_json(supervision,dict(process,cleanup_seconds=2.0))
+        with self.assertRaisesRegex(ValueError,'timing'):
+            run.verify(store,'pilot',self.repin(root))
+        with self.assertRaisesRegex(ValueError,'deadline'):
+            run.account_worker(dict(worker_count=9,worker_seconds=5999.5),process)
+
+    def test_synthetic_and_wrong_terminal_semantics_refused(self):
+        store,root=self.sealed_pilot()
+        pin=self.repin(root)
+        with self.assertRaisesRegex(ValueError,'run identity'):
+            run.verify(run.Run(store.root),'pilot',pin)
+        response=root/'workers/batch-000/response.json'
+        write_json(response,dict(strict_json(response.read_bytes()),token_count_semantics='incorrect'))
+        with self.assertRaisesRegex(ValueError,'terminal response'):
+            run.verify(store,'pilot',self.repin(root))
+        with self.assertRaisesRegex(ValueError,'terminal response'):
+            run.attest_response(dict(status='completed',kind=run.ACTUAL,token_count_semantics=None,
+                                     load_and_binding_seconds=1.0),run.ACTUAL)
+
+    def test_latches_and_failed_run_refuse_new_acceptance(self):
+        store,root=self.sealed_pilot()
+        pin=self.repin(root)
+        for marker in ('BLOCKED.json','FAILURE.json'):
+            write_json(store.root/marker,{'reason':'invented'})
+            with self.assertRaisesRegex(ValueError,'run blocked'):
+                run.verify(store,'pilot',pin)
+            (store.root/marker).unlink()
+        state=store.json('CHECKPOINT.json')
+        state['completion']['kind']='operational_abort'
+        write_json(store.root/'CHECKPOINT.json',state)
+        with self.assertRaisesRegex(ValueError,'failed run'):
+            run.verify(store,'pilot',pin)

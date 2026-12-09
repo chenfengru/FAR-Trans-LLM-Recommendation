@@ -1,5 +1,6 @@
 """Private serial execution and evidence verification for the fixed free-form plan."""
 import argparse
+import math
 from datetime import datetime, timezone
 import os
 from pathlib import Path
@@ -20,6 +21,11 @@ class Driver(runner.ProcessFakeDriver):
     worker_module = 'individual.chenfengru.final_id_factorial_v1.execution'
 
 
+ACTUAL = 'actual_mlx_native'
+SYNTHETIC = 'synthetic_test_only'
+TOKEN_SEMANTICS = 'n+1_including_terminal_eos'
+
+
 class Engine(MlxEngine):
     def __init__(self, check):
         self.check = check
@@ -28,11 +34,22 @@ class Engine(MlxEngine):
     def _authorize(self):
         self.check()
 
+    def load(self):
+        super().load()
+        self.loaded_runtime = dict(
+            model_revision=Path(self.model_path).expanduser().resolve().name,
+            model_class=type(self.model).__module__ + '.' + type(self.model).__qualname__,
+            packages=verify_runtime_packages(),
+            eos_token_ids=sorted(self.tokenizer.eos_token_ids),
+            template_sha256=self.template_sha256,
+        )
+
 
 class Run:
-    def __init__(self, root):
+    def __init__(self, root, *, synthetic=False):
         require(not root.is_symlink(),'unsafe run directory')
         self.root = root
+        self.kind = SYNTHETIC if synthetic else ACTUAL
 
     def json(self, name):
         return strict_json(read(self.root/name))
@@ -50,7 +67,9 @@ class Run:
         manifest = self.json('RUN.json')
         require(manifest['source_sha256']==prep.source_digest() and manifest['config_sha256']==prep.CONFIG_SHA256
                 and manifest['input_sha256']==intake.PINS['archive'] and
-                manifest['run_directory']==str(self.root.resolve()),'frozen run identity mismatch')
+                manifest['run_directory']==str(self.root.resolve()) and manifest['backend_kind']==self.kind
+                and manifest['worker_ends']==list(prep.BATCH_ENDS) and manifest['maximum_calls']==210,
+                'frozen run identity mismatch')
         routes, slots = prep.plan(intake.load(Path(manifest['may50']),Path(manifest['may200'])))
         require(digest(slots)==manifest['plan_sha256'] and self.json('PLAN.json')==slots,'frozen route drift')
         profiles = load_profiles(read(self.root/'PROFILES.json'), manifest['profiles_sha256'], routes, slots)
@@ -83,7 +102,7 @@ def scope_of(manifest):
                                     'config_sha256','profiles_sha256')}
 
 
-def start(root, may50, may200, profiles_path, raw, pin):
+def start(root, may50, may200, profiles_path, raw, pin, *, synthetic=False):
     # Reject a missing/wrong permit before any private inputs are opened.
     require(sha(raw)==pin,'external permit hash mismatch')
     claimed = strict_json(raw)['scope']
@@ -105,7 +124,7 @@ def start(root, may50, may200, profiles_path, raw, pin):
     atomic(root/'PILOT-PERMIT.json',raw)
     atomic(root/'PROFILES.json',profiles_raw)
     write_json(root/'RUN.json',dict(**full_scope,may50=str(may50.resolve()),may200=str(may200.resolve()),
-               pilot_permit_sha256=pin,worker_ends=list(prep.BATCH_ENDS),maximum_calls=210))
+               pilot_permit_sha256=pin,backend_kind=SYNTHETIC if synthetic else ACTUAL,worker_ends=list(prep.BATCH_ENDS),maximum_calls=210))
     write_json(root/'PLAN.json',slots)
     write_json(root/'BUDGET.json',dict(worker_seconds=0.0,worker_count=0))
     write_json(root/'CHECKPOINT.json',dict(schema='g2-stage1-native-v1',events=[],completion=None,
@@ -113,13 +132,14 @@ def start(root, may50, may200, profiles_path, raw, pin):
         attempts=[dict(attempt_id=s['attempt_id'],worker_id=s['worker_id'],status='not_started',
             raw=None,eos=None,last_token_id=None,finish_reason=None,input_tokens=None,output_tokens=None,
             started_at=None,elapsed_seconds=None,failure=None) for s in slots]))
-    return Run(root)
+    return Run(root,synthetic=synthetic)
 
 
-def runtime(config_source):
-    return dict(kind='actual_mlx_native',config_sha256=prep.CONFIG_SHA256,source_sha256=config_source,
-                model_revision=prep.CONFIG['resolved_revision'],packages=prep.CONFIG['packages'],
-                eos_token_ids=[151645],token_count_semantics='n+1_including_terminal_eos')
+def runtime(config_source, engine):
+    actual = type(engine) is Engine
+    return dict(kind=ACTUAL if actual else SYNTHETIC, config_sha256=prep.CONFIG_SHA256,
+                source_sha256=config_source, loaded=engine.loaded_runtime if actual else None,
+                token_count_semantics=TOKEN_SEMANTICS if actual else None)
 
 
 def batch_indices(slots, worker):
@@ -137,7 +157,10 @@ def produce(run, worker, state, routes, slots, profiles, engine):
         require(measured==profiles[i],'worker rendered profile mismatch')
         rendered[i] = ids
     write_json(directory/'binding.json',[dict(slot=slots[i],profile=profiles[i]) for i in indices])
-    write_json(directory/'runtime.json',runtime(run.json('RUN.json')['source_sha256']))
+    backend = runtime(run.json('RUN.json')['source_sha256'], engine)
+    require(backend['kind']==run.kind,'worker backend kind mismatch')
+    write_json(directory/'runtime.json',backend)
+    terminal = {k:backend[k] for k in ('kind','token_count_semantics')}
     load_seconds = time.monotonic()-began
     for i in indices:
         a = state['attempts'][i]
@@ -159,15 +182,17 @@ def produce(run, worker, state, routes, slots, profiles, engine):
             require(a['finish_reason'] in {'stop','length'} and type(a['output_tokens']) is int
                     and (2 if a['raw'] and a['eos'] else 1)<=a['output_tokens']<=256,
                     'native terminal token evidence invalid')
-            write_json(directory/f'metrics-{a["attempt_id"]}.json',engine.metrics())
-            a['status']='completed'
+            telemetry=engine.metrics()
+            a.update(status='completed',elapsed_seconds=time.monotonic()-began)
+            write_json(directory/f'metrics-{a["attempt_id"]}.json',dict(
+                kind=backend['kind'], route_sha256=digest(slots[i]), profile_sha256=digest(profiles[i]),
+                attempt_sha256=digest(a), telemetry=telemetry))
         except BaseException as exc:
-            a.update(status='generation_error',failure=type(exc).__name__)
-        a['elapsed_seconds']=time.monotonic()-began
+            a.update(status='generation_error',failure=type(exc).__name__,elapsed_seconds=time.monotonic()-began)
         run.event(state,'attempt_end',worker,a['attempt_id'])
         if a['status']!='completed':
             return dict(status='error',load_and_binding_seconds=load_seconds)
-    return dict(status='completed',load_and_binding_seconds=load_seconds)
+    return dict(status='completed',load_and_binding_seconds=load_seconds,**terminal)
 
 
 def continuation_records(run, manifest, marker):
@@ -251,10 +276,74 @@ def validate_routes(state, slots, profiles, *, allow_generating=False):
             require(type(a['failure']) is str and a['failure'],'operational failure reason required')
 
 
-def attest_worker(get, source, slots, profiles, wid):
-    require(get('runtime.json')==runtime(source),'worker runtime mismatch')
-    require(get('binding.json')==[dict(slot=slots[i],profile=profiles[i]) for i in batch_indices(slots,wid)],
+def nonnegative_number(value):
+    return type(value) in (int,float) and math.isfinite(value) and value>=0
+
+
+def attest_response(response, kind):
+    require(response['status']=='completed' and response['kind']==kind and
+            response['token_count_semantics']==(TOKEN_SEMANTICS if kind==ACTUAL else None) and
+            nonnegative_number(response['load_and_binding_seconds']), 'worker terminal response mismatch')
+
+
+def attest_worker(directory, source, slots, profiles, attempts, wid, kind):
+    indices=batch_indices(slots,wid)
+    completed=[i for i in indices if attempts[i]['status']=='completed']
+    expected={f'metrics-{slots[i]["attempt_id"]}.json' for i in completed}
+    require({p.name for p in directory.glob('metrics-*')}==expected, 'worker metrics coverage mismatch')
+    if not completed:
+        return
+    receipt=strict_json(read(directory/'runtime.json'))
+    keys(receipt,'kind config_sha256 source_sha256 loaded token_count_semantics','worker runtime fields')
+    require(receipt['kind']==kind and receipt['config_sha256']==prep.CONFIG_SHA256 and
+            receipt['source_sha256']==source, 'worker runtime mismatch')
+    observed=receipt['loaded']
+    if kind==ACTUAL:
+        keys(observed,'model_revision model_class packages eos_token_ids template_sha256','loaded runtime fields')
+        require(observed['model_revision']==prep.CONFIG['resolved_revision'] and
+                isinstance(observed['model_class'],str) and observed['model_class'].startswith('mlx_lm.models.') and
+                observed['packages']==prep.CONFIG['packages'] and observed['eos_token_ids']==[151645] and
+                observed['template_sha256']==prep.CONFIG['chat_template_sha256'] and
+                receipt['token_count_semantics']==TOKEN_SEMANTICS,'actual MLX runtime mismatch')
+    else:
+        require(observed is None and receipt['token_count_semantics'] is None,'synthetic runtime mismatch')
+    require(strict_json(read(directory/'binding.json'))==[dict(slot=slots[i],profile=profiles[i]) for i in indices],
             'worker binding mismatch')
+    for i in completed:
+        row=strict_json(read(directory/f'metrics-{slots[i]["attempt_id"]}.json'))
+        keys(row,'kind route_sha256 profile_sha256 attempt_sha256 telemetry','worker metrics fields')
+        require(row['kind']==kind and row['route_sha256']==digest(slots[i]) and
+                row['profile_sha256']==digest(profiles[i]) and row['attempt_sha256']==digest(attempts[i]),
+                'worker metrics route binding mismatch')
+        telemetry=row['telemetry']
+        if kind==ACTUAL:
+            keys(telemetry,'kind allocator_memory constraint','MLX metrics fields')
+            memory=telemetry['allocator_memory']
+            keys(memory,'active cache peak_since_worker_start','MLX allocator fields')
+            require(telemetry['kind']==ACTUAL and telemetry['constraint'] is None and
+                    all(type(v) is int and v>=0 for v in memory.values()) and
+                    memory['peak_since_worker_start']>=memory['active'],'invalid MLX telemetry')
+        else:
+            require(telemetry=={'mock':True},'invalid synthetic telemetry')
+
+
+def account_worker(budget, process):
+    elapsed, cleanup = process['worker_seconds'], process['cleanup_seconds']
+    remaining=prep.TOTAL_SECONDS-budget['worker_seconds']
+    deadline=min(prep.WORKER_SECONDS,remaining)
+    require(nonnegative_number(elapsed) and nonnegative_number(cleanup) and
+            cleanup<=elapsed and deadline>0 and type(process['timed_out']) is bool,
+            'invalid worker timing evidence')
+    # Timeout cleanup and scheduler delay can carry an aborted worker past its
+    # deadline. Such a receipt cannot stand for a normally completed worker.
+    if process['timed_out']:
+        require(process['reason']=='hard_worker_deadline' and type(process['exitcode']) is int
+                and elapsed-cleanup>=deadline,
+                'timeout evidence mismatch')
+    else:
+        require(elapsed-cleanup<=deadline,'worker deadline exceeded')
+    budget['worker_count']+=1
+    budget['worker_seconds']+=elapsed
 
 
 def attest_process(directory, wid, manifest, run_hash, exitcode, *, completed, result=None):
@@ -304,10 +393,10 @@ def execute_phase(run, phase, driver):
         run.event(state,'worker_start',wid)
         deadline=min(prep.WORKER_SECONDS,remaining)
         result=driver.execute(run,wid,deadline)
-        budget['worker_count']+=1
-        budget['worker_seconds']+=result['worker_seconds']
-        write_json(run.root/'BUDGET.json',budget)
         if not result['termination_confirmed']:
+            budget['worker_count']+=1
+            budget['worker_seconds']+=result['worker_seconds']
+            write_json(run.root/'BUDGET.json',budget)
             write_json(run.root/'BLOCKED.json',dict(reason='termination_unconfirmed',worker=wid,supervision=result))
             return dict(status='blocked_termination_unconfirmed',sealed=False)
         state=run.json('CHECKPOINT.json')
@@ -317,22 +406,17 @@ def execute_phase(run, phase, driver):
             completed=any(a['status']=='completed' for a in current)
             attest_process(directory,wid,manifest,sha(read(run.root/'RUN.json')),result['exitcode'],
                            completed=completed,result=result)
-            if completed:
-                attest_worker(lambda n:strict_json(read(directory/n)),manifest['source_sha256'],slots,profiles,wid)
+            account_worker(budget,result)
+            write_json(run.root/'BUDGET.json',budget)
+            attest_worker(directory,manifest['source_sha256'],slots,profiles,state['attempts'],wid,run.kind)
+            if result['exitcode']==0:
+                attest_response(strict_json(read(directory/'response.json')),run.kind)
         except (ValueError,TypeError,KeyError,OSError) as exc:
             write_json(run.root/'BLOCKED.json',dict(reason='worker_authentication_failed',worker=wid,
                        diagnostic=type(exc).__name__,supervision=result))
             return dict(status='blocked_worker_authentication',sealed=False)
-        response_path=directory/'response.json'
-        response_ok=False
-        if result['exitcode']==0 and response_path.is_file():
-            try:
-                response_ok=strict_json(read(response_path))['status']=='completed'
-            except (ValueError,KeyError,TypeError):
-                response_ok=False
-        ok=(result['exitcode']==0 and not result['timed_out'] and result['reason'] is None and response_ok
-            and result['worker_seconds']-result['cleanup_seconds']<=deadline
-            and all(a['status']=='completed' for a in current))
+        ok=(result['exitcode']==0 and not result['timed_out'] and result['reason'] is None
+            and budget['worker_seconds']<=prep.TOTAL_SECONDS and all(a['status']=='completed' for a in current))
         if not ok:
             active=[a for a in current if a['status']=='generating']
             require(len(active)<=1,'multiple live slots')
@@ -391,7 +475,7 @@ def seal(run,phase,state,manifest,routes,slots,profiles):
                for raw in [read(directory/name)]}
     write_json(directory/'INVENTORY.json',inventory)
     pin=sha(read(directory/'INVENTORY.json'))
-    _,checked=verify(run,phase,pin)
+    _,checked=_verify(run,phase,pin)
     for f in directory.rglob('*'):
         if f.is_file(): f.chmod(0o400)
     for d,_,_ in os.walk(directory,topdown=False):
@@ -402,6 +486,17 @@ def seal(run,phase,state,manifest,routes,slots,profiles):
 
 
 def verify(run,phase,pin):
+    run.clear()
+    completion=run.json('CHECKPOINT.json')['completion']
+    require(not completion or completion['kind']!='operational_abort','failed run cannot be accepted')
+    state,checked=_verify(run,phase,pin)
+    run.clear()
+    require(state['completion']['kind'] in {'pilot_boundary','completed'},'failed seal cannot be accepted')
+    return state,checked
+
+
+def _verify(run,phase,pin):
+    run.clear()
     directory=run.root/'seals'/phase
     require(phase in {'pilot','full'} and not directory.is_symlink(),'invalid seal path')
     raw=read(directory/'INVENTORY.json')
@@ -421,25 +516,32 @@ def verify(run,phase,pin):
     permit(read(directory/'PILOT-PERMIT.json'),manifest['pilot_permit_sha256'],'pilot',scope_of(manifest))
     state=strict_json(read(directory/'ledger.json'))
     checked=_terminal(state,slots,profiles,prep.PILOT if phase=='pilot' else 210,phase)
-    for wid,w in state['workers'].items():
-        if w['status']=='not_started': continue
+    budget=dict(worker_seconds=0.0,worker_count=0)
+    started_workers=[e['worker_id'] for e in state['events'] if e['kind']=='worker_start']
+    require({p.name for p in (directory/'workers').iterdir()}==set(started_workers),
+            'sealed worker coverage mismatch')
+    for wid in started_workers:
+        w=state['workers'][wid]
         require(w['termination_confirmed'] is True,'worker termination unconfirmed')
         worker_dir=directory/'workers'/wid
         completed=any(a['worker_id']==wid and a['status']=='completed' for a in state['attempts'])
         process=attest_process(worker_dir,wid,manifest,sha(read(directory/'RUN.json')),w['exitcode'],
                                completed=completed)
+        account_worker(budget,process)
         if w['status']=='completed':
             require(process['exitcode']==0 and not process['timed_out'] and process['reason'] is None
-                    and strict_json(read(worker_dir/'response.json'))['status']=='completed',
+                    and budget['worker_seconds']<=prep.TOTAL_SECONDS,
                     'normal worker completion mismatch')
-        if completed:
-            attest_worker(lambda n:strict_json(read(worker_dir/n)),
-                          manifest['source_sha256'],slots,profiles,wid)
+            attest_response(strict_json(read(worker_dir/'response.json')),run.kind)
+        attest_worker(worker_dir,manifest['source_sha256'],slots,profiles,state['attempts'],wid,run.kind)
+    saved_budget=strict_json(read(directory/'BUDGET.json'))
+    require(type(saved_budget.get('worker_count')) is int and nonnegative_number(saved_budget.get('worker_seconds'))
+            and saved_budget==budget,'sealed worker budget mismatch')
     if phase=='full':
         marker=strict_json(read(directory/'CONTINUATION.json'))
         for name in ('CONTINUATION.json','CONTINUATION-PERMIT.json','PILOT-ACCEPTANCE.json'):
             require(read(directory/name)==read(run.root/name),'sealed continuation drift')
-        prior=verify(run,'pilot',continuation_records(run,manifest,marker))[0]
+        prior=_verify(run,'pilot',continuation_records(run,manifest,marker))[0]
         check_prefix(state,prior)
     require(strict_json(read(directory/'summary.json'))==summary(state,routes),'analysis summary drift')
     return state,checked
