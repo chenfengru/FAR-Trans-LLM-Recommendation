@@ -1,0 +1,310 @@
+{
+  "advancement": {
+    "all_required": [
+      "all source/data/time/candidate/feature/model/budget integrity gates pass",
+      "micro target-pair coverage strictly increases above baseline by >1e-12",
+      "macro nonempty Recall50 does not decrease by more than1e-12",
+      "primary mean end-to-end nDCG10 difference >1e-12 AND paired95 lower endpoint >0"
+    ],
+    "failure": "keep original model/pool; retain all negative evidence; no follow-up quota/window/feature/seed/hyperparameter search",
+    "interpretation": "coverage gain alone cannot promote a system with no ranking gain; any success remains conditional exposed-development evidence, not official final LLM eligibility",
+    "status": "proposed for joint confirmation before implementation/execution"
+  },
+  "baseline": {
+    "coverage_origin": "prior authenticated RESULT validation aggregate; not recomputed now",
+    "full_july_ndcg10": 0.08242856696367941,
+    "full_july_nonempty_ndcg10": 0.5507703365361415,
+    "full_target_pairs": 3875,
+    "inventory_sha256": "065c723bc1bbba04da6865affc92e79897a600f1470af8f94ef128a40a3a3746",
+    "macro_recall50": null,
+    "micro_coverage": 0.8384516129032258,
+    "model_sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e",
+    "name": "original March+May LightGBM on Recent-Buy50",
+    "old_covered_target_pairs": 3249,
+    "oracle_ndcg10": null,
+    "protocol_sha256": "6bb5b47e515a05d46bac860d76768585244b05003718b9531f1a5fce1b0ba65b",
+    "reuse": "authenticate original users/universe/truth/model/source/cache/rank/score/sample pins; preserve and reuse old ranking scores without refit or prediction rerun",
+    "unknown_metric_reason": "not computed until separately authorized comparison; do not infer missing values"
+  },
+  "comparison": {
+    "bootstrap": {
+      "draws": 10000,
+      "engine": "Python random.Random.randrange",
+      "interval": "two-sided95 percentile linear interpolation",
+      "scope": "one primary paired interval, exposed July development, no temporal-shift/selection-adjusted or fresh holdout guarantee",
+      "seed": 20261209,
+      "unit": "paired July user; same sampled indices for new and old primary score"
+    },
+    "july200": "optional exact original authenticated sample from same saved full-cohort score/diagnostic arrays; no additional prediction/score/fit/hybrid rescore or selection",
+    "matched_pool_secondary": "new LightGBM minus canonical Latest Buy on new pool; distinguish from cross-pool primary",
+    "methods": [
+      "frozen LightGBM/old pool: reuse saved scores",
+      "frozen restricted Latest Buy/old pool: reuse saved scores",
+      "one new LightGBM/new pool: one new prediction",
+      "canonical restricted Latest Buy/new pool: deterministic same-pool reference"
+    ],
+    "primary": "new trained LightGBM(new pool) minus frozen original March+May LightGBM(old pool), same users/full truth; end-to-end system contrast, not isolated same-pool ranker gain",
+    "score_pass": "one traversed full July cohort after candidate/feature/model/prediction freeze; compute new two method scores and both-pool coverage/oracle diagnostics together, old ranking scores reused",
+    "teacher_reference": "no new teacher model calls; any supplied reference requires exact matched cohort/protocol before comparison"
+  },
+  "date": "2026-12-10",
+  "dependencies": {
+    "availability": "temporal modules/provenance remain in unmerged #47 head aeb271c; separate future retrieval implementation must explicitly pin/resolve them, not assume present on main or silently merge #47",
+    "future_execution": "needs separately confirmed exact protocol, source/adapter review, synthetic cutoff/quota/tie/denominator tests, data-access confirmation and explicit user/owner execution scope",
+    "item_cf_git_blob": "fe435a7bef27c84f215de6a018455ee4b210fbee",
+    "item_cf_source_sha256": "1546f84bfc5997e212d0d974f7f63d65a41cd7f7d9c352fd78aed2a7ae46d06d",
+    "reuse": "item_cf.fit binary histories/co-occurrence cosine may be reused after exact source/input checks; item_cf.rank uses unweighted sums/popularity ties and is NOT the proposed selector",
+    "temporal_source": {
+      "cpu_references.py": "25a69f1768ead3b681a938775d4a405a46dc5e0b0b9e80341fa17dcce4735e71",
+      "input_bridge.py": "bc7b0de4f2f8ce02516c35055029656be70b0227ed8067b0598d376c4dcb5b04",
+      "matched_scoring.py": "985aa9d24cc2bb02954c92798227a9e1dc22bd78884bc2458f035dff9bf6b4ad",
+      "temporal_ltr.py": "94fab46658a268c1117185e74ad56155789f8618d70b55b7f7be784f3fdef3c2"
+    }
+  },
+  "diagnostics": {
+    "macro_nonempty_recall50": "mean(k_u/t_u over same fixed1587 users with t_u>0); empty users remain in full nDCG but excluded from this named diagnostic",
+    "micro_target_coverage": "sum_u k_u/sum_u t_u; report numerator/denominator for both pools",
+    "oracle_ndcg10": "D(min(10,k_u))/D(min(10,t_u)), D(m)=sum_{r=1..m}1/log2(r+1), zero if t_u=0; report all-user and nonempty means",
+    "per_user_changes": "private paired added/removed pool IDs and counts, coverage differences and score deltas; public aggregate win/tie/loss counts and source-quota counts only",
+    "ranking_integrity": "observed nDCG10 <= own pool oracle with tolerance1e-12; full truth IDCG never candidate-only",
+    "repeat_new_to_user": "partition T_u into T_u intersect H_u and T_u minus H_u using full cutoff-only history; report covered/total pairs and applicable nonempty counts per stratum for both pools; zero-denominator aggregate=null with count0",
+    "truth": "T_u = unique eligible future Buy assets over full window, including outside both pools; k_u=|T_u intersect P_u|, t_u=|T_u|",
+    "unknown_baseline_metrics": "old macro/oracle/repeat-new breakdown unavailable now; recompute descriptive diagnostics only after authorization, no fabricated values"
+  },
+  "feature_adapter": {
+    "input_shape": "exact50x10 float32 per(snapshot,user), feature names/order unchanged",
+    "latest_buy_rank": "1-based canonical restricted Latest Buy FULL50 order of the newly selected set",
+    "other_eight": "same original historical arithmetic, dates, eligibility, precision and missing-category policy; no CF score/source-label features",
+    "pool_normalized_popularity": "recompute six-decimal half-even distinct_buyers/max_new_pool for every new pool; zero only if max0",
+    "score_guard": "never feed new pool/rank/normalization to the frozen original Booster as if it were the same contract",
+    "source_guard": "temporal_ltr.feature_rows hard-requires original recent_pool; implement a separately versioned validator/adapter instead of bypassing or monkeypatching this assertion",
+    "version": "new retrieval-specific version; not original Recent-Buy50 schema"
+  },
+  "features": [
+    {
+      "definition": "cutoff date minus latest strictly earlier eligible Buy day; never-bought=3650; clip actual age at3650",
+      "name": "days_since_last_buy"
+    },
+    {
+      "definition": "1 iff candidate has any strict pre-cutoff eligible Buy by user, else0",
+      "name": "has_prior_buy"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-7 days,cutoff), repeats retained",
+      "name": "buy_count_7d"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-30 days,cutoff), repeats retained",
+      "name": "buy_count_30d"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-90 days,cutoff), repeats retained",
+      "name": "buy_count_90d"
+    },
+    {
+      "definition": "all strict pre-cutoff eligible Buy row count",
+      "name": "buy_count_lifetime"
+    },
+    {
+      "definition": "1-based canonical restricted Latest Buy full50 order; latest Buy day descending/ISIN ascending, never-bought popularity fill",
+      "name": "latest_buy_rank"
+    },
+    {
+      "definition": "exact existing G1 category ratio; conflicting/missing category unknown; unknown buys retained in denominator; six-decimal half-even",
+      "name": "category_affinity"
+    },
+    {
+      "definition": "cutoff-global distinct pre-cutoff buyers including historical users without current profile",
+      "name": "distinct_buyers"
+    },
+    {
+      "definition": "distinct_buyers / pool maximum, zero if max0; six-decimal half-even",
+      "name": "pool_normalized_popularity"
+    }
+  ],
+  "fit": {
+    "all_zero_groups": "retain, report zero-gradient group counts; never drop evaluation users",
+    "cache": "old per-snapshot input projection/history may be reused after exact pins; old feature/label matrices cannot substitute for changed-pool rows; rebuild per-candidate binary training labels after new input pools/features sealed",
+    "category_types": "all numeric; no inferred future vocabulary",
+    "early_stopping": false,
+    "group": "contiguous(snapshot,user), exactly50 rows; each row binary eligible future Buy target",
+    "new_fits_if_later_authorized": 1,
+    "selection": "external full-universe nDCG10 only; never use candidate-only built-in NDCG for selection",
+    "training": "March+May only, all original snapshot warm users and complete50-row groups; all-zero groups retained, unit weights",
+    "validation": "exact same10604 July users/order/universe/truth; new50 pools/features need new seals; no extra sampling or small pilot",
+    "weight": "unit row weights; no balancing/downsampling"
+  },
+  "fits_authorized": 0,
+  "forbidden_actions_now": [
+    "reading raw transaction or target labels",
+    "building CF indexes or real-user pools/features",
+    "fitting/predicting/scoring/bootstrap on actual data",
+    "modifying #47 or original/four-window models/evidence",
+    "modifying G2/May50/July200 original prompt/input files",
+    "reusing old LLM outputs on changed pools",
+    "new LLM inference or teacher calls",
+    "September/FKN target use",
+    "final refit",
+    "merge"
+  ],
+  "frozen_artifact_sha256": {
+    "features_july": "d43131115506b18be68c36a78801225cf1fe82050b3156a0333bf28a2de4fb0b",
+    "july200_sample": "c45e4971bf0e9ef936a0fb0f02e2a878640028084ebc49ea7062d71cb7e3eb82",
+    "per_user_scores": "d36d9ce6ea713bfe39af67f9b4d32d226e27cf5cd9451a29425b8cc6198f273e",
+    "rankings_july": "02a93adb22277b2b90284ad31fcbbd37059ca66f1ab1c746de19782d6c68f0f6",
+    "snapshot_july": "036e650ead6f5c64a4c0aed48fa89522dc841fad4cd41f317495e83eec3cae20",
+    "truth_july": "053ff54db4cd4c96ac720c84587c2f383701cf19c4aabf0a1e52c60139865383"
+  },
+  "frozen_cpu_source_revision": "aeb271c06dd6e79992c3590682937ccb977d7b98",
+  "instructor_assumption": "development-only proposal; no assertion that altered candidate pipeline is automatically eligible for final teacher evaluation. Exact released FKN package/rules and substantive LLM requirement remain separate checks.",
+  "label_reads_authorized": false,
+  "learner": {
+    "boosting_type": "gbdt",
+    "colsample_bytree": 1,
+    "deterministic": true,
+    "device_type": "cpu",
+    "feature_pre_filter": false,
+    "force_col_wise": true,
+    "label_gain": [
+      0,
+      1
+    ],
+    "lambdarank_norm": true,
+    "lambdarank_truncation_level": 10,
+    "learning_rate": 0.05,
+    "max_bin": 63,
+    "max_depth": 4,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "n_jobs": 4,
+    "num_leaves": 15,
+    "objective": "lambdarank",
+    "random_state": 20261208,
+    "reg_alpha": 0,
+    "reg_lambda": 1,
+    "subsample": 1,
+    "subsample_freq": 0,
+    "verbosity": -1,
+    "version": "lightgbm==4.6.0"
+  },
+  "manifest_contract": {
+    "delivery": "share aggregate metrics/counts and code/protocol/model/prediction/inventory hashes only; user/asset records/CF scores/inputs/models/labels/truth stay private",
+    "per_snapshot": [
+      "protocol/source/environment/raw dataset hashes",
+      "cutoff/end-exclusive",
+      "exact eligible universe and warm cohort order hashes",
+      "binary buyer/co-occurrence history and CF formula/index hash",
+      "per-user full H hash and recent prefix hash",
+      "F/quota/positive-CF-availability and actual source counts",
+      "selection-order and canonical-order pool hashes separately",
+      "selected-by provenance and unrounded CF-score artifact hash, private only",
+      "new50x10 feature order/precision/float32 byte hashes and normalization denominator",
+      "old/new pool mapping and pool hashes; no aliases assigned",
+      "input-only inventory sealed before own target-label projection"
+    ],
+    "schema": "retrieval-candidate-feature-manifest-v1",
+    "separate_after_input_freeze": [
+      "private training labels",
+      "full truth plus original pins",
+      "model/config/source freeze",
+      "full-cohort predictions frozen before July truth projection into diagnostics",
+      "private score vectors and report/inventory/commands/env/runtime/supervision"
+    ]
+  },
+  "model_calls_authorized": 0,
+  "raw_dataset_sha256": {
+    "asset_information.csv": "33f9897b14087068fba53a0bc9e24a0031b096bd3ad3e977e534153f29b7a590",
+    "close_prices.csv": "6ba1fe8390b31dfb3ab4e3e824910f9e8da4684cb6074cdb82eb6422a323656d",
+    "customer_information.csv": "c4ad52ebca90e32bf3df5eb64f362b7a3437b77d978b22627cc46927fe7064af",
+    "transactions.csv": "358871fa1311a802799df86e56c3d633513566965b01412d058e0f8fbe6cd54b"
+  },
+  "repository_base": "46148d868f8e13a65906b9d5986b3ede1346bc2a",
+  "request": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/46#issuecomment-7595244562",
+  "resources": {
+    "bootstrap_passes": 1,
+    "bootstrap_seconds": 300,
+    "cf_index_wall_seconds_each": 600,
+    "cpu_threads": 4,
+    "full_cohort_score_passes": 1,
+    "gpu_required": false,
+    "index_build_cutoffs": [
+      "2021-03-01",
+      "2021-05-01",
+      "2021-07-01"
+    ],
+    "index_builds": 3,
+    "lightgbm_fit_seconds": 900,
+    "new_lightgbm_fits": 1,
+    "new_prediction_passes": 1,
+    "peak_rss_gib": 4,
+    "real_llm_calls": 0,
+    "retries": 0,
+    "status": "proposed hard caps, not measured costs",
+    "stop": "abort/record on timeout/memory/hash/schema/integrity error; no smaller cohort, approximate CF, changed quota or alternate fit as automatic recovery",
+    "termination_grace_seconds": 30,
+    "total_input_index_pool_feature_build_seconds": 1800,
+    "total_worker_seconds": 3300,
+    "validation_score_seconds": 300
+  },
+  "retrieval": {
+    "binary_buyers": "U_a = set of all distinct historical eligible Buy customers; repeats count once in each user-asset pair; no extra profile filter",
+    "candidate_domain": "eligible assets outside full H_u only; not merely outside R_u, and not necessarily outside old candidate pool",
+    "canonical_rank_order": "on the selected50 set: historically bought items latest Buy day descending/ISIN ascending, then never-bought items global distinct buyers descending/ISIN ascending; use THIS full50 order for feature rank and score ties, not CF selection order",
+    "cf_quota": "q_u=floor(F_u/2); no quota search or outcome adaptation",
+    "cf_selection": "choose up to q_u positive finite scores (>0), descending CF score then original ISIN ascending; no popularity tie-break",
+    "fill_slots": "F_u = 50-len(R_u)",
+    "historical_user_assets": "H_u = distinct eligible assets bought strictly before cutoff; all historical users, including unprofiled buyers, contribute to binary co-purchase/popularity",
+    "integrity_invariants": [
+      "exact50 distinct eligible original assets",
+      "original retained recent prefix unchanged",
+      "F<=1 or no positive CF -> old pool exactly",
+      "F=0 -> old pool/order/numeric features exactly",
+      "all CF-selected assets outside full H_u",
+      "old and new repeat-target coverage identical by construction; any measured difference is an error",
+      "deterministic stable replay and no future-derived or truth-derived selection"
+    ],
+    "name": "Recent-Buy + recency-weighted ItemCF + Popular50",
+    "numerics": "float64/Python math.sqrt and math.fsum in sorted original asset order; keep integer pair/buyer counts exact, no score rounding, epsilon, shrinkage, approximate neighbours or pruning",
+    "popularity_fill": "fill all remaining slots using cutoff-global distinct-buyer popularity descending then ISIN ascending, excluding already selected assets; no positive CF or quota shortfall uses original pop fill, never smaller pool",
+    "recency": "d_u,h = cutoff calendar date minus latest strictly earlier eligible Buy day; w_u,h=1/(1+d_u,h/30.0), no history cap or age clipping in this CF weight",
+    "retained_prefix": "R_u = first min(50,|H_u|), latest Buy calendar day descending then original ISIN ascending; exactly old recent purchased prefix",
+    "score": "CF_u,c = math.fsum(w_u,h*s(c,h) for h in sorted(H_u))/math.fsum(w_u,h for h in sorted(H_u)); candidate-specific zero similarities remain in denominator; denominator0 -> score0",
+    "selection_order": "retained prefix, CF-selected items, pop-filled items; record provenance separately",
+    "similarity": "s(a,b)=|U_a intersect U_b|/sqrt(|U_a|*|U_b|); zero if either count is zero; self-similarity irrelevant because proposed CF candidates are unseen",
+    "universe": "same independently authenticated per-snapshot eligible assets as original; >=50 required",
+    "variant_count": 1
+  },
+  "schema": "yuqi-retrieval-development-proposal-v1",
+  "scope": "one candidate-system alternative; preparation only",
+  "score_passes_authorized": 0,
+  "status": "proposal_for_joint_freeze_no_execution",
+  "time": {
+    "features": "strictly before each cutoff; metadata/price eligibility and warm-profile cohort as of that cutoff",
+    "forbidden": [
+      "September target projection/scoring",
+      "new FKN labels",
+      "February/April/June/July augmentation",
+      "final refit"
+    ],
+    "targets": "binary eligible Buy events in exact60-day target interval, full universe IDCG; training targets end strictly before July1",
+    "training_snapshots": [
+      {
+        "cutoff": "2021-03-01",
+        "end_exclusive": "2021-04-30"
+      },
+      {
+        "cutoff": "2021-05-01",
+        "end_exclusive": "2021-06-30"
+      }
+    ],
+    "validation": {
+      "cutoff": "2021-07-01",
+      "eligible_assets": 774,
+      "empty_truth_users": 9017,
+      "end_exclusive": "2021-08-30",
+      "exposed_development": true,
+      "nonempty_truth_users": 1587,
+      "users": 10604
+    }
+  }
+}
