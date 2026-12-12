@@ -1,0 +1,42 @@
+{
+  "baseline": "7f3d22afc0b15710816249c9a4379cfd0e849277",
+  "file_count": 5,
+  "files": [
+    {
+      "path": "docs/final-executor-v1-1-allowlist-2026-12-07.json",
+      "sha256": null,
+      "size_bytes": null
+    },
+    {
+      "path": "docs/final-executor-v1-1-readiness-2026-12-07.md",
+      "sha256": "3cc3c92214eb022da88c4e8bd115f5a38aa01aed0c2954be36aba4b181960b8a",
+      "size_bytes": 4811
+    },
+    {
+      "path": "individual/chenfengru/final_executor_v1/runner.py",
+      "sha256": "462bd128cb4bb4c69c4ab6081f9bcc6aef6fb145920ec7ab1979e72b40e80965",
+      "size_bytes": 12112
+    },
+    {
+      "path": "individual/chenfengru/final_executor_v1/test_executor.py",
+      "sha256": "c3c753542ba34d3d9a4205d94b32522ba1c6ceb0e795b3278db5c389fd6ab19a",
+      "size_bytes": 15600
+    },
+    {
+      "path": "individual/chenfengru/final_executor_v1/test_review_blockers.py",
+      "sha256": "69d177cc23057b3c6a96040895cdc5f5a93ac1690a94f72f4737e296a303bf1a",
+      "size_bytes": 5037
+    }
+  ],
+  "publication": "not_authorized_no_push",
+  "revision": "executor-v1.1-startup-and-blocked-latch",
+  "schema": "executor-v1.1-source-correction-allowlist",
+  "self_hash_rule": "Recursive self size/hash omitted; report separately",
+  "tests": {
+    "existing_methods": 157,
+    "new": 6,
+    "result": "PASS",
+    "seconds": 100.619,
+    "total": 163
+  }
+}
