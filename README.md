@@ -12,18 +12,33 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 
 **Official evaluation complete; team submission and controlled source integration pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
 
-| Method | Official433 mean binary nDCG@10 |
-|---|---:|
-| Frozen LightGBM CPU (ablation) | 0.5218147153 |
-| Fixed H3 (final) | 0.5075583081 |
-| Supplied Latest Buy | 0.5017324973 |
-| Supplied Latest Buy or Sell | 0.4875304836 |
-| Supplied Encoder | 0.3536965659 |
-| Supplied original-text CBF | 0.3498684653 |
-| Supplied Popularity | 0.2163808949 |
-| Supplied CBF | 0.1918915645 |
+### Official433 — team-evaluated methods
 
-All 433 users have nonempty truth. H3 is 2.73% below CPU and 1.16% above supplied Latest Buy (relative descriptive differences, not significance claims). Teacher references are supplied aggregates, not newly reproduced model runs. No standalone LLM score was computed. H3 changed 427 ordered lists and 390 memberships, preserved every CPU top three, and used zero fallbacks. Native generation accepted 433/433 with zero operational failures; independent recorded-native evidence acceptance passed 2,982 checks (not independent historical execution or weight attestation).
+Evaluation: 433 official users, 785 eligible assets, strict cutoff 2021-09-01, target window [2021-09-01, 2021-10-31). All 433 users have nonempty truth. Both methods use the frozen matched candidate pools.
+
+| Method | All-user nDCG@10 | Nonempty nDCG@10 |
+|---|---:|---:|
+| Frozen LightGBM CPU (ablation) | 0.5218147153 | 0.5218147153 |
+| **Fixed H3 (final submission)** | **0.5075583081** | **0.5075583081** |
+
+H3 is 2.73% below CPU (relative descriptive difference, not a significance claim). No standalone LLM score was computed. H3 changed 427 ordered lists and 390 memberships, preserved every CPU top three, and used zero fallbacks. Native generation accepted 433/433 with zero operational failures; independent recorded-native evidence acceptance passed 2,982 checks (not independent historical execution or weight attestation).
+
+### Instructor-supplied reference scores — separate provenance
+
+The following are reported as same-433 package-supplied reference aggregates in the pinned team handoff, not independently rerun methods. Identical candidate pools are not assumed. Their cohort provenance is based on the recorded team verification, not a new inspection of the original private instructor package in this documentation update.
+
+| Method | Supplied nDCG@10 |
+|---|---:|
+| Latest Buy | 0.5017324973 |
+| Latest Buy or Sell | 0.4875304836 |
+| Encoder | 0.3536965659 |
+| Original-text CBF | 0.3498684653 |
+| Popularity | 0.2163808949 |
+| CBF | 0.1918915645 |
+
+### Historical development and diagnostic experiments
+
+April300, May200, May50 G2, July200 and September500 are distinct historical cohorts or diagnostic designs, not Official433 results. Their metrics must be reported separately with cohort, window and denominator; do not combine them into an official performance leaderboard or use them to imply a final-cohort gain. The PR index below identifies the corresponding evidence.
 
 ### Research and pull request index
 
@@ -54,7 +69,8 @@ G2 completed all 420 calls. The constrained-stage ID and position sensitivity es
 - [Pinned official result and reproduction record](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/1fbec0bf78b68e82bfadcfb7ba05fc30efd0374e/docs/final-official433-h3-result-2026-12-12.md).
 - [Latest team delivery and reproduction checklist in PR #53](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/53).
 - Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. Private delivery is recorded in #53; recipient acknowledgement is pending.
-- Pending: final PDF, instructor access and source integration/prerequisites, course hand-in arrangements, actual successful submission receipt.
+- Pending: final PDF, instructor access to reproduction prerequisites and source integration, course hand-in arrangements, actual successful submission receipt.
+- Instructor's 12 December course-chat instruction: include the genuine PaperReview.ai AI-review token or link inside the final report after obtaining the review; do not select a top-tier AI conference as the target venue. The supplied example uses Other / Recommender Systems Workshop. No review token or link has yet been obtained in this documentation update.
 
 Do not rerun official scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
 
