@@ -1,0 +1,45 @@
+{
+  "files": {
+    ".gitattributes": {
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    "EMPTY-CACHE-PRECHECK.json": {
+      "bytes": 396,
+      "sha256": "74be9c7eff2b501129aa481fc1af5d9f4407f4802343d34a9e3342b2374b255c"
+    },
+    "EXECUTION-RECEIPT.json": {
+      "bytes": 1969,
+      "sha256": "3ac8ae586461c28b3ba16ca279cb35d73223f5fc311ca25abb5e81deeb622fcc"
+    },
+    "GIT-BLOBS.json": {
+      "bytes": 500,
+      "sha256": "e0b11657008628b26e1477d2fe96ed1a94e060fa71578f1c4ac1de738b704c88"
+    },
+    "POST-RUN-AUDIT.json": {
+      "bytes": 2264,
+      "sha256": "a3253e2e8ea15ec4a42921de0ee6ce608035e34cca5b0a786afe6db196a039ef"
+    },
+    "REPORT.json": {
+      "bytes": 4529,
+      "sha256": "d2f516b8d38fb7ee9d9d98350fcca8576ebeff4e14856a9669d4fc29b1743e8f"
+    },
+    "STAGES.json": {
+      "bytes": 131,
+      "sha256": "19f7a87675ad3da2d1317a5489a413e39dc0df7966d45edea7ae8e41b9e7b1c1"
+    },
+    "SUPERVISION.json": {
+      "bytes": 375,
+      "sha256": "c8ba3834a6a0c2c95fce6208f84eb25f88cee52d15a8ed08a3d6d05eb579af05"
+    },
+    "audit_saved.py": {
+      "bytes": 4612,
+      "sha256": "98a5617b9b6e1d9e24b2597628c59cd4ad1a8f90e46cc3474fcf0b2be6130d16"
+    },
+    "execute_once.py": {
+      "bytes": 4645,
+      "sha256": "5b1f61bbaed1714a8d0a29d71f0d5a9a878d597993cae2a9454811f53fcbe02a"
+    }
+  },
+  "schema": "shareable-material-inventory-v1"
+}
