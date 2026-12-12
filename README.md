@@ -29,6 +29,7 @@ All 433 users have nonempty truth. H3 is 2.73% below CPU and 1.16% above supplie
 
 | PR | Scope | Current status |
 |---|---|---|
+| [#47](../../pull/47) | Frozen temporal CPU ranker | Current-head source review pending; parent of #53 |
 | [#53](../../pull/53) | Official433 final H3 scoring and delivery | Score complete; CSV privately delivered; team acknowledgement/submission pending |
 | [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; integration separate |
 | [#51](../../pull/51) | G2 constrained factorial diagnostic | 210/210 legal/EOS; 50 complete quartets; 10/10 identical repeat pairs |
@@ -37,8 +38,16 @@ All 433 users have nonempty truth. H3 is 2.73% below CPU and 1.16% above supplie
 | [#49](../../pull/49) | July200 constrained production | Completed and closed; frozen branch retained |
 | [#46](../../pull/46) | September500 CPU benchmark | Historical; superseded by Official433 |
 | [#52](../../pull/52) | Deferred research | Not part of final scoring |
+| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | 18/18 reported synthetic tests; targeted review complete; one bounded historical batch separately authorized, actual result not yet recorded |
 
 G2 completed all 420 calls. The constrained-stage ID and position sensitivity estimates were 0.577 and 0.584; common-eight paired N=5, intervals span zero. This is diagnostic evidence, not proof of quality gains or equivalence.
+
+### Integration and submission gates
+
+- CPU chain: #47 → #53; review current CPU head before integration. LLM chain: #44 → closed/unmerged #49 → #54. Supporting G2: #44 → #50 → #51. Preserve exact frozen commits; no automatic retargeting or merging.
+- Instructor GitHub account `dryjins` currently has write permission on the registered team repository (permission lookup, 12 December); access to private reproduction prerequisites is separate and not established.
+- Team handoff records deadline 14 December 2026, 23:59 MSK, and 15 December defence (10 minutes including Q&A). Confirm original course notice, submission location and slot in course chat.
+- #55 is a separately authorized historical July diagnostic only; it cannot change the fixed Official433 method or score. No completed real batch receipt was found in the PR at this check.
 
 ### Evidence and delivery
 
@@ -47,7 +56,7 @@ G2 completed all 420 calls. The constrained-stage ID and position sensitivity es
 - Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. Private delivery is recorded in #53; recipient acknowledgement is pending.
 - Pending: final PDF, instructor access and source integration/prerequisites, course hand-in arrangements, actual successful submission receipt.
 
-Do not rerun scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
+Do not rerun official scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
 
 ## Setup
 
