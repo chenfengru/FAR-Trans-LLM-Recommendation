@@ -8,6 +8,47 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 - [Team decision log template](docs/team-decisions.md)
 - [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](session/project_FKN.md)
 
+## Final capstone — status as of 12 December 2026
+
+**Official evaluation complete; team submission and controlled source integration pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
+
+| Method | Official433 mean binary nDCG@10 |
+|---|---:|
+| Frozen LightGBM CPU (ablation) | 0.5218147153 |
+| Fixed H3 (final) | 0.5075583081 |
+| Supplied Latest Buy | 0.5017324973 |
+| Supplied Latest Buy or Sell | 0.4875304836 |
+| Supplied Encoder | 0.3536965659 |
+| Supplied original-text CBF | 0.3498684653 |
+| Supplied Popularity | 0.2163808949 |
+| Supplied CBF | 0.1918915645 |
+
+All 433 users have nonempty truth. H3 is 2.73% below CPU and 1.16% above supplied Latest Buy (relative descriptive differences, not significance claims). Teacher references are supplied aggregates, not newly reproduced model runs. No standalone LLM score was computed. H3 changed 427 ordered lists and 390 memberships, preserved every CPU top three, and used zero fallbacks. Native generation accepted 433/433 with zero operational failures; independent recorded-native evidence acceptance passed 2,982 checks (not independent historical execution or weight attestation).
+
+### Research and pull request index
+
+| PR | Scope | Current status |
+|---|---|---|
+| [#53](../../pull/53) | Official433 final H3 scoring and delivery | Score complete; CSV privately delivered; team acknowledgement/submission pending |
+| [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; integration separate |
+| [#51](../../pull/51) | G2 constrained factorial diagnostic | 210/210 legal/EOS; 50 complete quartets; 10/10 identical repeat pairs |
+| [#50](../../pull/50) | G2 free-form factorial diagnostic | 210 calls, 110 valid; independent evidence accepted |
+| [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; integration pending |
+| [#49](../../pull/49) | July200 constrained production | Completed and closed; frozen branch retained |
+| [#46](../../pull/46) | September500 CPU benchmark | Historical; superseded by Official433 |
+| [#52](../../pull/52) | Deferred research | Not part of final scoring |
+
+G2 completed all 420 calls. The constrained-stage ID and position sensitivity estimates were 0.577 and 0.584; common-eight paired N=5, intervals span zero. This is diagnostic evidence, not proof of quality gains or equivalence.
+
+### Evidence and delivery
+
+- [Pinned official result and reproduction record](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/1fbec0bf78b68e82bfadcfb7ba05fc30efd0374e/docs/final-official433-h3-result-2026-12-12.md).
+- [Latest team delivery and reproduction checklist in PR #53](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/53).
+- Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. Private delivery is recorded in #53; recipient acknowledgement is pending.
+- Pending: final PDF, instructor access and source integration/prerequisites, course hand-in arrangements, actual successful submission receipt.
+
+Do not rerun scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
+
 ## Setup
 
 Use Python 3.10 or later. The current audit uses the standard library.
@@ -107,7 +148,7 @@ execution. Independent real-artifact replay and any label-bearing handoff
 remain pending. The strict Windows raw-source comparison was refused with
 exit 2; a separate saved-payload comparison matched ordered pools and
 serialized features for all 400 users. Official final and hidden evaluation
-data are not used.
+data were not used in this historical Homework 3 experiment.
 
 ## Collaboration
 
