@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "tests": 15,
+  "seconds": 0.146,
+  "command": "python -B -m unittest individual.xiayuqi.cpu_track_a.test_temporal_ltr individual.xiayuqi.cpu_track_a.test_temporal_expansion -v",
+  "source_sha256": {
+    "temporal_expansion.py": "5515878cb74e605bfe3186557c14dbecf48f357bd562f2e43d284d766d831061",
+    "test_temporal_expansion.py": "a97361bc0c0278be874211f69a0e69bb8d2cf06f979d240d46e6e071b6834ad2",
+    "temporal_ltr.py": "94fab46658a268c1117185e74ad56155789f8618d70b55b7f7be784f3fdef3c2",
+    "test_temporal_ltr.py": "a4431fbcca6d6baca90da9c0c8225e5222a842dc6a2981794aef49638e73a941"
+  },
+  "fits": 0,
+  "labels_parsed": false
+}

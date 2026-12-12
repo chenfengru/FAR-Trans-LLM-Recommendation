@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "stop_reason": null,
+  "worker_seconds": 89.16280630000256,
+  "phase": "bootstrap",
+  "pid": 3336,
+  "observed_peak_rss_bytes": 791408640,
+  "retries": 0,
+  "termination_confirmed": true
+}

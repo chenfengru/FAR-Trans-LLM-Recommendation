@@ -1,0 +1,209 @@
+{
+  "budgets": {
+    "auto_retry": false,
+    "bootstrap_wall_seconds": 300,
+    "build_wall_seconds": 900,
+    "cpu_threads": 4,
+    "cpu_validation_wall_seconds": 300,
+    "fit_wall_seconds": 900,
+    "measured_baseline": "old fit2.213368699998682s; full old run peak876363776bytes; timing comparison descriptive, not isolated same-load benchmark",
+    "new_fits": 1,
+    "peak_rss_gib": 4,
+    "stop": "abort on cap/hash/schema/error; preserve diagnostics; no second fit or silent reduced cohort"
+  },
+  "comparison": {
+    "bootstrap": {
+      "draws": 10000,
+      "empty_truth": "all9017 retained as zeros",
+      "engine": "Python random.Random",
+      "interval": "two-sided percentile95, linear interpolation on sorted bootstrap mean differences",
+      "note": "development-only conditional interval; July previously exposed/selected, no fresh holdout or selection-adjusted guarantee",
+      "seed": 20261209,
+      "unit": "paired July user; same sampled user indices for both models"
+    },
+    "old_model_refits": 0,
+    "primary": "four-window minus original March+May model, mean binary nDCG@10 across same10604 users",
+    "reference_reuse": "reuse authenticated old per-user scores/rankings and aggregates; verify order/truth/cohort match, no old-model fit or teacher model rerun",
+    "scoring_passes": 1,
+    "secondary": [
+      "nonempty1587 mean and count",
+      "new model minus frozen restricted Latest Buy",
+      "prediction changes and pool membership validity",
+      "new build/fit/predict/bootstrap time, peak RSS, groups/rows/all-zero groups, model size and source/environment hashes"
+    ]
+  },
+  "excluded_first_pass": [
+    "final refit",
+    "June/July/August training snapshots",
+    "any September official/historical scoring",
+    "LLM generation",
+    "teacher Encoder/Ranker generation",
+    "July200 hybrid rescore",
+    "feature/candidate/hyperparameter search",
+    "alternative seeds",
+    "early stopping",
+    "trial reruns",
+    "private records in Git"
+  ],
+  "features": [
+    {
+      "definition": "cutoff date minus latest strictly earlier eligible Buy day; never-bought=3650; clip actual age at3650",
+      "name": "days_since_last_buy"
+    },
+    {
+      "definition": "1 iff candidate has any strict pre-cutoff eligible Buy by user, else0",
+      "name": "has_prior_buy"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-7 days,cutoff), repeats retained",
+      "name": "buy_count_7d"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-30 days,cutoff), repeats retained",
+      "name": "buy_count_30d"
+    },
+    {
+      "definition": "deduplicated Buy row count in [cutoff-90 days,cutoff), repeats retained",
+      "name": "buy_count_90d"
+    },
+    {
+      "definition": "all strict pre-cutoff eligible Buy row count",
+      "name": "buy_count_lifetime"
+    },
+    {
+      "definition": "1-based canonical restricted Latest Buy full50 order; latest Buy day descending/ISIN ascending, never-bought popularity fill",
+      "name": "latest_buy_rank"
+    },
+    {
+      "definition": "exact existing G1 category ratio; conflicting/missing category unknown; unknown buys retained in denominator; six-decimal half-even",
+      "name": "category_affinity"
+    },
+    {
+      "definition": "cutoff-global distinct pre-cutoff buyers including historical users without current profile",
+      "name": "distinct_buyers"
+    },
+    {
+      "definition": "distinct_buyers / pool maximum, zero if max0; six-decimal half-even",
+      "name": "pool_normalized_popularity"
+    }
+  ],
+  "final": {
+    "cutoff": "2021-09-01",
+    "end_exclusive": "2021-10-31",
+    "historical_september": "no new scoring/tuning/selection on exposed originalSeptember500",
+    "llm": "Chen retains inference; protected-H3 weights/source remain frozen pending separate method/source binding",
+    "refit": "NOT authorized by this protocol; separate owner/user decision after development review. Candidate February through July cutoffs only if all60-day label windows strictly end by Sep1; July endsAug30. No August cutoff60-day target crossesSep1.",
+    "reuse_july": "if July enters final training, July is training data and cannot evaluate that refitted model as held-out validation",
+    "users": "await exact new official package"
+  },
+  "fit": {
+    "all_zero_groups": "retain, report zero-gradient group counts; never drop evaluation users",
+    "category_types": "all numeric; no inferred future vocabulary",
+    "early_stopping": false,
+    "group": "contiguous(snapshot,user), exactly50 rows; each row binary eligible future Buy target",
+    "overlapping_windows": "60-day targets overlap across adjacent snapshots. Retain each unit-weight snapshot-user group, no cross-snapshot balancing/dedup/weight change. Report repeated target/event counts where feasible; these groups are not independent replicates. Original exact-row transaction dedup remains within source projection.",
+    "reuse": "reuse immutable March/May matrices only if exact snapshot input/feature/label/group hashes and contract match; build February/April under identical raw source pins and strict historical gates. No silent source adaptation or resampling.",
+    "selection": "no built-in candidate-only NDCG, early stopping or learning-rate/tree selection; exactly100 trees; final predictions frozen before full-truth comparison",
+    "snapshot_order": "February,March,April,May; users sorted within each snapshot, candidate canonical order retained; group contiguous(snapshot,user),50 rows",
+    "weight": "unit row weights; no balancing/downsampling"
+  },
+  "frozen_baseline": {
+    "build_seconds": 39.56746530000055,
+    "fit_seconds": 2.213368699998682,
+    "july_all_mean": 0.08242856696367941,
+    "july_features_sha256": "d43131115506b18be68c36a78801225cf1fe82050b3156a0333bf28a2de4fb0b",
+    "july_full50_sha256": "02a93adb22277b2b90284ad31fcbbd37059ca66f1ab1c746de19782d6c68f0f6",
+    "july_nonempty_mean": 0.5507703365361415,
+    "july_snapshot_inputs_sha256": "036e650ead6f5c64a4c0aed48fa89522dc841fad4cd41f317495e83eec3cae20",
+    "july_truth_sha256": "053ff54db4cd4c96ac720c84587c2f383701cf19c4aabf0a1e52c60139865383",
+    "latest_buy_all_mean": 0.0806266213369384,
+    "model_sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e",
+    "private_per_user_sha256": "d36d9ce6ea713bfe39af67f9b4d32d226e27cf5cd9451a29425b8cc6198f273e",
+    "result_sha256": "df89cddc12d078a3fac84aec75776bac358dcc43ffdc0267af67567c0790a37a",
+    "run_inventory_sha256": "065c723bc1bbba04da6865affc92e79897a600f1470af8f94ef128a40a3a3746",
+    "run_peak_rss_bytes": 876363776,
+    "validation_seconds": 1.0333594999992783
+  },
+  "learner": {
+    "boosting_type": "gbdt",
+    "colsample_bytree": 1,
+    "deterministic": true,
+    "device_type": "cpu",
+    "feature_pre_filter": false,
+    "force_col_wise": true,
+    "label_gain": [
+      0,
+      1
+    ],
+    "lambdarank_norm": true,
+    "lambdarank_truncation_level": 10,
+    "learning_rate": 0.05,
+    "max_bin": 63,
+    "max_depth": 4,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "n_jobs": 4,
+    "num_leaves": 15,
+    "objective": "lambdarank",
+    "random_state": 20261208,
+    "reg_alpha": 0,
+    "reg_lambda": 1,
+    "subsample": 1,
+    "subsample_freq": 0,
+    "verbosity": -1,
+    "version": "lightgbm==4.6.0"
+  },
+  "no_new_llm_calls_authorized": true,
+  "no_raw_data_or_label_reads_authorized_by_this_file": true,
+  "pool": "same frozen G0/G1 Recent-Buy50 algorithm/ties/popularity fill; each training snapshot has its own strict-as-of eligible universe and warm cohort, not September/July retrospective eligibility; exact same July ordered pools for both models",
+  "recency_frequency": {
+    "score": "has_prior_buy/(1+days_since_last_buy)+0.05*log1p(buy_count_30d)",
+    "tie": "latest_buy_rank ascending, original ISIN ascending"
+  },
+  "schema": "yuqi-four-window-cpu-development-proposal-v1",
+  "selection": {
+    "comparison_count": 1,
+    "final_method": "CPU-only component; no new LLM/H3 July200 comparison or final-method eligibility claim from this experiment",
+    "no_followup_search": "no repeated seed/window/weight/feature/hyperparameter changes or additional score passes after outcome; preserve both models/results",
+    "rule": "recommend advancing only if new-minus-old mean >1e-12 and paired95 interval lower endpoint >0 and all integrity/resource gates pass; otherwise retain old frozen model. This conservative operational rule is not a claim of unbiased confirmatory significance.",
+    "status": "proposed joint freeze, not yet agreed",
+    "tolerance": 1e-12
+  },
+  "source_plan": {
+    "base_protocol_sha256": "6bb5b47e515a05d46bac860d76768585244b05003718b9531f1a5fce1b0ba65b",
+    "base_revision": "0c4803b188e60333df37738386ee736fdb5016ca",
+    "pr": 47,
+    "request": "Chen forwarded proposal: expand March+May to February/March/April/May, fixed10 features/hyperparameters/pool, fullJuly10604 comparison; no new CPU execution in this preparation stage"
+  },
+  "status": "exact_proposal_for_joint_freeze_no_fit",
+  "training_snapshots": [
+    {
+      "cutoff": "2021-02-01",
+      "end_exclusive": "2021-04-02"
+    },
+    {
+      "cutoff": "2021-03-01",
+      "end_exclusive": "2021-04-30"
+    },
+    {
+      "cutoff": "2021-04-01",
+      "end_exclusive": "2021-05-31"
+    },
+    {
+      "cutoff": "2021-05-01",
+      "end_exclusive": "2021-06-30"
+    }
+  ],
+  "validation": {
+    "cpu_cohort": "exact previously frozen all10604 July warm users, identical order/universe/pools/features/truth",
+    "cutoff": "2021-07-01",
+    "eligible_assets": 774,
+    "empty_truth_users": 9017,
+    "end_exclusive": "2021-08-30",
+    "exposed_development": true,
+    "labels": "full eligible binary Buy truth including out-of-pool targets; empty truth zero",
+    "nonempty_truth_users": 1587,
+    "reuse": "authenticate original snapshot/feature/truth/ranking files against frozen run inventory; do not rebuild or resample July",
+    "users": 10604
+  }
+}
