@@ -1,0 +1,11 @@
+{
+  "template_only": true,
+  "submitted": false,
+  "submitted_at_msk": null,
+  "upload_location": null,
+  "submitted_csv_sha256": null,
+  "receipt_or_confirmation_reference": null,
+  "paper_pdf_sha256": null,
+  "code_commit": null,
+  "owner_confirmation": null
+}
