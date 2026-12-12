@@ -1,0 +1,254 @@
+{
+  "actual_preparation_counts": {
+    "bootstrap_calls": 0,
+    "dependencies_installed": false,
+    "fusion_calls": 0,
+    "models_run": 0,
+    "new_predictions": 0,
+    "raw_datasets_read": false,
+    "saved_file_checks": 1133,
+    "score_calls": 0,
+    "truth_content_decoded": false
+  },
+  "artifact_feasibility_sha256": "ed776be38941b10cf4a3ef31b9d1daaaa52f49a6c77baeea5a1fec7accbb8d78",
+  "artifact_pins": {
+    "PRIVATE-SCORES.json": {
+      "bytes": 146454,
+      "sha256": "412dbf8f572a97904fd83013b876ddff563bfdbd76e4b45b9c5ba04e521a542c",
+      "trust": "current local byte measurement; no pre-existing external pin found in prior inventories/receipts or hash-reference search"
+    },
+    "cpu/PRIVATE-PER-USER.json": {
+      "bytes": 410191,
+      "sha256": "d36d9ce6ea713bfe39af67f9b4d32d226e27cf5cd9451a29425b8cc6198f273e"
+    },
+    "cpu/PROTOCOL.json": {
+      "bytes": 4718,
+      "sha256": "6bb5b47e515a05d46bac860d76768585244b05003718b9531f1a5fce1b0ba65b"
+    },
+    "cpu/SOURCE-PINS.json": {
+      "bytes": 347,
+      "sha256": "6cdf14287e7260cc04019d03f0b33918c13cdd05f1ad74a0bf85d0264560178e"
+    },
+    "cpu/july-cpu-full50.jsonl": {
+      "bytes": 25926786,
+      "sha256": "02a93adb22277b2b90284ad31fcbbd37059ca66f1ab1c746de19782d6c68f0f6"
+    },
+    "cpu/july200-inputs.json": {
+      "bytes": 1923008,
+      "sha256": "a6fe34f2b361d664b7a6f08f78c88ef3859a7ec16b0f8ede08ea03f5c4478ef1"
+    },
+    "cpu/july200-sample.json": {
+      "bytes": 4685,
+      "sha256": "c45e4971bf0e9ef936a0fb0f02e2a878640028084ebc49ea7062d71cb7e3eb82"
+    },
+    "cpu/lightgbm-model.txt": {
+      "bytes": 180228,
+      "sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e"
+    },
+    "cpu/snapshot-2-inputs.json": {
+      "bytes": 257135,
+      "sha256": "036e650ead6f5c64a4c0aed48fa89522dc841fad4cd41f317495e83eec3cae20"
+    },
+    "cpu/truth-2.json": {
+      "bytes": 332244,
+      "sha256": "053ff54db4cd4c96ac720c84587c2f383701cf19c4aabf0a1e52c60139865383"
+    },
+    "july-native.zip": {
+      "bytes": 640038,
+      "sha256": "cb7d92c5d980630a4129704725f60aa9d80f12d8a7caf7f50c8834fa3cb07937"
+    },
+    "july-scoring-provenance.zip": {
+      "bytes": 5137,
+      "sha256": "67a01d1c0363a90e81e4bf55fc39e74ba72ed1e74d508a7fa7554423ae6ded88"
+    },
+    "native-inventory.json": {
+      "bytes": 49709,
+      "sha256": "ea97f740296d82e90bcca292ce166bdd917ec8b6bdce4be826d1a53c85b2b97d"
+    }
+  },
+  "bootstrap": {
+    "draws": 10000,
+    "engine": "Python random.Random.randrange",
+    "equivalence_or_significance_claim": false,
+    "historical_CPU_vs_H3_interval_recomputed": false,
+    "interval": "pointwise_percentile95_linear_frozen_interpolation",
+    "multiplicity_adjusted": false,
+    "nonempty_CI_family": false,
+    "sample_users_per_draw": 200,
+    "seed": 20261209,
+    "shared_indices_all_12_contrasts": true,
+    "winner_selection": false
+  },
+  "cells": [
+    {
+      "K": 3,
+      "alpha": {
+        "denominator": 10,
+        "numerator": 1
+      },
+      "id": "K3_A1_10"
+    },
+    {
+      "K": 3,
+      "alpha": {
+        "denominator": 4,
+        "numerator": 1
+      },
+      "id": "K3_A1_4"
+    },
+    {
+      "K": 5,
+      "alpha": {
+        "denominator": 4,
+        "numerator": 1
+      },
+      "id": "K5_A1_4"
+    },
+    {
+      "K": 5,
+      "alpha": {
+        "denominator": 2,
+        "numerator": 1
+      },
+      "id": "K5_A1_2"
+    },
+    {
+      "K": 7,
+      "alpha": {
+        "denominator": 4,
+        "numerator": 1
+      },
+      "id": "K7_A1_4"
+    },
+    {
+      "K": 7,
+      "alpha": {
+        "denominator": 2,
+        "numerator": 1
+      },
+      "id": "K7_A1_2"
+    }
+  ],
+  "cohort": {
+    "bootstrap_unit": "user_not_user_cell_or_rank",
+    "cutoff": "2021-07-01",
+    "eligible_assets": 774,
+    "empty_users": 162,
+    "end_exclusive": "2021-08-30",
+    "exact_original_order": true,
+    "exposed_development": true,
+    "nonempty_users": 38,
+    "users": 200
+  },
+  "execution_blockers": [
+    "No pre-existing external seal for PRIVATE-SCORES.json incl H3 per-user vector/rankings. Obtain an existing independent historical receipt if available, or have Chen explicitly review/accept the newly measured current cache pin and its limited historical provenance before any experiment. Do not regenerate or rescore references to fill the gap."
+  ],
+  "execution_gates": [
+    "resolve_private_H3_cache_historical_pin_or_explicitly_accept_current_pin_with_limitations",
+    "review_and_confirm_exact_protocol_and_caps",
+    "separate_versioned_source_and_invented_tests_review",
+    "freeze_protocol_source_inputs_pins",
+    "explicit_separate_execution_approval"
+  ],
+  "helper": {
+    "arithmetic": "exact_rational",
+    "fallback": false,
+    "implementation": "separately_versioned_proposed_not_implemented",
+    "modify_existing_fusion_py": false,
+    "protect": "CPU first K in original order",
+    "remaining_score": "1/(10+CPU full50 rank)+alpha/(10+accepted LLM rank), L contribution0 if absent",
+    "test_only_conditions": [
+      "K3 alpha1/2 parity vs original H3",
+      "alpha0 CPU identity",
+      "K0/3/5/7/10 prefix",
+      "ties and input/roster/pool/cache rejection"
+    ],
+    "tests_run": false,
+    "tie": [
+      "CPU rank ascending",
+      "original ISIN ascending"
+    ]
+  },
+  "metrics": {
+    "additional_diagnostics": [
+      "order_changed_vs_CPU",
+      "membership_changed_vs_CPU",
+      "new_members",
+      "mean_CPU_Top10_overlap_count",
+      "protected_prefix_invariance",
+      "no_fallback",
+      "paired_positive_negative_tie_counts",
+      "timing_and_peak_RSS"
+    ],
+    "contrasts": 12,
+    "empty_truth": "zero_in_all200",
+    "paired_direction_tolerance": 1e-12,
+    "paired_references": [
+      "CPU",
+      "original_H3"
+    ],
+    "primary_mean_users": 200,
+    "score": "binary_nDCG10_full_eligible_truth_IDCG",
+    "secondary_mean_users": 38
+  },
+  "proposed_execution_counts": {
+    "CPU_model_predictions": 0,
+    "LLM_calls": 0,
+    "fits": 0,
+    "new_Top10_lists": 1200,
+    "new_score_vectors": 6,
+    "official_evaluator_calls": 0,
+    "retry": 0,
+    "score_evaluations": 1200,
+    "scoring_stages": 1,
+    "shared_bootstrap_stages": 1
+  },
+  "references": {
+    "H3_mean": 0.08338273878019246,
+    "H3_minus_CPU_ci95": [
+      -0.006251272339478658,
+      0.005478966817370625
+    ],
+    "H3_minus_CPU_mean": -0.0001652571002587682,
+    "cpu_mean": 0.08354799588045124,
+    "real_reference_fusion_calls": 0,
+    "reference_score_calls": 0,
+    "reuse_saved_vectors_and_predictions": true
+  },
+  "reporting": {
+    "aggregate_and_hash_only_in_Git": true,
+    "all_six_cells_in_fixed_order": true,
+    "negative_null_results": true,
+    "no_best_cell_selection": true,
+    "private_vectors_and_predictions": true
+  },
+  "request": "https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/47#issuecomment-7651610530",
+  "resource_caps_proposed": {
+    "all_fusion_validation_scoring_seconds": 30,
+    "bootstrap_seconds": 120,
+    "integrity_seconds": 60,
+    "measured_feasibility": false,
+    "peak_RSS_GiB": 1,
+    "resume": false,
+    "serialization_seconds": 30,
+    "stop_on_failure": true,
+    "threads": 1,
+    "worker_wall_seconds": 240
+  },
+  "schema": "july200-weak-fusion-proposal-v1",
+  "status": "preparation_only_not_executed",
+  "unchanged": {
+    "delay_final_submission": false,
+    "final_method_substitution": false,
+    "frozen_PRs": [
+      47,
+      49,
+      53,
+      54
+    ],
+    "official433_labels_access": false,
+    "official433_method": "lgbm_qwen3_constrained_h3",
+    "official433_predictions_sha256": "847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac",
+    "official433_score": 0.5075583081105258
+  }
+}
