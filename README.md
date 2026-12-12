@@ -40,6 +40,25 @@ The following are reported as same-433 package-supplied reference aggregates in 
 
 April300, May200, May50 G2, July200 and September500 are distinct historical cohorts or diagnostic designs, not Official433 results. Their metrics must be reported separately with cohort, window and denominator; do not combine them into an official performance leaderboard or use them to imply a final-cohort gain. The PR index below identifies the corresponding evidence.
 
+#### July200 weak-fusion sensitivity analysis (historical only)
+
+Fixed July 2021 development cohort: 200 users, 38 nonempty truth and 162 empty-truth zeros; target [2021-07-01, 2021-08-30). Reused frozen CPU and accepted constrained LLM rankings; no new model calls or training.
+
+| Protected CPU prefix K | LLM weight | All-user nDCG@10 | Nonempty nDCG@10 |
+|---|---:|---:|---:|
+| CPU only | 0 | 0.083548 | 0.439726 |
+| Original H3 (3) | 0.50 | 0.083383 | 0.438857 |
+| 3 | 0.10 | 0.084985 | 0.447288 |
+| 3 | 0.25 | 0.084434 | 0.444390 |
+| 5 | 0.25 | 0.084524 | 0.444865 |
+| 5 | 0.50 | 0.085207 | 0.448459 |
+| 7 | 0.25 | 0.084397 | 0.444194 |
+| 7 | 0.50 | 0.083576 | 0.439874 |
+
+All six observed means exceed the cached CPU mean. Only K=3, weight 0.10 has a pointwise 95% CPU contrast interval excluding zero (+0.001437; [0.000169, 0.003224]); all other CPU and all H3 intervals include zero. These are exploratory, unadjusted intervals on exposed development data, not a significance or final-method selection claim. H3 cached per-user provenance is limited. All protected prefixes verified, zero fallbacks; independent saved-list audit passed, without independent interval reconstruction.
+
+[Complete July200 results, intervals and limitations](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/10f280f40e6877f45062f2061a1ad4f4ddf06999/docs/final-july200-weak-fusion-results-2026-12-12.md).
+
 ### Research and pull request index
 
 | PR | Scope | Current status |
@@ -51,9 +70,9 @@ April300, May200, May50 G2, July200 and September500 are distinct historical coh
 | [#50](../../pull/50) | G2 free-form factorial diagnostic | 210 calls, 110 valid; independent evidence accepted |
 | [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; integration pending |
 | [#49](../../pull/49) | July200 constrained production | Completed and closed; frozen branch retained |
-| [#46](../../pull/46) | September500 CPU benchmark | Historical; superseded by Official433 |
-| [#52](../../pull/52) | Deferred research | Not part of final scoring |
-| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | 18/18 reported synthetic tests; targeted review complete; one bounded historical batch separately authorized, actual result not yet recorded |
+| [#46](../../pull/46) | September500 CPU benchmark | Closed without merge; historical, superseded by Official433 |
+| [#52](../../pull/52) | Deferred research | Closed without merge; proposal retained for future research, not part of final scoring |
+| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | All six historical configurations completed and saved-list audit passed; source integration separate |
 
 G2 completed all 420 calls. The constrained-stage ID and position sensitivity estimates were 0.577 and 0.584; common-eight paired N=5, intervals span zero. This is diagnostic evidence, not proof of quality gains or equivalence.
 
@@ -62,14 +81,14 @@ G2 completed all 420 calls. The constrained-stage ID and position sensitivity es
 - CPU chain: #47 → #53; review current CPU head before integration. LLM chain: #44 → closed/unmerged #49 → #54. Supporting G2: #44 → #50 → #51. Preserve exact frozen commits; no automatic retargeting or merging.
 - Instructor GitHub account `dryjins` currently has write permission on the registered team repository (permission lookup, 12 December); access to private reproduction prerequisites is separate and not established.
 - Team handoff records deadline 14 December 2026, 23:59 MSK, and 15 December defence (10 minutes including Q&A). Confirm original course notice, submission location and slot in course chat.
-- #55 is a separately authorized historical July diagnostic only; it cannot change the fixed Official433 method or score. No completed real batch receipt was found in the PR at this check.
+- #55 completed the separately authorized historical July diagnostic; all six configurations and saved-list audit are recorded at `10f280f4`. No further experiment is planned for submission; the fixed Official433 method, CSV and score remain unchanged. Current-head source integration review remains separate.
 
 ### Evidence and delivery
 
 - [Pinned official result and reproduction record](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/1fbec0bf78b68e82bfadcfb7ba05fc30efd0374e/docs/final-official433-h3-result-2026-12-12.md).
 - [Latest team delivery and reproduction checklist in PR #53](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/53).
 - Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. Private delivery is recorded in #53; recipient acknowledgement is pending.
-- Pending: final PDF, instructor access to reproduction prerequisites and source integration, course hand-in arrangements, actual successful submission receipt.
+- Final paper draft V1 (TeX and compiled PDF) prepared in the team writing workflow; not yet published in this repository or submitted. Pending: author/evidence check, AI review and response, final PDF, recipient CSV checksum acknowledgement, instructor access to reproduction prerequisites and source integration, course hand-in arrangements, actual submission receipt.
 - Instructor's 12 December course-chat instruction: include the genuine PaperReview.ai AI-review token or link inside the final report after obtaining the review; do not select a top-tier AI conference as the target venue. The supplied example uses Other / Recommender Systems Workshop. No review token or link has yet been obtained in this documentation update.
 
 Do not rerun official scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
