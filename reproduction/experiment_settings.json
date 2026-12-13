@@ -1,0 +1,186 @@
+{
+  "schema": "far-trans-recorded-experiment-settings-v1",
+  "purpose": "Recorded historical configuration reference; not a new execution permit or an automatically runnable full-pipeline config.",
+  "data": {
+    "source_sha256": {
+      "transactions.csv": "358871fa1311a802799df86e56c3d633513566965b01412d058e0f8fbe6cd54b",
+      "asset_information.csv": "33f9897b14087068fba53a0bc9e24a0031b096bd3ad3e977e534153f29b7a590",
+      "customer_information.csv": "c4ad52ebca90e32bf3df5eb64f362b7a3437b77d978b22627cc46927fe7064af",
+      "close_prices.csv": "6ba1fe8390b31dfb3ab4e3e824910f9e8da4684cb6074cdb82eb6422a323656d"
+    },
+    "users_sha256": "eaf915bb84a1c9753164745544a62c3e555fbf45f992a9d002f6b4e84a8a000a",
+    "cutoff": "2021-09-01",
+    "end_exclusive": "2021-10-31",
+    "users": 433,
+    "eligible_assets": 785,
+    "repeat_allowed": true,
+    "candidate_rule": "exact G0/G1 Recent-Buy50 per snapshot with frozen tie/popularity fill; all methods share same ordered pool",
+    "candidate_count": 50,
+    "top_k": 10,
+    "truth_metric": "binary nDCG@10, full eligible truth IDCG; empty truth zero"
+  },
+  "cpu": {
+    "source_revision": "aeb271c06dd6e79992c3590682937ccb977d7b98",
+    "booster_sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e",
+    "training_snapshots": [
+      {
+        "cutoff": "2021-03-01",
+        "end_exclusive": "2021-04-30"
+      },
+      {
+        "cutoff": "2021-05-01",
+        "end_exclusive": "2021-06-30"
+      }
+    ],
+    "validation": {
+      "cpu_cohort": "all_asof_warm",
+      "cutoff": "2021-07-01",
+      "end_exclusive": "2021-08-30",
+      "exposed_development": true,
+      "llm_sample": 200,
+      "sampling": "reuse Chen V1 outcome_blind_sample(full_sorted_warm_users,n=200,seed=20261208); seal ordered users before any labels",
+      "seed": 20261208
+    },
+    "features": [
+      {
+        "definition": "cutoff date minus latest strictly earlier eligible Buy day; never-bought=3650; clip actual age at3650",
+        "name": "days_since_last_buy"
+      },
+      {
+        "definition": "1 iff candidate has any strict pre-cutoff eligible Buy by user, else0",
+        "name": "has_prior_buy"
+      },
+      {
+        "definition": "deduplicated Buy row count in [cutoff-7 days,cutoff), repeats retained",
+        "name": "buy_count_7d"
+      },
+      {
+        "definition": "deduplicated Buy row count in [cutoff-30 days,cutoff), repeats retained",
+        "name": "buy_count_30d"
+      },
+      {
+        "definition": "deduplicated Buy row count in [cutoff-90 days,cutoff), repeats retained",
+        "name": "buy_count_90d"
+      },
+      {
+        "definition": "all strict pre-cutoff eligible Buy row count",
+        "name": "buy_count_lifetime"
+      },
+      {
+        "definition": "1-based canonical restricted Latest Buy full50 order; latest Buy day descending/ISIN ascending, never-bought popularity fill",
+        "name": "latest_buy_rank"
+      },
+      {
+        "definition": "exact existing G1 category ratio; conflicting/missing category unknown; unknown buys retained in denominator; six-decimal half-even",
+        "name": "category_affinity"
+      },
+      {
+        "definition": "cutoff-global distinct pre-cutoff buyers including historical users without current profile",
+        "name": "distinct_buyers"
+      },
+      {
+        "definition": "distinct_buyers / pool maximum, zero if max0; six-decimal half-even",
+        "name": "pool_normalized_popularity"
+      }
+    ],
+    "learner": {
+      "boosting_type": "gbdt",
+      "colsample_bytree": 1,
+      "deterministic": true,
+      "device_type": "cpu",
+      "feature_pre_filter": false,
+      "force_col_wise": true,
+      "label_gain": [
+        0,
+        1
+      ],
+      "lambdarank_norm": true,
+      "lambdarank_truncation_level": 10,
+      "learning_rate": 0.05,
+      "max_bin": 63,
+      "max_depth": 4,
+      "min_child_samples": 100,
+      "n_estimators": 100,
+      "n_jobs": 4,
+      "num_leaves": 15,
+      "objective": "lambdarank",
+      "random_state": 20261208,
+      "reg_alpha": 0,
+      "reg_lambda": 1,
+      "subsample": 1,
+      "subsample_freq": 0,
+      "verbosity": -1,
+      "version": "lightgbm==4.6.0"
+    },
+    "fit": {
+      "all_zero_groups": "retain, report zero-gradient group counts; never drop evaluation users",
+      "category_types": "all numeric; no inferred future vocabulary",
+      "early_stopping": false,
+      "group": "contiguous(snapshot,user), exactly50 rows; each row binary eligible future Buy target",
+      "selection": "external full-universe nDCG10 only; never use candidate-only built-in NDCG for selection",
+      "weight": "unit row weights; no balancing/downsampling"
+    },
+    "recorded_environment": {
+      "python": "3.13.14",
+      "os": "Windows",
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.9.0"
+    }
+  },
+  "llm": {
+    "source_revision": "a2f7af3008d7e6794b1a28ba72deb9af91731e5d",
+    "model": "Qwen/Qwen3-4B-MLX-4bit",
+    "revision": "52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495",
+    "model_config_sha256": "76eae114d67a444c7296be7a6bc0409ecc15c340e113f1bac7572cb7d0928b6f",
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "generation_source_sha256": "270778ad53eaca55a8533d82e6752660fe5d2605c4aa0879b48a50a91f69345f",
+    "packages": {
+      "mlx": "0.32.4",
+      "mlx-lm": "0.31.3",
+      "transformers": "5.20.2",
+      "tokenizers": "0.23.3"
+    },
+    "platform": "Apple Silicon macOS (recorded native run)",
+    "temperature": 0,
+    "seed": 0,
+    "enable_thinking": false,
+    "context_limit": 8192,
+    "max_prompt_tokens": 7936,
+    "max_output_tokens": 256,
+    "history_cap": 20,
+    "prefill_step_size": 2048,
+    "alias_seed": 20261207,
+    "display_seed": 20261206,
+    "eos_token_ids": [
+      151645
+    ],
+    "worker_deadline_seconds": 600,
+    "cumulative_worker_seconds": 6000,
+    "output": "constrained complete JSON array of 10 distinct aliases; strict inverse mapping to original assets"
+  },
+  "fusion": {
+    "H1": {
+      "protected_prefix": 0,
+      "llm_weight": 0.25
+    },
+    "H2": {
+      "protected_prefix": 0,
+      "llm_weight": 0.5
+    },
+    "H3": {
+      "protected_prefix": 3,
+      "llm_weight": 0.5
+    },
+    "rrf_constant": 10,
+    "cpu_weight": 1,
+    "final_variant": "H3"
+  },
+  "reference_docs": [
+    "docs/final-temporal-cpu-executed-protocol-2026-12-08.json",
+    "docs/final-reproduction-handoff-2026-12-12.md",
+    "individual/chenfengru/final_native_v1/native.py",
+    "reproduction/official433.json"
+  ]
+}
