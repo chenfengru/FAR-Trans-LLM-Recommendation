@@ -8,9 +8,20 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 - [Team decision log template](docs/team-decisions.md)
 - [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](session/project_FKN.md)
 
+## Instructor quickstart
+
+Use Python 3.10+ from the repository root:
+
+```sh
+python -B -m reproduction.run demo
+python -B -m unittest reproduction.test_run -v
+```
+
+The synthetic demo calls the original H3 fusion with invented saved rankings; it does not load an LLM or evaluate official data. For configurable H1/H2/H3 fusion, exact saved-ranking replay, final CSV verification, environment files and the private-material checklist, see [Reproduction and reuse](reproduction/README.md) and [recorded experiment settings](reproduction/experiment_settings.json). Full fresh raw-data-to-LLM execution still requires the separate pinned environments, original model/data artifacts and native authorization gates; no cold-start reproduction is claimed.
+
 ## Final capstone — status as of 12 December 2026
 
-**Official evaluation complete; team submission and controlled source integration pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
+**Official evaluation complete; source chains consolidated on a staging branch; final review and team submission pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
 
 ### Official433 — team-evaluated methods
 
@@ -65,20 +76,23 @@ All six observed means exceed the cached CPU mean. Only K=3, weight 0.10 has a p
 |---|---|---|
 | [#47](../../pull/47) | Frozen temporal CPU ranker | Current-head source review pending; parent of #53 |
 | [#53](../../pull/53) | Official433 final H3 scoring and delivery | Score complete; CSV privately delivered; team acknowledgement/submission pending |
-| [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; integration separate |
+| [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; included in staging integration |
 | [#51](../../pull/51) | G2 constrained factorial diagnostic | 210/210 legal/EOS; 50 complete quartets; 10/10 identical repeat pairs |
 | [#50](../../pull/50) | G2 free-form factorial diagnostic | 210 calls, 110 valid; independent evidence accepted |
-| [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; integration pending |
+| [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; included in staging integration |
 | [#49](../../pull/49) | July200 constrained production | Completed and closed; frozen branch retained |
 | [#46](../../pull/46) | September500 CPU benchmark | Closed without merge; historical, superseded by Official433 |
 | [#52](../../pull/52) | Deferred research | Closed without merge; proposal retained for future research, not part of final scoring |
-| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | All six historical configurations completed and saved-list audit passed; source integration separate |
+| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | All six historical configurations completed and saved-list audit passed; included in staging integration |
 
 G2 completed all 420 calls. The constrained-stage ID and position sensitivity estimates were 0.577 and 0.584; common-eight paired N=5, intervals span zero. This is diagnostic evidence, not proof of quality gains or equivalence.
 
 ### Integration and submission gates
 
-- CPU chain: #47 → #53; review current CPU head before integration. LLM chain: #44 → closed/unmerged #49 → #54. Supporting G2: #44 → #50 → #51. Preserve exact frozen commits; no automatic retargeting or merging.
+- Staging integration: branch `integration/final-capstone-20261212` contains all four frozen source chains through normal GitHub merges (#59–#62). Main integration is subject to final review and tests; no claim of fresh end-to-end reproduction. Original experiment branches and commits remain unchanged.
+- Frozen execution/source reference points: [CPU/H3 delivery](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/b6b279a34f7afb9cb1e20ebdfc51003638950d5b), [Official LLM](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/a2f7af3008d7e6794b1a28ba72deb9af91731e5d), [G2](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/31863aa9ef6b44193a4d8fde59a5c4c267829c81), [July200 weak fusion](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/10f280f40e6877f45062f2061a1ad4f4ddf06999). Use original pinned checkouts wherever provenance guards require them, not the combined tree as a substitute.
+- [Exact reproduction handoff](docs/final-reproduction-handoff-2026-12-12.md) and [team delivery checklist](docs/final-team-delivery-checklist-2026-12-12.md). Code availability does not imply access to private inputs/model artifacts or permission to rerun official scoring.
+- Before merging to main: review combined diff and current source, run synthetic-only integrated tests in appropriate environments, check evidence paths and privacy, and apply normal repository review rules. No test run or formal approval is claimed by this staging step.
 - Instructor GitHub account `dryjins` currently has write permission on the registered team repository (permission lookup, 12 December); access to private reproduction prerequisites is separate and not established.
 - Team handoff records deadline 14 December 2026, 23:59 MSK, and 15 December defence (10 minutes including Q&A). Confirm original course notice, submission location and slot in course chat.
 - #55 completed the separately authorized historical July diagnostic; all six configurations and saved-list audit are recorded at `10f280f4`. No further experiment is planned for submission; the fixed Official433 method, CSV and score remain unchanged. Current-head source integration review remains separate.
@@ -208,3 +222,12 @@ data were not used in this historical Homework 3 experiment.
 2. Confirm the official protocol. Build conventional retrieval and ranking, and verify temporal features, candidate coverage and the scorer.
 3. Freeze one LLM and prompt. Compare LLM reranking with the same conventional path with reranking disabled.
 4. Score the frozen predictions, assess uncertainty and failures, and prepare reproducible code, the short paper and the presentation.
+
+## Instructor-facing portable reproduction closeout
+
+See [reproduction/QUICKSTART.md](reproduction/QUICKSTART.md) for invented-demo,
+saved-ranking replay, portable CPU input/training/checkpoint prediction and
+guarded Mac-only native dispatch. [Material handoff scope](reproduction/INSTRUCTOR_HANDOFF.md)
+is a proposal; no private artifacts transferred. Actual fresh CPU/MLX execution,
+Mac source-materialization acceptance and full cold-start reproduction remain
+separate from synthetic verification; final H3 CSV/score are unchanged.

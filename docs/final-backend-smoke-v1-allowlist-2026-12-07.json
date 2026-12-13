@@ -1,0 +1,56 @@
+{
+  "base_commit": "0bef38c32825f7b114516734a19a8c6663aa1bc9",
+  "exclusions": [
+    "private receipts",
+    "real inputs",
+    "labels",
+    "model weights",
+    "caches",
+    "credentials"
+  ],
+  "file_count": 8,
+  "files": [
+    {
+      "bytes": 10198,
+      "path": "individual/chenfengru/final_executor_v1/producer.py",
+      "sha256": "c250a6696897e2e4cb1d0c2bcecb613dd3ffa587c4fb789784b32b8d089746c2"
+    },
+    {
+      "bytes": 12174,
+      "path": "individual/chenfengru/final_executor_v1/runner.py",
+      "sha256": "22fb0cdaa75fbd6c5c602a3f0cf2fd8c354126821c2c653d4b53ef727d42b359"
+    },
+    {
+      "bytes": 7673,
+      "path": "individual/chenfengru/final_backend_smoke_v1/README.md",
+      "sha256": "295af216aa9e8f23f8bb2eea81b2f238dbeb855814c0544eef71269fe1fb51d4"
+    },
+    {
+      "bytes": 75,
+      "path": "individual/chenfengru/final_backend_smoke_v1/__init__.py",
+      "sha256": "bcdf89f1cae54a4f947724b232b878da13011d68ddad6f1b91e3cc05a7d36a36"
+    },
+    {
+      "bytes": 20325,
+      "path": "individual/chenfengru/final_backend_smoke_v1/smoke.py",
+      "sha256": "c7a4cb2f0a8a47c0e320b238f075e034bf1dff6c4a7595f3f69eacfb2583cb96"
+    },
+    {
+      "bytes": 3262,
+      "path": "individual/chenfengru/final_backend_smoke_v1/specification.json",
+      "sha256": "c6cb80b576c306a22cddcb843b2513d72dae613fff1824e3dd0d9354fd23eb61"
+    },
+    {
+      "bytes": 10998,
+      "path": "individual/chenfengru/final_backend_smoke_v1/test_smoke.py",
+      "sha256": "e1f1b7dcabbbc5ccb122f89d7ecef466f9e510940141a5f214f9114d118fbe83"
+    },
+    {
+      "path": "docs/final-backend-smoke-v1-allowlist-2026-12-07.json",
+      "self_reference": "SHA-256 and size intentionally external to avoid recursive self-hashing"
+    }
+  ],
+  "frozen_method_and_evidence": "unchanged",
+  "schema": "source-only-fixed-invented-smoke-allowlist-v1",
+  "scope": "source preparation only; zero model calls; execution and publication not authorized"
+}

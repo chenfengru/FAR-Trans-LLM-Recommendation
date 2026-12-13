@@ -1,0 +1,50 @@
+{
+  ".gitattributes": {
+    "bytes": 8,
+    "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+  },
+  "FROZEN-PLAN.json": {
+    "bytes": 1955,
+    "sha256": "5bc9d06178e816c8dffef97adb8337964ac1635336f850ebfe3a4f025f83098b"
+  },
+  "NATIVE-ACCEPTANCE.json": {
+    "bytes": 2159,
+    "sha256": "6538e7e8224f74cc521ad0a58f8f6d49049b20f816c240278778981dc837d028"
+  },
+  "NATIVE-SOURCE-GIT-BLOBS.json": {
+    "bytes": 7121,
+    "sha256": "0514481af67cc8c435572f9eb67690810e5129bb7c2a7f6aaea3927c984f81a6"
+  },
+  "POST-RUN-AUDIT.json": {
+    "bytes": 1103,
+    "sha256": "065461da33a86a6654ae249f6c73d06eb291e72a5e035ba097e3805cee1cf89c"
+  },
+  "PREDICTION-FREEZE.json": {
+    "bytes": 1240,
+    "sha256": "c6d29b3f5825073124ed2fe771d0d8214714ce767680595605b1ddff5502d5c7"
+  },
+  "RESULT.json": {
+    "bytes": 3875,
+    "sha256": "8de92c66fbb791da3576c9a0ba9e0f9174c54f5e08349d9c3b598a3dc50c8ea4"
+  },
+  "SCORING-STARTED.json": {
+    "bytes": 470,
+    "sha256": "0f81a16f9db584d8f3df8dece5b85e96a6d43516ef3fe72ebd4314f56927d77f"
+  },
+  "assemble_and_score.py": {
+    "bytes": 11537,
+    "sha256": "020f5d08a7410102fdf720bc9cddfaa962c2ba18b98a86756c16ffc21170181c"
+  },
+  "audit_saved.py": {
+    "bytes": 3255,
+    "sha256": "de80f051f7961ed2b360b1d97afba85b8a8965eed76aae84118d4587d64649c8"
+  },
+  "evaluator.stdout.json": {
+    "bytes": 498,
+    "sha256": "e11f99430582e825721bfec0df6b0bb06db0556fa0eaae9ed5625f64fb806100"
+  },
+  "verify_native.py": {
+    "bytes": 12595,
+    "sha256": "7a344735b4b93586a8360bf9707d154373f3c4ad7f39ca71fa04580086573257"
+  }
+}

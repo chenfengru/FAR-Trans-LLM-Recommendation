@@ -1,0 +1,34 @@
+{
+  "additional_evaluator_calls": 0,
+  "additional_fits": 0,
+  "additional_prediction_calls": 0,
+  "eligible_assets": 785,
+  "feature_rows": 21650,
+  "input_inventory_sha256": "a970cfabb483e0b80731139e925f8bfaf0f03461deec2ec6b421fef386f26b3c",
+  "labels_in_input": false,
+  "model_sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e",
+  "official_score_used_for_model_selection": false,
+  "official_users": 433,
+  "one_official_evaluator_call": true,
+  "predictions_sha256": "4145ffe4dfe9e2e57f11ba524af541ee3c2dfa7b0a8401655fbb2400810c1d0a",
+  "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
+  "raw_truth_or_per_user_scores_read_by_audit": false,
+  "reference_structural_validation": {
+    "ground_truth": false,
+    "methods": 6,
+    "rows": 25980
+  },
+  "result_sha256": "abf36403d18ae3d016d14edd6e491c9bb361696c6f8b322e785c3ccb9dd8191e",
+  "rows": 4330,
+  "run_inventory_sha256": "976d7cdc4d98aab33824c18b3cdee0d7d5f05a8d2da72af6ce2bba3799142436",
+  "same_pool_control": {
+    "exact_all_users": true,
+    "teacher_latest_buy_matches_initial_top10_users": 433,
+    "total_users": 433
+  },
+  "schema": "official433-frozen-cpu-post-run-audit-v1",
+  "scope": "one fixed CPU candidate, not team final-method selection or submission; no paired significance/CI claim",
+  "source_sha256": "a37f52546e769a58b193a0818d59eb5b3cd5763c7426a3d9a7f300368b6cdbd7",
+  "status": "PASS",
+  "teacher_inference_reproduced": false
+}

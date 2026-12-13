@@ -1,0 +1,1 @@
+{"elapsed_seconds": 2.5976263000047766, "exitcode": 0, "known_pid": 29108, "launch_factory_entered": true, "memory_observation": "sampled current/OS peak child RSS; not total process-tree memory", "observed_phases": ["integrity", "scoring", "bootstrap", "serialization"], "peak_rss_bytes": 85676032, "reason": null, "termination_actions": [], "termination_confirmed": true}

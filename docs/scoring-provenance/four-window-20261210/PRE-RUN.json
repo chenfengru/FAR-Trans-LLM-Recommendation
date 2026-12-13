@@ -1,0 +1,16 @@
+{
+  "authorization": "User explicitly requests CPU four-window fit and full July10604 comparison; Chen confirmation #47 comment7592831254",
+  "fits": 1,
+  "labels_scope": "Feb/Mar/Apr/May training; saved July truth; no September projection/scoring",
+  "protocol_sha256": "54e7dbc91e98675e0d4bcd6ea0c139f1a3abcd3be5cdc638ddfc04b4046d9262",
+  "retries": 0,
+  "source_pins": {
+    "cpu_references.py": "25a69f1768ead3b681a938775d4a405a46dc5e0b0b9e80341fa17dcce4735e71",
+    "input_bridge.py": "bc7b0de4f2f8ce02516c35055029656be70b0227ed8067b0598d376c4dcb5b04",
+    "matched_scoring.py": "985aa9d24cc2bb02954c92798227a9e1dc22bd78884bc2458f035dff9bf6b4ad",
+    "temporal_ltr.py": "94fab46658a268c1117185e74ad56155789f8618d70b55b7f7be784f3fdef3c2"
+  },
+  "supervisor_sha256": "276c2e72b83afe72e07e0eba0fb3d2aacaa598bcf205c43a6f9afaef59a0cd96",
+  "test_file_sha256": "a97361bc0c0278be874211f69a0e69bb8d2cf06f979d240d46e6e071b6834ad2",
+  "worker_sha256": "5515878cb74e605bfe3186557c14dbecf48f357bd562f2e43d284d766d831061"
+}

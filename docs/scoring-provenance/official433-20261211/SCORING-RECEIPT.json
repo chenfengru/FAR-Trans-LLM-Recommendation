@@ -1,0 +1,26 @@
+{
+  "audit_sha256": "8141b981b3399dafba078fdd92df9731ace820921552c3f40d7f2b0c43dd3901",
+  "fits": 0,
+  "llm_calls": 0,
+  "method": "frozen_lgbm",
+  "metrics": {
+    "empty_truth_users": 0,
+    "ndcg_at_10": 0.5218147153259222,
+    "ndcg_at_10_nonempty": 0.5218147153259222,
+    "nonempty_truth_users": 433,
+    "users": 433
+  },
+  "model_sha256": "2d211d778b6da1d8209825a1e00d76156b79f9250e8f5a13027fbaeff9875d7e",
+  "official_evaluator_calls": 1,
+  "official_score_used_for_model_selection": false,
+  "official_stdout_sha256": "879e351720072e7a1bc7a21db004ecb83be44924ccfc974d5f6b06a73dedd22c",
+  "predictions_sha256": "4145ffe4dfe9e2e57f11ba524af541ee3c2dfa7b0a8401655fbb2400810c1d0a",
+  "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
+  "runner_sha256": "a37f52546e769a58b193a0818d59eb5b3cd5763c7426a3d9a7f300368b6cdbd7",
+  "same_initial_order_control_users": 433,
+  "schema": "official433-scoring-receipt-v1",
+  "scorer_sha256": "f1d0db35c230da6630ed66a3005d1c8efd47f5bc0c5c2a2b41cbace205f76e1e",
+  "status": "PASS",
+  "team_final_submission_made": false,
+  "uploads": 0
+}

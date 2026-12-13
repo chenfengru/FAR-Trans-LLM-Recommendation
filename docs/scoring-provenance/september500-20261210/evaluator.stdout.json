@@ -1,0 +1,15 @@
+{
+  "method": "frozen_lgbm",
+  "protocol_sha256": "350165674ae34fbc8cad25051ee86eeae5930690bd96b4f6c65b6ef0af8e629d",
+  "predictions_sha256": "8e02ae2d9b806191a097d73933a6f0dcd402ab1e8863fbdea3099e462ba4a65e",
+  "excluded_rows": {
+    "reconstructed_initial_position_rows": 38019
+  },
+  "metrics": {
+    "users": 500,
+    "nonempty_truth_users": 71,
+    "empty_truth_users": 429,
+    "ndcg_at_10": 0.06590838275115428,
+    "ndcg_at_10_nonempty": 0.46414354050108647
+  }
+}

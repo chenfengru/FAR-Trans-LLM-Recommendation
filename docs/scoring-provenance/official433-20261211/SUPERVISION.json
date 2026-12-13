@@ -1,0 +1,12 @@
+{
+  "evaluator_memory_not_independently_sampled": true,
+  "evaluator_subprocess_timeout_seconds": 120,
+  "exit_code": 0,
+  "last_observed_phase": "complete",
+  "observed_preparation_worker_peak_rss_bytes": 785879040,
+  "pid": 24848,
+  "retries": 0,
+  "stop_reason": null,
+  "termination_confirmed": true,
+  "worker_seconds": 18.040122099992004
+}

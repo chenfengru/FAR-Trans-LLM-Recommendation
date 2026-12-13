@@ -1,0 +1,20 @@
+{
+  "method": "lgbm_qwen3_constrained_h3",
+  "users": 433,
+  "eligible_assets": 785,
+  "cutoff": "2021-09-01",
+  "end_exclusive": "2021-10-31",
+  "candidate_count": 50,
+  "top_k": 10,
+  "fusion": {"variant": "H3", "protected_cpu_prefix": 3, "rrf_constant": 10, "llm_weight": 0.5},
+  "sha256": {
+    "cpu_input_inventory": "a970cfabb483e0b80731139e925f8bfaf0f03461deec2ec6b421fef386f26b3c",
+    "users": "eaf915bb84a1c9753164745544a62c3e555fbf45f992a9d002f6b4e84a8a000a",
+    "cpu_full50": "cb3fb208997d181def4c771466b4267660e50337128de165fdf5a213ef01f4e4",
+    "llm_rankings": "a3f2b3f72794e0437066d07290d2654a14948cf9442e6958fd74d4d32903131b",
+    "fusion_source": "6109c16a4201b4b3ce2a5146166546c3e16394cd14e73e0a3b9c13081d05f50e",
+    "predictions": "847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac"
+  },
+  "recorded_ndcg_at_10": 0.5075583081105258,
+  "recorded_cpu_ndcg_at_10": 0.5218147153259222
+}

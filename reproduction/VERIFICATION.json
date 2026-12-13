@@ -1,0 +1,131 @@
+{
+  "base_revision": "bd2bda7265de7aa293ab1726a317452cb9ce74bb",
+  "commands": [
+    {
+      "arguments": [
+        "demo"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.run",
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--help"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.cpu",
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--help"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.llm",
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--help"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.bundle",
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--help"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.materials",
+      "returncode": 0
+    },
+    {
+      "arguments": [],
+      "expected_returncode": 2,
+      "matched": true,
+      "module": "reproduction.byte_audit",
+      "returncode": 2
+    },
+    {
+      "arguments": [
+        "verify",
+        "--predictions",
+        "<private-final-csv>"
+      ],
+      "expected_returncode": 0,
+      "matched": true,
+      "module": "reproduction.run",
+      "returncode": 0
+    }
+  ],
+  "final_csv_sha256": "847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac",
+  "frozen_sources_changed": false,
+  "limitations": [
+    "Windows synthetic evidence only",
+    "native Mac dispatch not executed",
+    "inherited native raw-method byte guards still block",
+    "no actual Official433 replay",
+    "fresh dependencies not installed",
+    "no cold-start reproduction claim"
+  ],
+  "material_inventory_sha256": "e16b0a557f9c4844e6401b21df2a9f1c003300e47b0547ded2b25a29648d238f",
+  "materials_verified": 17,
+  "modules": [
+    "reproduction.test_run",
+    "reproduction.test_portable",
+    "individual.xiayuqi.cpu_track_a.test_cpu_references",
+    "individual.xiayuqi.cpu_track_a.test_development_comparison",
+    "individual.xiayuqi.cpu_track_a.test_full_references",
+    "individual.xiayuqi.cpu_track_a.test_fusion",
+    "individual.xiayuqi.cpu_track_a.test_fusion_pipeline",
+    "individual.xiayuqi.cpu_track_a.test_input_bridge",
+    "individual.xiayuqi.cpu_track_a.test_item_cf",
+    "individual.xiayuqi.cpu_track_a.test_matched_scoring",
+    "individual.xiayuqi.cpu_track_a.test_temporal_expansion",
+    "individual.xiayuqi.cpu_track_a.test_temporal_ltr",
+    "individual.xiayuqi.july_weak_fusion_v1.test_weak",
+    "individual.chenfengru.final_llm_v1.test_prompt_contract",
+    "individual.chenfengru.final_id_factorial_v1.test_factorial"
+  ],
+  "native_llm_calls": 0,
+  "official_evaluator_calls": 0,
+  "original_score_unchanged": true,
+  "platform": "win32",
+  "private_artifact_transfers": 0,
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "raw_log_sha256": "d865dc54f7cc045643502c9f4b8c825fdfb9e54287e86be18aa7e8b4fdf41376",
+  "real_cpu_prediction_calls": 0,
+  "real_csv_byte_verification": true,
+  "real_tokenizer_calls": 0,
+  "real_training_calls": 0,
+  "schema": "portable-reproduction-verification-v1",
+  "skipped": 0,
+  "source_files_sha256": {
+    "reproduction/MATERIAL-INVENTORY.json": "e16b0a557f9c4844e6401b21df2a9f1c003300e47b0547ded2b25a29648d238f",
+    "reproduction/bundle.py": "5a5b32cc3205d78acaf38034ed774eaede0d17646c17632fa9e0e865eedf9130",
+    "reproduction/byte_audit.py": "9ab6fd645390ab00afe9b4d8bf1fdf7479a7c05caed89d2e65335e6ca5ebb080",
+    "reproduction/common.py": "7d10718a63d0d1bdab98fd81def12a2ed7dfb8dff48cc84d7746e4f84fbf3cd3",
+    "reproduction/cpu-v1.json": "62f668b5bb42a81f56e0a6cbf8b2232cf1e37ddfdceb41fbc7f9af03e82ce16e",
+    "reproduction/cpu.py": "341172aa4762beeb26fed6773f8f978252c3902830ec26dc537de33abbe98265",
+    "reproduction/experiment_settings.json": "7ea05270bb3d06370f6c2a77b7bee0762d34c294d45e3bb89ef52f27a28ee18b",
+    "reproduction/llm.py": "5e0e86043cbaf108780c943f7615573267de1e44fc2971a4861ed63f15c728eb",
+    "reproduction/materials.py": "4f15dcb7d109c0ed4e6e14dcfc2af7812c0f7195d883471976b1de036ac33caf",
+    "reproduction/mlx-v1.example.json": "40680bbcbca89d8a58d68583786cfdf2e83410e4affed6430613697ecab59ffa",
+    "reproduction/official433.json": "958b2faa8b40c9a4aa8701710edecb9905e8fea357461a254dda7b8d60017319",
+    "reproduction/run.py": "0d4c6be7e882daa859dfaff133d699ec67d68eb7d1beb8b2d55f049cf3af69ad",
+    "reproduction/test_portable.py": "6604ffaa168eea7a6e3eb7fa5c79bb1f9ac7857d40b888545048bc223751cb7e",
+    "reproduction/test_run.py": "6e03af35d0ceadd16b9c4550d29c9a3f344e0b901bf94d76be4283b9cb4e780b"
+  },
+  "success": true,
+  "test_errors": 0,
+  "test_failures": 0,
+  "test_seconds": 6.6557912999996915,
+  "tests_run": 160
+}

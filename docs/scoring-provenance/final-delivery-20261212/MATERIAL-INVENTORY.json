@@ -1,0 +1,18 @@
+{
+  ".gitattributes": {
+    "bytes": 8,
+    "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+  },
+  "DELIVERY-RECEIPT.json": {
+    "bytes": 2217,
+    "sha256": "ba0cc16aea3e9d69858b8976d31d5573971802ebed2bcb12c0cd784f7d3b22c6"
+  },
+  "FINAL-HANDOFF.json": {
+    "bytes": 1329,
+    "sha256": "cc2b23e2948d08f16064be6466aeea7cb051dc2f69ed61c1901f24efb08d37c9"
+  },
+  "SUBMISSION-RECEIPT-TEMPLATE.json": {
+    "bytes": 274,
+    "sha256": "bd3a2c8871b4e76843cf720e934c8d77f577364ce0fd6b4c61571ca1d9735529"
+  }
+}

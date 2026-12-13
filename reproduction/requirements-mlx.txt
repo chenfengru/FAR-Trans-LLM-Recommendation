@@ -1,0 +1,5 @@
+# Recorded Apple Silicon macOS versions; not a transitive lock.
+mlx==0.32.4
+mlx-lm==0.31.3
+transformers==5.20.2
+tokenizers==0.23.3

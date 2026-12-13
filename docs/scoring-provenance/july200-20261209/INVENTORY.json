@@ -1,0 +1,26 @@
+{
+  "ACCEPTANCE.json": {
+    "bytes": 816,
+    "sha256": "4befed8de3db0976ebf07846711e2ef0187d99aa98bc2c5df1c03e5f021c84a0"
+  },
+  "AUTHORITY.txt": {
+    "bytes": 491,
+    "sha256": "f9f1f3b36e52011d518f712fccf52b0027ccbc54a51c0159a29b81623447aede"
+  },
+  "PROTOCOL.json": {
+    "bytes": 1280,
+    "sha256": "c202283c5c896fef8cd9d532366ccac9f5ec598282d887b6ee4dd74578b35bd1"
+  },
+  "SCORING-RECEIPT.json": {
+    "bytes": 263,
+    "sha256": "1e04844168f42698de0c18b8ae676ce93776ec7cc7dc77c8668f7872f120ab89"
+  },
+  "SCORING.json": {
+    "bytes": 1405,
+    "sha256": "777d215bea881209a543cef07ddd2f2b31323338b62d7ebe3a869050384ad0db"
+  },
+  "score.py": {
+    "bytes": 3390,
+    "sha256": "261a7a1334d5f54a2bfed3e6260719d7b01ca518fcc5da75cbb9584724331811"
+  }
+}

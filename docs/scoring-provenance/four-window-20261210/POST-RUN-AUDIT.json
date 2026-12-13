@@ -1,0 +1,21 @@
+{
+  "additional_bootstrap_passes": 0,
+  "additional_fits": 0,
+  "additional_prediction_passes": 0,
+  "additional_ranking_scoring": 0,
+  "full10604_order_and_denominator": true,
+  "july200_direct_same_pass_slice": true,
+  "model_sha256": "9806126281a3eaa3840cbc5ddb12163da3b91dc33aebf7b21efbc38da339a01e",
+  "old_inventory_unchanged": true,
+  "old_model_unchanged": true,
+  "protocol_sha256": "54e7dbc91e98675e0d4bcd6ea0c139f1a3abcd3be5cdc638ddfc04b4046d9262",
+  "result_sha256": "4de869db52fa116f4c0ef6ea7424e9aedfeda77b772db9cabd8b2392f3b65ce2",
+  "run_inventory_sha256": "2dfc0aac5d61cfb2a6e50bff08b068cb7958f8c6b2898a46205e8330f00530b6",
+  "schema": "four-window-post-run-audit-v1",
+  "source_sha256": "5515878cb74e605bfe3186557c14dbecf48f357bd562f2e43d284d766d831061",
+  "statistical_scope": "exposed July development; overlap changes temporal weighting, not a pure sample-size causal estimate; no selection-adjusted or official-new-cohort inference",
+  "status": "PASS",
+  "stderr_warning": "sklearn NumPy feature-name warning; frozen10-feature order/bytes checked, no change or rerun",
+  "synthetic_tests": 15,
+  "teacher_formula_exact_checks": 10604
+}
