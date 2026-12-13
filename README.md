@@ -8,6 +8,17 @@ Two-person HSE LLM4Rec course project. The Homework 2 comparison holds the eligi
 - [Team decision log template](docs/team-decisions.md)
 - [Session 1 course instructions](session/s1/session1_research_question_instructions.md) and [project brief](session/project_FKN.md)
 
+## Instructor quickstart
+
+Use Python 3.10+ from the repository root:
+
+```sh
+python -B -m reproduction.run demo
+python -B -m unittest reproduction.test_run -v
+```
+
+The synthetic demo calls the original H3 fusion with invented saved rankings; it does not load an LLM or evaluate official data. For configurable H1/H2/H3 fusion, exact saved-ranking replay, final CSV verification, environment files and the private-material checklist, see [Reproduction and reuse](reproduction/README.md) and [recorded experiment settings](reproduction/experiment_settings.json). Full fresh raw-data-to-LLM execution still requires the separate pinned environments, original model/data artifacts and native authorization gates; no cold-start reproduction is claimed.
+
 ## Final capstone — status as of 12 December 2026
 
 **Official evaluation complete; source chains consolidated on a staging branch; final review and team submission pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
