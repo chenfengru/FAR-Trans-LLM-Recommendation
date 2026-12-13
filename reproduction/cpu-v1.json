@@ -1,0 +1,66 @@
+{
+  "features": [
+    "days_since_last_buy",
+    "has_prior_buy",
+    "buy_count_7d",
+    "buy_count_30d",
+    "buy_count_90d",
+    "buy_count_lifetime",
+    "latest_buy_rank",
+    "category_affinity",
+    "distinct_buyers",
+    "pool_normalized_popularity"
+  ],
+  "implementation_lf_sha256": {
+    "individual/xiayuqi/cpu_track_a/cpu_references.py": "25a69f1768ead3b681a938775d4a405a46dc5e0b0b9e80341fa17dcce4735e71",
+    "individual/xiayuqi/cpu_track_a/input_bridge.py": "bc7b0de4f2f8ce02516c35055029656be70b0227ed8067b0598d376c4dcb5b04",
+    "individual/xiayuqi/cpu_track_a/matched_scoring.py": "985aa9d24cc2bb02954c92798227a9e1dc22bd78884bc2458f035dff9bf6b4ad",
+    "individual/xiayuqi/cpu_track_a/temporal_ltr.py": "94fab46658a268c1117185e74ad56155789f8618d70b55b7f7be784f3fdef3c2"
+  },
+  "learner": {
+    "boosting_type": "gbdt",
+    "colsample_bytree": 1,
+    "deterministic": true,
+    "device_type": "cpu",
+    "feature_pre_filter": false,
+    "force_col_wise": true,
+    "label_gain": [
+      0,
+      1
+    ],
+    "lambdarank_norm": true,
+    "lambdarank_truncation_level": 10,
+    "learning_rate": 0.05,
+    "max_bin": 63,
+    "max_depth": 4,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "n_jobs": 4,
+    "num_leaves": 15,
+    "objective": "lambdarank",
+    "random_state": 20261208,
+    "reg_alpha": 0,
+    "reg_lambda": 1,
+    "subsample": 1,
+    "subsample_freq": 0,
+    "verbosity": -1,
+    "version": "lightgbm==4.6.0"
+  },
+  "schema": "portable-cpu-v1",
+  "source_sha256": {
+    "asset_information.csv": "33f9897b14087068fba53a0bc9e24a0031b096bd3ad3e977e534153f29b7a590",
+    "close_prices.csv": "6ba1fe8390b31dfb3ab4e3e824910f9e8da4684cb6074cdb82eb6422a323656d",
+    "customer_information.csv": "c4ad52ebca90e32bf3df5eb64f362b7a3437b77d978b22627cc46927fe7064af",
+    "transactions.csv": "358871fa1311a802799df86e56c3d633513566965b01412d058e0f8fbe6cd54b"
+  },
+  "training_windows": [
+    [
+      "2021-03-01",
+      "2021-04-30"
+    ],
+    [
+      "2021-05-01",
+      "2021-06-30"
+    ]
+  ]
+}
