@@ -5,6 +5,8 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import types
+from .common import strict_json
 
 from individual.xiayuqi.cpu_track_a import fusion
 
@@ -39,7 +41,7 @@ def ids(values, count=None):
     return set(values)
 
 
-def assemble(users, eligible, pools, cpu, llm, *, method, variant="H3"):
+def assemble(users, eligible, pools, cpu, llm, *, method, variant="H3", _fuser=None):
     """Combine already accepted original-asset rankings; no native acceptance claim."""
     require(bool(users), "empty cohort")
     ids(users)
@@ -49,6 +51,7 @@ def assemble(users, eligible, pools, cpu, llm, *, method, variant="H3"):
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(["method", "user_id", "rank", "ISIN"])
+    implementation = fusion if _fuser is None else _fuser
     changed = members = 0
     for uid, p, c, l in zip(users, pools, cpu, llm):
         require(uid == p["user_id"] == c["user_id"] == l["user_id"], "roster/order mismatch")
@@ -57,11 +60,11 @@ def assemble(users, eligible, pools, cpu, llm, *, method, variant="H3"):
         require(ids(c["ranking"], 50) == set(pool), "CPU/pool mismatch")
         require(l["pool_sha256"] == sha(canonical(pool)), "LLM pool hash mismatch")
         require(ids(l["ranking"], 10) <= set(pool), "LLM/pool mismatch")
-        ranked = fusion.fuse(c["ranking"], l["ranking"], variant=variant)
+        ranked = implementation.fuse(c["ranking"], l["ranking"], variant=variant)
         require(ids(ranked, 10) <= set(pool), "invalid fused output")
         if variant == "H3":
             require(ranked[:3] == c["ranking"][:3], "protected prefix mismatch")
-        ch = fusion.changes(c["ranking"][:10], ranked)
+        ch = implementation.changes(c["ranking"][:10], ranked)
         changed += ch["order_changed"]
         members += ch["membership_changed"]
         writer.writerows((method, uid, rank, asset) for rank, asset in enumerate(ranked, 1))
@@ -83,20 +86,30 @@ def demo():
 def replay(cpu_dir, llm_file, config):
     pins = config["sha256"]
     cpu_dir = Path(cpu_dir)
-    inventory = json.loads(pinned(cpu_dir / "INPUT-INVENTORY.json", pins["cpu_input_inventory"]))
+    inventory = strict_json(pinned(cpu_dir / "INPUT-INVENTORY.json", pins["cpu_input_inventory"]))
     def read(name):
         raw = pinned(cpu_dir / name, inventory[name]["sha256"])
         require(len(raw) == inventory[name]["bytes"], "input size mismatch")
         return raw
     users = pinned(cpu_dir / "users.txt", pins["users"]).decode("utf-8-sig").splitlines()
     require(read("users.txt").decode("utf-8-sig").splitlines() == users, "user pin mismatch")
-    eligible = json.loads(read("eligible.json"))
-    pools = json.loads(read("inputs.json"))["records"]
-    cpu = [json.loads(line) for line in pinned(cpu_dir / "rankings.full50.jsonl", pins["cpu_full50"]).splitlines()]
-    llm = json.loads(pinned(llm_file, pins["llm_rankings"]))
+    eligible = strict_json(read("eligible.json"))
+    pools = strict_json(read("inputs.json"))["records"]
+    cpu = [strict_json(line) for line in pinned(cpu_dir / "rankings.full50.jsonl", pins["cpu_full50"]).splitlines()]
+    llm = strict_json(pinned(llm_file, pins["llm_rankings"]))
     require(len(users) == config["users"] and len(eligible) == config["eligible_assets"], "official dimensions mismatch")
-    require(sha(Path(fusion.__file__).read_bytes()) == pins["fusion_source"], "fusion source mismatch")
-    raw, summary = assemble(users, eligible, pools, cpu, llm, method=config["method"])
+    # Versioned replay-only materialization: accept ONLY the exact frozen bytes,
+    # or the CRLF-to-LF view whose digest is already the externally frozen pin.
+    # Original source and all historical raw-byte guards remain untouched.
+    source = Path(fusion.__file__).read_bytes()
+    executed = source if sha(source) == pins["fusion_source"] else source.replace(b"\r\n", b"\n")
+    require(sha(executed) == pins["fusion_source"], "frozen fusion source mismatch")
+    module = types.ModuleType("frozen_replay_fusion")
+    exec(compile(executed, "frozen-replay-fusion", "exec"), module.__dict__)
+    raw, summary = assemble(users, eligible, pools, cpu, llm, method=config["method"], _fuser=module)
+    summary['fusion_source_binding'] = dict(raw_sha256=sha(source), executed_sha256=sha(executed),
+        expected_sha256=pins['fusion_source'], lf_materialized_in_memory=source != executed,
+        historical_source_modified=False)
     require(summary["sha256"] == pins["predictions"], "frozen prediction bytes not reproduced")
     return raw, summary
 
@@ -118,7 +131,7 @@ def main(argv=None):
     r.add_argument("--llm-rankings", type=Path, required=True)
     r.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    config = json.loads(CONFIG.read_bytes())
+    config = strict_json(CONFIG.read_bytes())
     if args.command == "verify":
         raw = pinned(args.predictions, config["sha256"]["predictions"])
         print(json.dumps(dict(status="byte_match", sha256=sha(raw), bytes=len(raw), evaluator_calls=0), indent=2))
@@ -126,7 +139,7 @@ def main(argv=None):
     if args.command == "demo":
         raw, summary = demo()
     elif args.command == "assemble":
-        bundle = json.loads(pinned(args.bundle, args.sha256))
+        bundle = strict_json(pinned(args.bundle, args.sha256))
         require(set(bundle) == {"users", "eligible", "pools", "cpu", "llm"}, "bundle schema mismatch")
         raw, summary = assemble(**bundle, method="reusable_" + args.variant.lower(), variant=args.variant)
     else:

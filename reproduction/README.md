@@ -1,3 +1,18 @@
+## Portable v1 closeout (13 December 2026)
+
+Start with [the two-mode quickstart](QUICKSTART.md), then review the
+[instructor-only material scope](INSTRUCTOR_HANDOFF.md). New separately versioned
+interfaces: `reproduction.cpu` (input-only prepare, fixed optional train,
+checkpoint predict), `reproduction.llm` (model-free command plan and explicitly
+authorized dispatch to the unchanged native adapter), `reproduction.bundle`
+(saved-list validation) and `reproduction.materials` (byte-only inventory).
+Prediction and evaluation are separate. New source does not authorize actual
+experiments, native execution or private delivery. Historical notes below remain
+as originally recorded. Current verification and limitations are in
+[the closeout report](CLOSEOUT.md).
+
+---
+
 # Instructor quickstart and reproducibility guide
 
 This is a convenience layer over the preserved research implementation. It does not replace the exact execution sources or the archived evidence. The final method and published Official433 score remain frozen.

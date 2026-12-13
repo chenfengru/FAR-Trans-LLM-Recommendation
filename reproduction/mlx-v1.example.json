@@ -1,0 +1,26 @@
+{
+  "archive": "/private/final-official433-history-input-only-20261211-v1.zip",
+  "generation": {
+    "alias_seed": 20261207,
+    "context_limit": 8192,
+    "display_seed": 20261206,
+    "enable_thinking": false,
+    "history_cap": 20,
+    "max_output_tokens": 256,
+    "prefill_step_size": 2048,
+    "seed": 0,
+    "temperature": 0
+  },
+  "model": "Qwen/Qwen3-4B-MLX-4bit",
+  "model_revision": "52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495",
+  "model_snapshot": "/absolute/model-home/.cache/huggingface/hub/models--Qwen--Qwen3-4B-MLX-4bit/snapshots/52a5ab34fa604bc8af6d3ce0cac0cab10b7eb495",
+  "permit": "/private/new-native-permit.json",
+  "permit_sha256": "REPLACE_WITH_NEW_NATIVE_PERMIT_SHA256",
+  "profiles": "/private/new-preflight",
+  "python": "/absolute/path/to/venv/bin/python",
+  "run": "/private/new-native-run",
+  "run_inventory_sha256": "REPLACE_AFTER_AUTHORIZED_RUN",
+  "schema": "portable-mlx-dispatch-v1",
+  "source_checkout": "/absolute/path/to/frozen-native-checkout",
+  "source_revision": "a2f7af3008d7e6794b1a28ba72deb9af91731e5d"
+}

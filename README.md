@@ -222,3 +222,12 @@ data were not used in this historical Homework 3 experiment.
 2. Confirm the official protocol. Build conventional retrieval and ranking, and verify temporal features, candidate coverage and the scorer.
 3. Freeze one LLM and prompt. Compare LLM reranking with the same conventional path with reranking disabled.
 4. Score the frozen predictions, assess uncertainty and failures, and prepare reproducible code, the short paper and the presentation.
+
+## Instructor-facing portable reproduction closeout
+
+See [reproduction/QUICKSTART.md](reproduction/QUICKSTART.md) for invented-demo,
+saved-ranking replay, portable CPU input/training/checkpoint prediction and
+guarded Mac-only native dispatch. [Material handoff scope](reproduction/INSTRUCTOR_HANDOFF.md)
+is a proposal; no private artifacts transferred. Actual fresh CPU/MLX execution,
+Mac source-materialization acceptance and full cold-start reproduction remain
+separate from synthetic verification; final H3 CSV/score are unchanged.
