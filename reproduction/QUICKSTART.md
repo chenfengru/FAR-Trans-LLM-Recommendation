@@ -5,6 +5,18 @@ Paths in angle brackets are user-supplied absolute paths; replace them, never co
 them literally. Outputs and their parent directories must be new/private. No
 command in this document is a new permission to use data, train, infer or score.
 
+## CPU verification profiles
+
+Run `python -B -m reproduction.check_cpu` from the repository root with CPU
+dependencies installed. Windows/Linux run the original suite. macOS lists
+four Windows/Linux-only cases and runs 158 original tests plus four separate
+checks for synthetic child completion, wall and memory limits, phase timeout,
+and rejection of frozen July launch before output creation. The synthetic
+monitor samples current child RSS via /bin/ps. It cannot certify OS peak RSS
+or the historical initialization-failure receipt. The original unfiltered
+suite remains platform-specific. Do not report the Mac profile as passing
+all 162 original tests or as native July execution support.
+
 ## A. Start now: invented demo and saved-rank replay
 
 These commands have actually passed on Windows/Python 3.13.14:
