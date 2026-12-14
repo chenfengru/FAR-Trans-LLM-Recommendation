@@ -19,9 +19,9 @@ python -B -m unittest reproduction.test_run -v
 
 The synthetic demo calls the original H3 fusion with invented saved rankings; it does not load an LLM or evaluate official data. For configurable H1/H2/H3 fusion, exact saved-ranking replay, final CSV verification, environment files and the private-material checklist, see [Reproduction and reuse](reproduction/README.md) and [recorded experiment settings](reproduction/experiment_settings.json). Full fresh raw-data-to-LLM execution still requires the separate pinned environments, original model/data artifacts and native authorization gates; no cold-start reproduction is claimed.
 
-## Final capstone — status as of 12 December 2026
+## Final capstone — 14 December 2026
 
-**Official evaluation complete; source chains consolidated on a staging branch; final review and team submission pending.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
+**Official433 scoring, source integration and saved-ranking replay are complete.** The fixed final method is `lgbm_qwen3_constrained_h3`, combining frozen LightGBM Full50 with constrained Qwen3 reranking. H3 preserves CPU ranks 1–3 and fills the remaining seven positions using reciprocal-rank fusion (CPU weight 1, LLM weight 0.5). The method was fixed before final scoring.
 
 ### Official433 — team-evaluated methods
 
@@ -74,36 +74,38 @@ All six observed means exceed the cached CPU mean. Only K=3, weight 0.10 has a p
 
 | PR | Scope | Current status |
 |---|---|---|
-| [#47](../../pull/47) | Frozen temporal CPU ranker | Current-head source review pending; parent of #53 |
-| [#53](../../pull/53) | Official433 final H3 scoring and delivery | Score complete; CSV privately delivered; team acknowledgement/submission pending |
-| [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; included in staging integration |
+| [#47](../../pull/47) | Frozen temporal CPU ranker | Merged into main, parent of #53 |
+| [#53](../../pull/53) | Official433 final H3 scoring and delivery | Score complete; CSV privately delivered; recipient verified the exact bytes |
+| [#54](../../pull/54) | Official433 constrained LLM adapter | Full evidence accepted; frozen source; integrated into main |
 | [#51](../../pull/51) | G2 constrained factorial diagnostic | 210/210 legal/EOS; 50 complete quartets; 10/10 identical repeat pairs |
 | [#50](../../pull/50) | G2 free-form factorial diagnostic | 210 calls, 110 valid; independent evidence accepted |
-| [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; included in staging integration |
+| [#44](../../pull/44) | Shared LLM and May200 executor | Historical execution/scoring complete; integrated into main |
 | [#49](../../pull/49) | July200 constrained production | Completed and closed; frozen branch retained |
 | [#46](../../pull/46) | September500 CPU benchmark | Closed without merge; historical, superseded by Official433 |
 | [#52](../../pull/52) | Deferred research | Closed without merge; proposal retained for future research, not part of final scoring |
-| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | All six historical configurations completed and saved-list audit passed; included in staging integration |
+| [#55](../../pull/55) | July200 weak-fusion exploratory diagnostic | All six historical configurations completed and saved-list audit passed; integrated into main |
+| [#63](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/63) | Final integration including #64 | Merged into main |
+| [#65](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65) | CPU and MLX prerequisite checks, macOS CPU profile | Merged at `d063f57` |
 
 G2 completed all 420 calls. The constrained-stage ID and position sensitivity estimates were 0.577 and 0.584; common-eight paired N=5, intervals span zero. This is diagnostic evidence, not proof of quality gains or equivalence.
 
 ### Integration and submission gates
 
-- Staging integration: branch `integration/final-capstone-20261212` contains all four frozen source chains through normal GitHub merges (#59–#62). Main integration is subject to final review and tests; no claim of fresh end-to-end reproduction. Original experiment branches and commits remain unchanged.
+- [#63](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/63) integrated the four frozen source chains and portable interfaces. [#65](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65) added input checks and the [CPU verification profiles](reproduction/QUICKSTART.md).
 - Frozen execution/source reference points: [CPU/H3 delivery](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/b6b279a34f7afb9cb1e20ebdfc51003638950d5b), [Official LLM](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/a2f7af3008d7e6794b1a28ba72deb9af91731e5d), [G2](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/31863aa9ef6b44193a4d8fde59a5c4c267829c81), [July200 weak fusion](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/tree/10f280f40e6877f45062f2061a1ad4f4ddf06999). Use original pinned checkouts wherever provenance guards require them, not the combined tree as a substitute.
 - [Exact reproduction handoff](docs/final-reproduction-handoff-2026-12-12.md) and [team delivery checklist](docs/final-team-delivery-checklist-2026-12-12.md). Code availability does not imply access to private inputs/model artifacts or permission to rerun official scoring.
-- Before merging to main: review combined diff and current source, run synthetic-only integrated tests in appropriate environments, check evidence paths and privacy, and apply normal repository review rules. No test run or formal approval is claimed by this staging step.
+- [Mac verification](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65#issuecomment-7678529159) covered 158 original tests plus four separate synthetic checks. Native July supervision remains unsupported on macOS. [Yuqi's saved-ranking replay](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65#issuecomment-7680247751) reports all 162 original tests passing on Windows.
 - Instructor GitHub account `dryjins` currently has write permission on the registered team repository (permission lookup, 12 December); access to private reproduction prerequisites is separate and not established.
 - Team handoff records deadline 14 December 2026, 23:59 MSK, and 15 December defence (10 minutes including Q&A). Confirm original course notice, submission location and slot in course chat.
-- #55 completed the separately authorized historical July diagnostic; all six configurations and saved-list audit are recorded at `10f280f4`. No further experiment is planned for submission; the fixed Official433 method, CSV and score remain unchanged. Current-head source integration review remains separate.
+- #55 completed the separately authorized historical July diagnostic; all six configurations and saved-list audit are recorded at `10f280f4`. No further experiment is planned for submission; the fixed Official433 method, CSV and score remain unchanged.
 
 ### Evidence and delivery
 
 - [Pinned official result and reproduction record](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/blob/1fbec0bf78b68e82bfadcfb7ba05fc30efd0374e/docs/final-official433-h3-result-2026-12-12.md).
 - [Latest team delivery and reproduction checklist in PR #53](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/53).
-- Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. Private delivery is recorded in #53; recipient acknowledgement is pending.
-- Final paper draft V1 (TeX and compiled PDF) prepared in the team writing workflow; not yet published in this repository or submitted. Pending: author/evidence check, AI review and response, final PDF, recipient CSV checksum acknowledgement, instructor access to reproduction prerequisites and source integration, course hand-in arrangements, actual submission receipt.
-- Instructor's 12 December course-chat instruction: include the genuine PaperReview.ai AI-review token or link inside the final report after obtaining the review; do not select a top-tier AI conference as the target venue. The supplied example uses Other / Recommender Systems Workshop. No review token or link has yet been obtained in this documentation update.
+- Final CSV: 4,330 rows, 268,918 bytes; SHA-256 `847c202a71e7270baa0fd2fb8b30cd78b38cdf73f3c55eb507f49686b2bd6eac`. [Chen's CSV verification](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/53#issuecomment-7678528649) confirmed the received file.
+- [Yuqi's saved-ranking replay](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65#issuecomment-7680247751) at `0be12a4` regenerated the identical CSV for 433 users from existing rankings, with zero model or evaluator calls. This verifies fusion and export only. Fresh training, native inference and rescoring were outside scope.
+- Instructor's 12 December course-chat instruction: include the genuine PaperReview.ai AI-review token or link inside the final report after obtaining the review; do not select a top-tier AI conference as the target venue. The supplied example uses Other / Recommender Systems Workshop. The team reports a successful V8 review. Keep access credentials out of Git. Instructor access to restricted materials and the course submission receipt remain unconfirmed here.
 
 Do not rerun official scoring, tune H3 on final results, merge frozen experiment branches or publish private predictions, truth, user-level data or native records as part of documentation maintenance. The historical homework sections below describe their own protocols, not the current final evaluation. This status summary is AI-assisted and reconciled against recorded PR evidence; no new experiments were run.
 
