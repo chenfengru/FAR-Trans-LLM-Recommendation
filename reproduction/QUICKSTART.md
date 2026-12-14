@@ -1,6 +1,6 @@
 # Portable reproduction v1: two distinct modes
 
-Run all commands from this child PR's repository root. Python 3.10+ is required.
+Run all commands from the repository root. Python 3.10+ is required.
 Paths in angle brackets are user-supplied absolute paths; replace them, never copy
 them literally. Outputs and their parent directories must be new/private. No
 command in this document is a new permission to use data, train, infer or score.
@@ -47,8 +47,9 @@ For authorized saved-artifact replay, use the existing exact-pinned command:
 python -B -m reproduction.run replay --cpu-dir <ORIGINAL_CPU_RUN> --llm-rankings <ACCEPTED_RANKINGS_JSON> --output <NEW_CSV>
 ```
 
-Replay was tested with invented artifacts, NOT repeated on actual Official433
-inputs in this task. It now executes only the exact frozen fusion bytes, or an
+[Yuqi's saved-ranking replay](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65#issuecomment-7680247751)
+at `0be12a4` reproduced the 268,918-byte Official433 CSV from existing rankings.
+No training, fresh inference or scoring was performed. Replay uses the exact frozen fusion bytes or an
 in-memory CRLF-to-LF view that matches the already frozen expected hash. The
 receipt records raw and executed source hashes explicitly. It never rewrites
 the original source, changes a pin, evaluates truth or claims historical raw-byte
