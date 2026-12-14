@@ -5,6 +5,18 @@ Paths in angle brackets are user-supplied absolute paths; replace them, never co
 them literally. Outputs and their parent directories must be new/private. No
 command in this document is a new permission to use data, train, infer or score.
 
+## CPU verification profiles
+
+Run `python -B -m reproduction.check_cpu` from the repository root with CPU
+dependencies installed. Windows/Linux run the original suite. macOS lists
+four Windows/Linux-only cases and runs 158 original tests plus four separate
+checks for synthetic child completion, wall and memory limits, phase timeout,
+and rejection of frozen July launch before output creation. The synthetic
+monitor samples current child RSS via /bin/ps. It cannot certify OS peak RSS
+or the historical initialization-failure receipt. The original unfiltered
+suite remains platform-specific. Do not report the Mac profile as passing
+all 162 original tests or as native July execution support.
+
 ## A. Start now: invented demo and saved-rank replay
 
 These commands have actually passed on Windows/Python 3.13.14:
@@ -145,12 +157,20 @@ explicitly rejected. Native source/runtime/model/token checks, worker timeouts,
 cumulative budget, EOS, uniqueness, stop-on-failure and no-retry policies remain
 inside the original adapter. Do not bypass a failing guard to make a run proceed.
 
-**Remaining Mac gate:** this dispatcher has not been run on Mac. Original native
-raw-method source checks currently fail against the CRLF Git blobs; original
-Git-history/source checks also preclude treating the integrated checkout as the
-historical execution checkout. Chen must review and establish a supported exact
-source materialization and Mac evidence before a fresh launch. This child PR does
-not claim to solve that historical provenance gate by changing frozen files.
+**Remaining Mac gate.** Run `python -B -m reproduction.byte_audit` on the
+actual checkout before dispatch. All nine raw pins matched in a Linux check
+of the repository bytes. A mismatch on another checkout needs a per-file
+comparison with its Git blob and checkout settings. Do not normalize frozen
+files. The native dispatcher still requires the exact historical checkout
+and separate Mac validation. Its plan checks local prerequisites only.
+A matching permit or inventory digest does not establish native acceptance.
+
+Prediction compares all four source hashes in the sealed input bundle with
+the selected CPU configuration before reading the model. If they differ,
+locate the matching configuration and bundle before proceeding.
+
+`VERIFICATION.json` records the historical #64 verification. Its source hashes
+and test count describe that revision, not subsequent dispatcher changes.
 
 ### Accepted LLM outputs -> H3 -> CSV
 

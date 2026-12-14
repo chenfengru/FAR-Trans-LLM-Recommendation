@@ -117,6 +117,34 @@ class PortableTests(unittest.TestCase):
         self.assertTrue((out/'FAILURE.json').is_file())
         with self.assertRaises(ValueError):read_sealed(out,'0'*64)
 
+    def test_predict_rejects_stale_bundle_before_model_read(self):
+        cfg = self.root/'config.json'
+        inputs = self.root/'inputs'
+        def config_args():
+            cfg.write_bytes(canonical(self.c))
+            return ['--config', str(cfg), '--config-sha256', sha(cfg.read_bytes())]
+        cpu.main(config_args()+['prepare', '--data-dir', str(self.root),
+                 '--cutoff', '2021-05-01', '--output', str(inputs)])
+        self.c['source_sha256']['transactions.csv'] = 'a'*64
+        with self.assertRaisesRegex(ValueError, 'source bindings'):
+            cpu.main(config_args()+['predict', '--inputs', str(inputs), '--input-pin',
+                     sha((inputs/'INVENTORY.json').read_bytes()), '--model', str(self.root/'missing'),
+                     '--model-sha256', 'b'*64, '--output', str(self.root/'prediction')])
+
+    def test_phase_specific_readiness(self):
+        c = self.llm_config()
+        self.assertIn('missing model snapshot', llm.readiness(c, 'preflight'))
+        self.assertNotIn('missing model snapshot', llm.readiness(c, 'verify'))
+        for phase, path, key in [('full', Path(c['permit']), 'permit_sha256'),
+                                 ('verify', Path(c['run'])/'INVENTORY.json', 'run_inventory_sha256')]:
+            issue = 'missing or mismatched '+key
+            self.assertIn(issue, llm.readiness(c, phase))
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b'{}')
+            self.assertIn(issue, llm.readiness(c, phase))
+            c[key] = sha(path.read_bytes())
+            self.assertNotIn(issue, llm.readiness(c, phase))
+
     def test_cli_prepare_and_no_training_without_explicit_flag(self):
         p=self.root/'config.json';p.write_bytes(canonical(self.c));h=sha(p.read_bytes());out=self.root/'prepared'
         cpu.main(['--config',str(p),'--config-sha256',h,'prepare','--data-dir',str(self.root),'--cutoff','2021-05-01','--output',str(out)])

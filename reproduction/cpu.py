@@ -78,14 +78,20 @@ def read_inputs(path, expected):
     return validate_inputs(strict_json(read_sealed(path, expected)['inputs.json']))
 
 
+def check_sources(bundle, config):
+    receipts = bundle.get('source_receipts')
+    require(isinstance(receipts, dict) and set(receipts) == set(config['source_sha256'])
+            and all(isinstance(r, dict) and r.get('sha256') == config['source_sha256'][name]
+                    for name, r in receipts.items()), "input source bindings")
+
+
 def train(config, bundles, data_dir, *, engine=None):
     """Explicit training operation, fixed two windows, no validation/official scoring."""
     require(len(bundles) == 2 and tuple(x['cutoff'] for x in bundles) == tuple(w[0] for w in WINDOWS),
             "training only accepts March+May historical inputs")
     for bundle in bundles:
         validate_inputs(bundle)
-        require({n: r['sha256'] for n, r in bundle['source_receipts'].items()} == config['source_sha256'],
-                "training source bindings")
+        check_sources(bundle, config)
     import numpy as np
     if engine is None:
         import lightgbm as engine
@@ -154,6 +160,7 @@ def main(argv=None):
                            training_windows=WINDOWS, official_labels_used=False)
         else:
             bundle = read_inputs(args.inputs, args.input_pin)
+            check_sources(bundle, c)
             read_pinned(args.model, args.model_sha256)
             import lightgbm as lgb
             require(lgb.__version__ == '4.6.0', "LightGBM version mismatch")

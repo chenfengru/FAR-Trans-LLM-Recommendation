@@ -69,8 +69,20 @@ def readiness(c, phase):
     checkout = Path(c['source_checkout']); issues = []
     if platform.system() != 'Darwin' or platform.machine() != 'arm64':
         issues.append('native launch requires Apple Silicon macOS; no alternate backend')
-    for name in ('python', 'archive', 'source_checkout'):
-        if not Path(c[name]).exists(): issues.append('missing '+name)
+    if not checkout.is_dir(): issues.append('missing source_checkout')
+    if not Path(c['python']).is_file() or not os.access(c['python'], os.X_OK):
+        issues.append('missing or non-executable python')
+    if phase in ('preflight', 'full'):
+        if not Path(c['model_snapshot']).expanduser().is_dir(): issues.append('missing model snapshot')
+    if phase == 'preflight' and Path(c['profiles']).exists():
+        issues.append('new preflight directory already exists')
+    if phase in ('full', 'verify'):
+        path, key = ((Path(c['permit']), 'permit_sha256') if phase == 'full'
+                     else (Path(c['run'])/'INVENTORY.json', 'run_inventory_sha256'))
+        try:
+            read_pinned(path, c[key])
+        except (OSError, ValueError):
+            issues.append('missing or mismatched '+key)
     if checkout.is_dir():
         try:
             observed = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=checkout, text=True).strip()
@@ -80,7 +92,8 @@ def readiness(c, phase):
             p = checkout/path
             if not p.is_file() or sha(p.read_bytes()) != expected:
                 issues.append('native raw method pin mismatch: '+path)
-    if Path(c['archive']).is_file() and sha(Path(c['archive']).read_bytes()) != ARCHIVE_PIN:
+    if not Path(c['archive']).is_file(): issues.append('missing archive')
+    elif sha(Path(c['archive']).read_bytes()) != ARCHIVE_PIN:
         issues.append('input archive does not match approved original433 bytes')
     if phase == 'full':
         if Path(c['run']).exists(): issues.append('new native run directory already exists')
