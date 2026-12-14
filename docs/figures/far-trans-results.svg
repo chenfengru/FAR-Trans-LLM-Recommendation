@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="504" viewBox="0 0 1200 504" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1200" height="504" fill="#f6fafb" rx="0"/>
+<rect x="0" y="0" width="1200" height="7" fill="#00796f" rx="0"/>
+<text x="32" y="54" font-size="34" fill="#132f43" font-weight="700" text-anchor="start">Valid lists still changed with presentation</text>
+<text x="32" y="95" font-size="20" fill="#00796f" font-weight="700" text-anchor="start">MAY   /   50 users   ·   210 calls per decoder including repeats</text>
+<rect x="590" y="123" width="2" height="164" fill="#d6e2e7" rx="0"/>
+<text x="32" y="146" font-size="26" fill="#132f43" font-weight="700" text-anchor="start">Valid output rate</text>
+<text x="625" y="146" font-size="26" fill="#132f43" font-weight="700" text-anchor="start">Mean assets shared out of 10</text>
+<text x="32" y="187" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Free-form</text>
+<text x="548" y="187" font-size="23" fill="#265b96" font-weight="700" text-anchor="end">52.38%</text>
+<rect x="32" y="198" width="516" height="14" fill="#d6e2e7" rx="4"/>
+<rect x="32" y="198" width="270.2857142857143" height="14" fill="#265b96" rx="4"/>
+<text x="32" y="249" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Constrained</text>
+<text x="548" y="249" font-size="23" fill="#00796f" font-weight="700" text-anchor="end">100%</text>
+<rect x="32" y="260" width="516" height="14" fill="#d6e2e7" rx="4"/>
+<rect x="32" y="260" width="516" height="14" fill="#00796f" rx="4"/>
+<text x="625" y="187" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Identifier reassignment</text>
+<text x="1141" y="187" font-size="23" fill="#00796f" font-weight="700" text-anchor="end">4.23</text>
+<rect x="625" y="198" width="516" height="14" fill="#d6e2e7" rx="4"/>
+<rect x="625" y="198" width="218.268" height="14" fill="#00796f" rx="4"/>
+<text x="625" y="249" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Row permutation</text>
+<text x="1141" y="249" font-size="23" fill="#00796f" font-weight="700" text-anchor="end">4.16</text>
+<rect x="625" y="260" width="516" height="14" fill="#d6e2e7" rx="4"/>
+<rect x="625" y="260" width="214.65599999999998" height="14" fill="#00796f" rx="4"/>
+<text x="625" y="306" font-size="20" fill="#455f70" font-weight="400" text-anchor="start">Constrained lists only. Five users had complete</text>
+<text x="625" y="331" font-size="20" fill="#455f70" font-weight="400" text-anchor="start">results under both decoders.</text>
+<rect x="0" y="353" width="1200" height="151" fill="#132f43" rx="0"/>
+<text x="32" y="390" font-size="20" fill="#99e4d1" font-weight="700" text-anchor="start">SEPTEMBER   /   433 active buyers   ·   matched candidates</text>
+<text x="32" y="429" font-size="22" fill="white" font-weight="400" text-anchor="start">LightGBM nDCG@10</text>
+<text x="32" y="475" font-size="36" fill="white" font-weight="700" text-anchor="start">0.521815</text>
+<text x="428" y="429" font-size="22" fill="white" font-weight="400" text-anchor="start">H3 nDCG@10</text>
+<text x="428" y="475" font-size="36" fill="white" font-weight="700" text-anchor="start">0.507558</text>
+<text x="810" y="429" font-size="22" fill="white" font-weight="400" text-anchor="start">Relative change</text>
+<text x="810" y="475" font-size="36" fill="#ffcd99" font-weight="700" text-anchor="start">−2.73%</text>
+</svg>

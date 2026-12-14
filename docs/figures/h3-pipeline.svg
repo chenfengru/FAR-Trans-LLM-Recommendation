@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1200" height="390" fill="#f6fafb" rx="0"/>
+<rect x="0" y="0" width="1200" height="7" fill="#00796f" rx="0"/>
+<text x="32" y="54" font-size="34" fill="#132f43" font-weight="700" text-anchor="start">How H3 builds a top-ten list</text>
+<text x="32" y="91" font-size="23" fill="#455f70" font-weight="400" text-anchor="start">Both rankers see the same assets. Qwen receives no LightGBM ranks.</text>
+<rect x="30" y="174" width="265" height="151" fill="#132f43" rx="10"/>
+<text x="49" y="214" font-size="27" fill="white" font-weight="700" text-anchor="start">Recent-Buy50</text>
+<text x="49" y="253" font-size="22" fill="white" font-weight="400" text-anchor="start">Recent purchases</text>
+<text x="49" y="284" font-size="22" fill="white" font-weight="400" text-anchor="start">then popular assets</text>
+<path d="M295 247H333V175H369M333 247V313H369" stroke="#455f70" fill="none" stroke-width="3"/>
+<path d="M370 175l-12 -7v14z" fill="#455f70"/>
+<path d="M370 313l-12 -7v14z" fill="#455f70"/>
+<rect x="374" y="120" width="354" height="114" fill="#e1edfa" rx="10"/>
+<text x="395" y="154" font-size="26" fill="#265b96" font-weight="700" text-anchor="start">LightGBM</text>
+<text x="395" y="185" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">10 historical features</text>
+<text x="395" y="214" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Ranks all 50 assets</text>
+<rect x="374" y="258" width="354" height="114" fill="#d9f1ed" rx="10"/>
+<text x="395" y="292" font-size="26" fill="#00796f" font-weight="700" text-anchor="start">Qwen3-4B · 4-bit</text>
+<text x="395" y="323" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">History + anonymous IDs</text>
+<text x="395" y="352" font-size="22" fill="#132f43" font-weight="400" text-anchor="start">Selects 10 distinct assets</text>
+<path d="M728 175H770V313H728M770 247H809" stroke="#455f70" fill="none" stroke-width="3"/>
+<path d="M810 247l-12 -7v14z" fill="#455f70"/>
+<rect x="814" y="137" width="356" height="218" fill="#132f43" rx="10"/>
+<text x="836" y="177" font-size="26" fill="white" font-weight="700" text-anchor="start">Protected rank fusion</text>
+<text x="836" y="215" font-size="22" fill="white" font-weight="400" text-anchor="start">Keep LightGBM ranks 1–3.</text>
+<text x="836" y="246" font-size="22" fill="white" font-weight="400" text-anchor="start">Fuse ranks for slots 4–10.</text>
+<rect x="836" y="267" width="27" height="32" fill="#a9d2ff" rx="4"/>
+<text x="849" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">1</text>
+<rect x="867" y="267" width="27" height="32" fill="#a9d2ff" rx="4"/>
+<text x="880" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">2</text>
+<rect x="898" y="267" width="27" height="32" fill="#a9d2ff" rx="4"/>
+<text x="911" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">3</text>
+<rect x="929" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="942" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">4</text>
+<rect x="960" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="973" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">5</text>
+<rect x="991" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="1004" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">6</text>
+<rect x="1022" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="1035" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">7</text>
+<rect x="1053" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="1066" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">8</text>
+<rect x="1084" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="1097" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">9</text>
+<rect x="1115" y="267" width="27" height="32" fill="#8de1cc" rx="4"/>
+<text x="1128" y="290" font-size="18" fill="#132f43" font-weight="700" text-anchor="middle">10</text>
+<text x="836" y="333" font-size="20" fill="white" font-weight="400" text-anchor="start">LLM weight 0.50  ·  offset 10</text>
+</svg>
