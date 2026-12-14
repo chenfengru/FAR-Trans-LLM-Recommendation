@@ -9,6 +9,8 @@ Can a financial recommender produce a valid top-ten list on every request and st
 
 [Run the demo](#quickstart) · [Evaluation protocol](docs/scoring-provenance/official433-20261211/protocol.json) · [Reproduction guide](reproduction/QUICKSTART.md) · [Project history](PROJECT_HISTORY.md)
 
+![May validity rose from 52.38% to 100%, with about four shared assets out of ten under perturbations. September H3 nDCG@10 fell 2.73% relative to LightGBM.](docs/figures/far-trans-results.svg)
+
 ## Quickstart
 
 From the repository root, use Python 3.10+ for the synthetic demo and its tests. Neither command needs private rankings, a model download or access to the evaluator.
@@ -21,6 +23,8 @@ python -B -m unittest reproduction.test_run -v
 The demo combines invented rankings for one user and produces ten recommendations. For the broader test suite, install the [CPU dependencies](reproduction/requirements-cpu.txt) in a separate environment and run `python -B -m reproduction.check_cpu`. The [platform guide](reproduction/QUICKSTART.md) explains the macOS and Windows/Linux test profiles.
 
 ## How the recommender works
+
+![Recent-Buy50 supplies both LightGBM and Qwen3-4B. H3 preserves the first three LightGBM positions and fuses ranks for positions 4–10.](docs/figures/h3-pipeline.svg)
 
 1. **Retrieve 50 assets.** Recent-Buy50 takes distinct recent purchases first and fills remaining positions by historical buyer popularity. Repeat purchases are eligible.
 2. **Rank the same candidates twice.** LightGBM LambdaRank uses ten historical features. Qwen3-4B (4-bit MLX) receives user history and anonymized candidates without the learned LightGBM order.
