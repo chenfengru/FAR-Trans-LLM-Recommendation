@@ -66,6 +66,8 @@ python -B -m reproduction.run replay --cpu-dir /private/official433-cpu-run \
 
 The CPU directory needs original `INPUT-INVENTORY.json`, `users.txt`, `eligible.json`, `inputs.json`, and `rankings.full50.jsonl`. The LLM file must be the previously accepted original-asset ranking array from the native-evidence handoff. The wrapper checks the external frozen hashes in [official433.json](official433.json), file sizes, roster/order, exact candidate pools, H3 protected prefix, frozen fusion source and final CSV SHA before exclusively creating the output. No actual Official433 replay was executed during development of this wrapper; it was tested with invented files and pins. The published score 0.5075583081 is an archived result, not a result recomputed by this command.
 
+[Yuqi's saved-ranking replay](https://github.com/chenfengru/FAR-Trans-LLM-Recommendation/pull/65#issuecomment-7680247751) reproduced the frozen Official433 CSV byte-for-byte from saved inputs. This does not establish a fresh end-to-end run.
+
 ## 4. Recorded environments and full fresh inference (separate from replay)
 
 See [experiment_settings.json](experiment_settings.json) for the recorded data hashes, complete CPU feature definitions/learner settings, Qwen3 model revision, decoder settings and fusion rules. [requirements-cpu.txt](requirements-cpu.txt) and [requirements-mlx.txt](requirements-mlx.txt) list the recorded primary package versions, not a fully locked transitive environment. Availability and installation on a new machine have not been independently verified. Do not mix the Windows CPU environment with the Apple Silicon MLX environment.
@@ -91,7 +93,7 @@ For exact historical execution use the separately pinned Git checkouts and [full
 
 | Material | Status |
 |---|---|
-| Source, original commits, historical protocols, aggregate evidence | In repository/staging PR |
+| Source, original commits, historical protocols, aggregate evidence | Integrated into main |
 | Portable H1/H2/H3 rank assembly and synthetic example | Included here; invented-input tests pass |
 | Original final predictions CSV | Privately delivered to Chen; instructor delivery separate |
 | Four raw FAR-Trans CSVs and teacher FKN package/roster/evaluator | Instructor supplies or obtains authorized exact bytes |
